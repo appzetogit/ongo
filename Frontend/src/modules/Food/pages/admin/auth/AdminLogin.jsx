@@ -1,46 +1,30 @@
 import { useState, useEffect, useRef } from "react"
-import { useNavigate, useLocation } from "react-router-dom"
-import { motion, useReducedMotion } from "framer-motion"
+import { Link, useNavigate, useLocation } from "react-router-dom"
 import { adminAPI } from "@food/api"
 import { setAuthData } from "@food/utils/auth"
-import {
-  loadBusinessSettings,
-  applyModulePowerScanning,
-  getModulePowerScanning,
-} from "@food/utils/businessSettings"
-import { useCompanyName } from "@food/hooks/useCompanyName"
-import { Button } from "@food/components/ui/button"
-import { Input } from "@food/components/ui/input"
-import { Label } from "@food/components/ui/label"
-import AdminAuthHero from "@food/components/admin/auth/AdminAuthHero"
-import { Eye, EyeOff, Shield, Loader2 } from "lucide-react"
-import quickSpicyLogo from "@food/assets/appzetologo.png"
+import { loadBusinessSettings } from "@food/utils/businessSettings"
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react"
+import { OngoLockup, OngoMark } from "../../../../../app/landing/OngoMark"
+import "../../../../../app/landing/landing.css"
+import "./admin-login.css"
 
-const debugLog = (...args) => {}
-const debugWarn = (...args) => {}
-const debugError = (...args) => {}
-
-// Fresh-green rather than the food-delivery pink: this is a grocery
-// marketplace, and the accent carries that everywhere it is used. Still only a
-// default — business settings override it per tenant.
-const THEME = "#16A34A"
-const THEME_RGB = "22,163,74"
-
+/**
+ * Ongo admin sign-in, in the same brand as ongofood.in: Ongo red, the logo's
+ * order riding out of the O, slanted pills. The sign-in itself is unchanged:
+ * same checks, same adminAPI.login call, same session storage and redirect.
+ * An image uploaded in Business Setup -> Admin login image replaces the
+ * illustration.
+ */
 export default function AdminLogin() {
   const navigate = useNavigate()
   const location = useLocation()
-  const companyName = useCompanyName()
-  const prefersReducedMotion = useReducedMotion()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
   const [successMessage, setSuccessMessage] = useState("")
-  const [logoUrl, setLogoUrl] = useState(quickSpicyLogo)
-  // Set in Admin -> Settings -> Business Setup; empty keeps the illustration.
   const [heroImageUrl, setHeroImageUrl] = useState("")
-  const [themeColor, setThemeColor] = useState(THEME)
   const submittingRef = useRef(false)
 
   useEffect(() => {
@@ -52,39 +36,25 @@ export default function AdminLogin() {
   }, [location.state?.message, location.pathname])
 
   useEffect(() => {
-    const initBranding = async () => {
+    const prev = document.title
+    document.title = "Sign in | Ongo Admin"
+    let alive = true
+    const load = async (force) => {
       try {
-        // Forced: the cache has no expiry, so a browser that loaded the app
-        // once would show that day's branding for ever -- an operator uploads
-        // new sign-in artwork and nobody ever sees it. One small public
-        // request, on the screen where the branding is the point.
-        const settings = await loadBusinessSettings({ force: true })
-        applyModulePowerScanning("user", settings)
-        const { themeColor: color } = getModulePowerScanning("user", settings)
-        setThemeColor(color)
-        if (settings?.logo?.url) {
-          setLogoUrl(settings.logo.url)
-        }
-        setHeroImageUrl(settings?.adminLoginImage?.url || "")
-      } catch (err) {
-        debugWarn("Failed to load business settings:", err)
+        const settings = await loadBusinessSettings({ force })
+        if (alive) setHeroImageUrl(settings?.adminLoginImage?.url || "")
+      } catch {
+        /* keep the illustration */
       }
     }
-    initBranding()
-
-    const handleSettingsUpdate = async () => {
-      // Fired when settings change, so the cached copy is exactly what is stale.
-      const settings = await loadBusinessSettings({ force: true })
-      applyModulePowerScanning("user", settings)
-      const { themeColor: color } = getModulePowerScanning("user", settings)
-      setThemeColor(color)
-      if (settings?.logo?.url) {
-        setLogoUrl(settings.logo.url)
-      }
-      setHeroImageUrl(settings?.adminLoginImage?.url || "")
+    load(true)
+    const onUpdate = () => load(true)
+    window.addEventListener("businessSettingsUpdated", onUpdate)
+    return () => {
+      alive = false
+      document.title = prev
+      window.removeEventListener("businessSettingsUpdated", onUpdate)
     }
-    window.addEventListener("businessSettingsUpdated", handleSettingsUpdate)
-    return () => window.removeEventListener("businessSettingsUpdated", handleSettingsUpdate)
   }, [])
 
   const handleSubmit = async (e) => {
@@ -144,186 +114,128 @@ export default function AdminLogin() {
     }
   }
 
-  const formMotion = prefersReducedMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 12 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.35, ease: "easeOut" },
-      }
-
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-white">
-      {/* Left — hero */}
-      <div className="hidden h-full lg:block lg:w-1/2">
-        <AdminAuthHero themeColor={themeColor} logoUrl={logoUrl} imageUrl={heroImageUrl} />
-      </div>
+    <div className="ol al">
+      <aside className="al-brand" aria-label="Ongo">
+        <div className="al-brand-top">
+          <OngoLockup onDark />
+        </div>
+        {heroImageUrl ? (
+          <img className="al-brand-photo" src={heroImageUrl} alt="" />
+        ) : (
+          <div className="al-brand-mark">
+            <OngoMark title="" />
+          </div>
+        )}
+        <div className="al-brand-copy">
+          <h1>
+            Run the whole <em>route.</em>
+          </h1>
+          <p>Restaurants, stores, riders and every order on its way, all from one place.</p>
+        </div>
+      </aside>
 
-      {/* Right — form */}
-      <div className="flex h-full w-full flex-col bg-[#F0F2F5] lg:w-1/2">
-        {/* Mobile brand strip */}
-        <div
-          className="relative shrink-0 overflow-hidden px-6 py-5 lg:hidden"
-          style={{ backgroundColor: "#141018" }}
-        >
-          <div
-            className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full blur-2xl"
-            style={{ backgroundColor: `${themeColor}35` }}
-          />
-          <div className="relative flex items-center gap-2.5">
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg"
-              style={{ backgroundColor: `${themeColor}20` }}
-            >
-              <Shield className="h-3.5 w-3.5" style={{ color: themeColor }} aria-hidden="true" />
+      <main className="al-main">
+        <div className="al-card">
+          <h2>Admin sign in</h2>
+          <svg className="al-arc" viewBox="0 0 120 14" aria-hidden="true">
+            <path d="M2 12 Q60 -2 118 8 Q60 4 2 12 Z" fill="currentColor" />
+          </svg>
+          <p className="al-sub">Use the email and password for your Ongo admin account.</p>
+
+          <form className="al-form" onSubmit={handleSubmit} noValidate>
+            {successMessage && (
+              <div role="status" className="al-msg al-msg--ok">
+                {successMessage}
+              </div>
+            )}
+            {error && (
+              <div role="alert" className="al-msg al-msg--error">
+                {error}
+              </div>
+            )}
+
+            <div className="al-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                className="al-input"
+                type="email"
+                inputMode="email"
+                placeholder="you@ongofood.in"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                autoComplete="username"
+                required
+              />
             </div>
-            <div>
-              <p className="text-[10px] font-medium text-white/50">Admin Portal</p>
-              <p className="text-sm font-semibold text-white">
-                {companyName || "Ongo"}
-              </p>
+
+            <div className="al-field">
+              <label htmlFor="password">Password</label>
+              <div className="al-input-wrap">
+                <input
+                  id="password"
+                  className="al-input al-input--pw"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={isLoading}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="al-eye"
+                  onClick={() => setShowPassword((v) => !v)}
+                  disabled={isLoading}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </div>
             </div>
+
+            <div className="al-row">
+              <button
+                type="button"
+                className="al-link"
+                onClick={() => navigate("/admin/forgot-password")}
+                disabled={isLoading}
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            <button type="submit" className="ol-btn ol-btn--red al-submit" disabled={isLoading}>
+              {isLoading ? (
+                <span>
+                  <Loader2 className="al-spin" aria-hidden="true" style={{ width: 20, height: 20, verticalAlign: -4, marginRight: 8 }} />
+                  Signing in…
+                </span>
+              ) : (
+                <>
+                  <span>Sign in</span>
+                  <ArrowRight aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="al-foot">
+            <span>
+              <ShieldCheck aria-hidden="true" />
+              Admins only
+            </span>
+            <Link to="/" className="al-link">
+              <ArrowLeft aria-hidden="true" style={{ width: 16, height: 16, verticalAlign: -3, marginRight: 4 }} />
+              ongofood.in
+            </Link>
           </div>
         </div>
-
-        <div className="flex flex-1 items-center justify-center overflow-hidden px-5 sm:px-10">
-          <motion.div {...formMotion} className="w-full max-w-[380px]">
-            {/* Header */}
-            <div className="mb-7 text-center lg:text-left">
-              <div className="mb-5 flex justify-center lg:justify-start">
-                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
-                  <img
-                    src={logoUrl}
-                    alt={`${companyName} logo`}
-                    className="h-full w-full scale-[1.65] object-contain"
-                    loading="lazy"
-                    onError={(e) => {
-                      if (e.target.src !== quickSpicyLogo) {
-                        e.target.src = quickSpicyLogo
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-              <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-                Welcome back
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Sign in to manage sellers, stock and deliveries.
-              </p>
-            </div>
-
-            {/* Form card */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.08)] sm:p-7">
-              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                {successMessage && (
-                  <div
-                    role="status"
-                    className="rounded-xl px-4 py-3 text-sm"
-                    style={{
-                      backgroundColor: `rgba(${THEME_RGB},0.08)`,
-                      color: themeColor,
-                      border: `1px solid rgba(${THEME_RGB},0.15)`,
-                    }}
-                  >
-                    {successMessage}
-                  </div>
-                )}
-                {error && (
-                  <div
-                    role="alert"
-                    className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600"
-                  >
-                    {error}
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                    Email
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@company.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    disabled={isLoading}
-                    autoComplete="off"
-                    required
-                    className="h-12 rounded-xl border border-gray-200 bg-white text-gray-900 shadow-sm transition-all placeholder:text-gray-400 focus:border-gray-300 focus:bg-white focus-visible:ring-2 focus-visible:ring-primary-orange/30"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-sm font-medium text-gray-700">
-                    Password
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      disabled={isLoading}
-                      autoComplete="new-password"
-                      required
-                      className="h-12 rounded-xl border border-gray-200 bg-white pr-12 text-gray-900 shadow-sm transition-all placeholder:text-gray-400 focus:border-gray-300 focus:bg-white focus-visible:ring-2 focus-visible:ring-primary-orange/30 [&::-ms-reveal]:hidden [&::-webkit-password-reveal-button]:hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:text-gray-600 focus-visible:outline-none"
-                      disabled={isLoading}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex justify-end pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/admin/forgot-password")}
-                    className="cursor-pointer text-sm font-medium transition-colors hover:underline focus-visible:outline-none"
-                    style={{ color: themeColor }}
-                    disabled={isLoading}
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  className="h-12 w-full cursor-pointer rounded-xl border-0 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2"
-                  style={{ backgroundColor: themeColor }}
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      Signing in...
-                    </>
-                  ) : (
-                    "Sign in"
-                  )}
-                </Button>
-              </form>
-            </div>
-
-            <p className="mt-5 text-center text-xs text-gray-400">
-              Protected admin access &middot; {companyName || "Ongo"}
-            </p>
-          </motion.div>
-        </div>
-      </div>
+      </main>
     </div>
   )
 }

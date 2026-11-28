@@ -1,0 +1,322 @@
+/* Ongo admin sign-in. Uses the landing page's tokens (.ol) and logo parts. */
+
+.al {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  min-height: 100dvh;
+  background: var(--ol-cream);
+}
+
+/* Brand side: the same red, the same order riding out of the O */
+.al-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 36px clamp(32px, 5vw, 72px) 40px;
+  color: var(--ol-white);
+  background: radial-gradient(120% 90% at 70% 10%, var(--ol-red-light) 0%, var(--ol-red) 45%, var(--ol-red-deep) 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 56px) 100%, 0 100%);
+  overflow: hidden;
+}
+.al-brand-mark {
+  width: min(100%, 520px);
+  align-self: center;
+}
+.al-brand-mark .om {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 14px rgba(90, 0, 0, 0.35));
+}
+.al-brand-photo {
+  width: min(100%, 520px);
+  align-self: center;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 32px;
+  transform: skewX(-4deg);
+  box-shadow: 0 18px 40px -18px rgba(60, 0, 0, 0.7);
+}
+.al-brand h1 {
+  font-size: clamp(34px, 3.6vw, 54px);
+}
+.al-brand h1 em {
+  font-style: inherit;
+  color: var(--ol-yellow);
+}
+.al-brand p {
+  max-width: 36ch;
+  margin: 14px 0 0;
+  font-size: 18px;
+  color: #fff3f0;
+}
+
+/* Form side */
+.al-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px;
+}
+.al-card {
+  width: min(100%, 420px);
+}
+.al-card h2 {
+  font-size: 40px;
+  color: var(--ol-red);
+}
+.al-sub {
+  margin: 10px 0 0;
+  color: var(--ol-muted);
+}
+.al-arc {
+  display: block;
+  width: 96px;
+  height: 12px;
+  margin-top: 12px;
+  color: var(--ol-yellow);
+}
+.al-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 28px;
+  border-radius: var(--ol-radius);
+  background: var(--ol-white);
+  box-shadow: 0 1px 0 rgba(42, 6, 6, 0.06), 0 24px 48px -28px rgba(120, 2, 3, 0.45);
+}
+.al-field {
+  display: grid;
+  gap: 8px;
+}
+.al-field label {
+  font-weight: 700;
+  font-size: 15px;
+}
+.al-input-wrap {
+  position: relative;
+}
+.al-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid #f0dcc6;
+  border-radius: 14px;
+  background: var(--ol-white);
+  color: var(--ol-dark);
+  font: inherit;
+  font-size: 17px;
+  transition: border-color var(--ol-fast) var(--ol-ease), box-shadow var(--ol-fast) var(--ol-ease);
+}
+.al-input::placeholder {
+  color: #a7817b;
+}
+.al-input:hover {
+  border-color: #e6c3a4;
+}
+.al-input:focus {
+  outline: none;
+  border-color: var(--ol-red);
+  box-shadow: 0 0 0 4px rgba(252, 189, 4, 0.45);
+}
+.al-input:disabled {
+  opacity: 0.7;
+}
+.al-input--pw {
+  padding-right: 56px;
+}
+.al-input--pw::-ms-reveal {
+  display: none;
+}
+.al-eye {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ol-muted);
+  cursor: pointer;
+}
+.al-eye:hover {
+  color: var(--ol-red);
+}
+.al-eye svg {
+  width: 20px;
+  height: 20px;
+}
+.al-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+.al-link {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ol-red);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.al-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.al-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+.al-submit:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.al-spin {
+  animation: al-spin 0.9s linear infinite;
+}
+@keyframes al-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.al-msg {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.al-msg--error {
+  background: #fdecea;
+  color: #8f0405;
+  border-left: 5px solid var(--ol-red);
+}
+.al-msg--ok {
+  background: #fff4d1;
+  color: #4a3500;
+  border-left: 5px solid var(--ol-yellow);
+}
+.al-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--ol-muted);
+}
+.al-foot svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 6px;
+  color: var(--ol-red);
+}
+
+/* Phone and tablet: brand becomes a short red band above the form */
+@media (max-width: 960px) {
+  .al {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .al-brand {
+    gap: 12px;
+    padding: 20px 20px 44px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 0 100%);
+    text-align: center;
+  }
+  .al-brand-top {
+    display: flex;
+    justify-content: center;
+  }
+  .al-brand-mark {
+    width: min(70%, 280px);
+  }
+  .al-brand-photo,
+  .al-brand-copy p {
+    display: none;
+  }
+  .al-brand h1 {
+    font-size: 26px;
+  }
+  .al-main {
+    justify-content: flex-start;
+    padding: 20px 16px 32px;
+  }
+  .al-card h2 {
+    font-size: 32px;
+    text-align: center;
+  }
+  .al-sub {
+    text-align: center;
+  }
+  .al-arc {
+    margin-inline: auto;
+  }
+  .al-form {
+    padding: 22px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-spin {
+    animation: none;
+  }
+}
+
+/* The icon is red on red here: give it a white ring so it reads */
+.al-brand .ol-lockup-icon {
+  border-radius: 11px;
+  box-shadow: 0 0 0 3px var(--ol-white);
+}
+
+/* Short laptop screens: everything fits without scrolling */
+@media (min-width: 961px) and (max-height: 800px) {
+  .al-brand {
+    gap: 16px;
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .al-brand-mark,
+  .al-brand-photo {
+    width: min(100%, 400px);
+  }
+  .al-brand h1 {
+    font-size: clamp(30px, 3vw, 44px);
+  }
+  .al-main {
+    padding-block: 24px;
+  }
+}
+
+/* The app's base styles make every svg a block; keep these icons inline with their text */
+.al-foot svg,
+.al-submit .al-spin {
+  display: inline-block;
+}
+
+/* Phones: the form comes first; the band keeps just the logo and the line */
+@media (max-width: 640px) {
+  .al-brand-mark {
+    display: none;
+  }
+  .al-brand {
+    gap: 10px;
+    padding: 18px 16px 40px;
+  }
+  .al-brand h1 {
+    font-size: 24px;
+  }
+}
