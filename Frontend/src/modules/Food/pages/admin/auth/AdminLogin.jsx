@@ -180,7 +180,7 @@ export default function AdminLogin() {
             <div>
               <p className="text-[10px] font-medium text-white/50">Admin Portal</p>
               <p className="text-sm font-semibold text-white">
-                {companyName || "Maava"}
+                {companyName || "Ongo"}
               </p>
             </div>
           </div>
@@ -319,7 +319,7 @@ export default function AdminLogin() {
             </div>
 
             <p className="mt-5 text-center text-xs text-gray-400">
-              Protected admin access &middot; {companyName || "Maava"}
+              Protected admin access &middot; {companyName || "Ongo"}
             </p>
           </motion.div>
         </div>

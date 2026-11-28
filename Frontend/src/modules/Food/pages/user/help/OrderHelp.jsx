@@ -434,10 +434,10 @@ export default function OrderHelp() {
                       Include order {order.id} in subject
                     </p>
                     <a
-                      href={`mailto:support@maava.in?subject=Help with Order ${order.id}`}
+                      href={`mailto:support@ongofood.in?subject=Help with Order ${order.id}`}
                       className="text-sm text-primary hover:underline font-medium"
                     >
-                      support@maava.in
+                      support@ongofood.in
                     </a>
                   </div>
                 </div>

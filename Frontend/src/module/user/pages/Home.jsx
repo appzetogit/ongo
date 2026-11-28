@@ -226,7 +226,7 @@ export default function Home() {
   const [loadingBanners, setLoadingBanners] = useState(true)
   const [landingCategories, setLandingCategories] = useState([])
   const [landingExploreMore, setLandingExploreMore] = useState([])
-  const [exploreMoreHeading, setExploreMoreHeading] = useState("More on Maava")
+  const [exploreMoreHeading, setExploreMoreHeading] = useState("More on Ongo")
   const [loadingLandingConfig, setLoadingLandingConfig] = useState(true)
   const [restaurantsData, setRestaurantsData] = useState([])
   const [loadingRestaurants, setLoadingRestaurants] = useState(true)
@@ -379,14 +379,14 @@ export default function Home() {
               .filter((e) => e.isActive !== false)
               .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
           )
-          setExploreMoreHeading(response.data.data.settings?.exploreMoreHeading || "More on Maava")
+          setExploreMoreHeading(response.data.data.settings?.exploreMoreHeading || "More on Ongo")
         }
       } catch (error) {
         console.error('Error fetching landing config:', error)
         // Fallback to empty arrays and default heading
         setLandingCategories([])
         setLandingExploreMore([])
-        setExploreMoreHeading("More on Maava")
+        setExploreMoreHeading("More on Ongo")
       } finally {
         setLoadingLandingConfig(false)
       }
@@ -1666,7 +1666,7 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            {(!exploreMoreHeading || exploreMoreHeading.trim().toLowerCase() === "explore more") ? "More on Maava" : exploreMoreHeading}
+            {(!exploreMoreHeading || exploreMoreHeading.trim().toLowerCase() === "explore more") ? "More on Ongo" : exploreMoreHeading}
           </motion.h2>
           <div
             className="flex gap-2 sm:gap-3 lg:gap-4 overflow-x-auto scrollbar-hide pb-2 lg:pb-3"

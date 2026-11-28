@@ -126,7 +126,7 @@ export const config = {
      * throws, which is why those thumbnails rendered as empty grey squares.
      */
     publicMediaBaseUrl: String(
-        process.env.PUBLIC_MEDIA_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://maava.in'
+        process.env.PUBLIC_MEDIA_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://ongofood.in'
     ).trim().replace(/\/+$/, ''),
 
     uploadMaxFileSizeBytes: Number(process.env.UPLOAD_MAX_FILE_SIZE_MB || 5) * 1024 * 1024,

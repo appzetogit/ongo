@@ -25,7 +25,7 @@ const LABELS = [
   ["Office", Briefcase],
   ["Other", MapPin],
 ]
-const FALLBACK_CENTER = { lat: 16.7716777, lng: 78.138293 } // Jadcherla, where Maava delivers today
+const FALLBACK_CENTER = { lat: 16.7716777, lng: 78.138293 } // Jadcherla, where Ongo delivers today
 
 function validate(f) {
   const e = {}

@@ -100,7 +100,7 @@ const normalizeNotificationText = (value) => {
         // This was `.replace(/[^\x20-\x7E]/g, ' ')` -- everything outside printable
         // ASCII. Presumably aimed at mojibake, but it deleted every non-Latin
         // script and every emoji, so a Telugu broadcast arrived on phones as
-        // "MAAVA ! MAAVA App 3 . MAAVA App !" -- the English words, digits and
+        // "ONGO ! ONGO App 3 . ONGO App !" -- the English words, digits and
         // punctuation survived and the actual message did not. FCM carries UTF-8
         // JSON perfectly well; the mojibake repair above is where that problem
         // belongs, not a blanket ASCII filter.

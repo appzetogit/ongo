@@ -12,7 +12,7 @@ import { logger } from '../../../utils/logger.js';
  * The app's verify-payment call is the fast path, but it depends on the phone
  * coming back from the UPI app with the network up. This does not. Subscribe in
  * the Razorpay dashboard to: order.paid, payment.captured, refund.processed,
- * refund.failed. URL: https://maava.in/api/v1/payments/webhook/razorpay
+ * refund.failed. URL: https://ongofood.in/api/v1/payments/webhook/razorpay
  *
  * Safe to receive any number of times. Repeat deliveries are skipped by event
  * id, and everything underneath is idempotent per order and per payment_id.

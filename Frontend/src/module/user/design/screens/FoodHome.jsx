@@ -614,7 +614,7 @@ export default function FoodHome() {
         {isOutOfService && (
           <div className="fh-zone" role="status">
             <b>We don&apos;t deliver to this location yet</b>
-            <span>You can browse, but orders need an address inside a Maava delivery area.</span>
+            <span>You can browse, but orders need an address inside a Ongo delivery area.</span>
             <Button size="md" block={false} onClick={openLocationSelector}>
               Change location
             </Button>
@@ -676,7 +676,7 @@ export default function FoodHome() {
         ) : (
           restaurants.length > 0 && (
             <section className="fh-section" aria-label="All restaurants">
-              <SectionHead title={isOutOfService ? `${restaurants.length} RESTAURANTS ON MAAVA` : listTitle(restaurants.length)} />
+              <SectionHead title={isOutOfService ? `${restaurants.length} RESTAURANTS ON ONGO` : listTitle(restaurants.length)} />
               <RestaurantList restaurants={restaurants} onOpen={openRestaurant} />
             </section>
           )

@@ -92,11 +92,11 @@ export async function buildRefundProgress(order) {
             state: 'credited',
             destination: 'wallet',
             amount,
-            title: `${rupees(amount)} refunded to your Maava wallet`,
+            title: `${rupees(amount)} refunded to your Ongo wallet`,
             message: 'It is in your wallet now, ready for your next order.',
             steps: [
                 { key: 'started', label: 'Refund started', done: true, at: startedAt },
-                { key: 'credited', label: 'Added to your Maava wallet', done: true, at: startedAt },
+                { key: 'credited', label: 'Added to your Ongo wallet', done: true, at: startedAt },
             ],
         };
     }

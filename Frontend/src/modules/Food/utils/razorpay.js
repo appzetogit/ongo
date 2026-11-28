@@ -100,9 +100,9 @@ export const initRazorpayPayment = async (options) => {
       amount: options.amount,
       currency: options.currency || 'INR',
       order_id: options.order_id,
-      name: options.name || 'Maava',
+      name: options.name || 'Ongo',
       description: options.description || 'Order Payment',
-      image: options.image || '/maava-logo.png',
+      image: options.image || '/ongo-logo.png',
       prefill: options.prefill || {},
       notes: options.notes || {},
       theme: {

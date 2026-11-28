@@ -1,5 +1,5 @@
 /**
- * Colour maths for the Maava design system, ported from Flutter.
+ * Colour maths for the Ongo design system, ported from Flutter.
  *
  * The app derives every brand tint -- badge fills, tinted borders, dark-mode
  * containers -- from ONE brand colour with Flutter's HSLColor, and the web has

@@ -334,7 +334,7 @@ export default function FoodRestaurant() {
 
   const share = async () => {
     const url = window.location.href.replace(/[?&]shell=[^&]*/, "")
-    const text = `Order from ${restaurant?.name} on Maava`
+    const text = `Order from ${restaurant?.name} on Ongo`
     try {
       if (navigator.share) await navigator.share({ title: restaurant?.name, text, url })
       else {
@@ -358,7 +358,7 @@ export default function FoodRestaurant() {
             </IconButton>
           </div>
         </div>
-        <EmptyState icon={UtensilsCrossed} title="Restaurant unavailable" subtitle="This restaurant isn't on Maava right now." />
+        <EmptyState icon={UtensilsCrossed} title="Restaurant unavailable" subtitle="This restaurant isn't on Ongo right now." />
       </div>
     )
   }

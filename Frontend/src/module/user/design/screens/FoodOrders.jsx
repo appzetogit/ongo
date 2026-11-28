@@ -94,7 +94,7 @@ function OrderCard({ order, onOpen, onPrimary }) {
   const active = ACTIVE.has(s)
   const cancelled = isCancelled(s)
   const r = order.restaurantId && typeof order.restaurantId === "object" ? order.restaurantId : {}
-  const name = r.restaurantName || order.restaurantName || "MAAVA"
+  const name = r.restaurantName || order.restaurantName || "ONGO"
   const created = dateOf(order.createdAt)
   const count = (order.items || []).reduce((n, it) => n + (Number(it.quantity) || 1), 0)
   const total = order.pricing?.total

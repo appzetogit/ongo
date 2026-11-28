@@ -146,7 +146,7 @@ export async function getRestaurantFinance(restaurantId, query = {}) {
         0
     );
 
-    // Maava charges commission only: the balance is earnings, less withdrawals,
+    // Ongo charges commission only: the balance is earnings, less withdrawals,
     // plus any recorded adjustments. Nothing is held back for subscription dues.
     const [committedWithdrawalsAgg, adjustments] = await Promise.all([
         FoodRestaurantWithdrawal.aggregate([

@@ -200,7 +200,7 @@ export const buildInvoiceHtml = (order, { details = [] } = {}) => {
     <tr class="total"><td>Grand Total</td><td class="r">${money(inv.total)}</td></tr>
   </table>
   ${inv.note ? `<hr /><div><b>Note:</b> ${escapeHtml(inv.note)}</div>` : ""}
-  <p class="foot">Thank you for ordering with Maava</p>
+  <p class="foot">Thank you for ordering with Ongo</p>
 </div>
 </body>
 </html>`;

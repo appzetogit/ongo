@@ -11,7 +11,7 @@ import NextLayout from "../design/shell/NextLayout"
 import { readShellChoice } from "../design/shell/shellFlag"
 import { APP_ROUTE_ALIASES, AliasRedirect } from "../design/shell/routeAliases"
 import { lazy as lazyRoute, Suspense as RouteSuspense } from "react"
-// Phase 1 review page for the Maava design system. Unlinked, and lazy so it adds nothing to the main bundle.
+// Phase 1 review page for the Ongo design system. Unlinked, and lazy so it adds nothing to the main bundle.
 const DesignKit = lazyRoute(() => import("../design/DesignKit"))
 const MartCategories = lazyRoute(() => import("../design/screens/MartCategories"))
 // Phase 3: rebuilt screens render only inside the opt-in shell; the classic layout keeps the current ones.

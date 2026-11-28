@@ -10,7 +10,7 @@ const PAGE_SIZE = 20
  *
  * Turns Cash on Delivery on or off for one customer at a time. The flag lives
  * on the shared `food_users` row, so a change here applies to BOTH the Food app
- * and Maava Mart — there is no per-vertical COD setting to keep in sync.
+ * and Ongo Mart — there is no per-vertical COD setting to keep in sync.
  *
  * The switch is only the customer-facing half: the server re-checks it when the
  * order is placed, so an older app build cannot pay cash after being blocked.
@@ -107,7 +107,7 @@ export default function CodAccess() {
             COD Access
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Allow or block Cash on Delivery per customer. Applies to both Maava Food and Maava Mart.
+            Allow or block Cash on Delivery per customer. Applies to both Ongo Food and Ongo Mart.
           </p>
         </div>
         {disabledCount > 0 && (

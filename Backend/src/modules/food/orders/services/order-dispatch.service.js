@@ -302,7 +302,7 @@ export function partnerServesVertical(serviceType, vertical) {
 export function orderSourceTitle(order) {
   return order?.vertical === 'quick'
     ? 'New order from HiberMart'
-    : 'New order from Maava Food';
+    : 'New order from Ongo Food';
 }
 
 async function listNearbyOnlineDeliveryPartners(

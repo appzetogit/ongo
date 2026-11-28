@@ -730,7 +730,7 @@ build was emitting chunks for both.
 ### Left for the product owner, not decided here
 
 `app/LandingPage.jsx` survives and is still the public root, but its footer links
-point at `https://switcheats.com/food/user/profile/{privacy,terms,about,help}` —
+point at `https://ongofood.in/food/user/profile/{privacy,terms,about,help}` —
 pages that no longer exist on the web. Either repoint them at the CMS pages the
 admin panel manages, or drop the landing page too. That is a product call.
 

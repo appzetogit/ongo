@@ -40,7 +40,7 @@ import "./kit.css"
  *
  * Every component in the kit, in both modules and all three appearance modes,
  * so the client can compare it against the app before any screen is rebuilt.
- * Not linked from the site. Sample content uses real maava.in names and
+ * Not linked from the site. Sample content uses real ongofood.in names and
  * images where they exist and is labelled as sample data.
  */
 
@@ -154,7 +154,7 @@ function KitBody({ mode, setMode }) {
         <div className="mv-kit__top-inner">
           <div className="mv-kit__brand">
             <span className="mv-kit__eyebrow">Phase 1 · design system</span>
-            <h1 className="mv-headline-medium">Maava design kit</h1>
+            <h1 className="mv-headline-medium">Ongo design kit</h1>
           </div>
           <div className="mv-kit__controls">
             <SegmentedControl
@@ -293,7 +293,7 @@ function KitBody({ mode, setMode }) {
           </div>
         </Section>
 
-        <Section eyebrow="Home" title="Categories and offers" note="Sample data. Banner images are real maava.in uploads; the third banner has no image to show the placeholder.">
+        <Section eyebrow="Home" title="Categories and offers" note="Sample data. Banner images are real ongofood.in uploads; the third banner has no image to show the placeholder.">
           <div className="mv-kit__phone mv-kit__frame" style={{ paddingBlock: 12 }}>
             <CategoryRail categories={CATEGORIES} selected={category} onSelect={setCategory} />
             <PromoCarousel banners={BANNERS} onSelect={(b, i) => toast.info(`Offer ${i + 1}`)} />
@@ -303,7 +303,7 @@ function KitBody({ mode, setMode }) {
         <Section
           eyebrow="Home"
           title="Restaurant cards"
-          note="Sample data from maava.in. nikitha is currently not accepting orders, so it renders the app's closed state: greyscale and not tappable."
+          note="Sample data from ongofood.in. nikitha is currently not accepting orders, so it renders the app's closed state: greyscale and not tappable."
         >
           <div className="mv-kit__grid">
             <RestaurantCard

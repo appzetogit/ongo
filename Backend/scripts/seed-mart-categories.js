@@ -1,5 +1,5 @@
 /**
- * Seeds the Maava Mart category tree: 16 top-level categories and their
+ * Seeds the Ongo Mart category tree: 16 top-level categories and their
  * subcategories.
  *
  * Idempotent — matches on (vertical, name, parentId) and updates rather than

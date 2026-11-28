@@ -106,7 +106,7 @@ export default function AdminAuthHero({ themeColor, logoUrl, imageUrl }) {
               Admin Portal
             </p>
             <p className="text-lg font-bold leading-tight text-white">
-              {companyName || "Maava"}
+              {companyName || "Ongo"}
             </p>
           </div>
         </motion.div>
@@ -151,7 +151,7 @@ export default function AdminAuthHero({ themeColor, logoUrl, imageUrl }) {
         </div>
 
         <motion.p {...fadeUp(0.32)} className="text-[11px] text-white/30">
-          &copy; {new Date().getFullYear()} {companyName || "Maava"}
+          &copy; {new Date().getFullYear()} {companyName || "Ongo"}
         </motion.p>
       </div>
     </div>

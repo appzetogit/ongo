@@ -69,7 +69,7 @@ const STAGES = [
   ["reached_drop", "Arriving at your door"],
   ["delivered", "Delivered"],
 ]
-const PAID_VIA = { cash: "Cash on Delivery", razorpay: "UPI / Card", razorpay_qr: "Pay on delivery (QR)", wallet: "MAAVA Wallet", card: "Card" }
+const PAID_VIA = { cash: "Cash on Delivery", razorpay: "UPI / Card", razorpay_qr: "Pay on delivery (QR)", wallet: "ONGO Wallet", card: "Card" }
 const CANCEL_WINDOW_MS = 60 * 1000
 const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`
 const timeOf = (iso) => {
@@ -184,13 +184,13 @@ export default function FoodTracking() {
 
   const share = async () => {
     const lines = [
-      `My MAAVA order${restaurantName ? ` from ${restaurantName}` : ""}`,
+      `My ONGO order${restaurantName ? ` from ${restaurantName}` : ""}`,
       `Status: ${labelOf(status)}`,
       etaLabel(order),
       `Order ${t.displayId}`,
     ].filter(Boolean)
     try {
-      if (navigator.share) await navigator.share({ title: "My MAAVA order", text: lines.join("\n") })
+      if (navigator.share) await navigator.share({ title: "My ONGO order", text: lines.join("\n") })
       else {
         await navigator.clipboard.writeText(lines.join("\n"))
         toast.success("Order status copied")
@@ -296,7 +296,7 @@ export default function FoodTracking() {
         {!cancelled && (
           <section className="ft-card ft-safety">
             <ShieldCheck aria-hidden="true" />
-            <p>Your order is protected with MAAVA delivery safety.</p>
+            <p>Your order is protected with ONGO delivery safety.</p>
           </section>
         )}
 

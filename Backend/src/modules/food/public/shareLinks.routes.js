@@ -20,7 +20,7 @@ const APP_STORE_URL = process.env.IOS_APP_STORE_URL || '';
  * the installed app registered, and renaming it would break every link already
  * shared.
  */
-const BRAND = process.env.PUBLIC_BRAND_NAME || 'Maava';
+const BRAND = process.env.PUBLIC_BRAND_NAME || 'Ongo';
 
 const escapeHtml = (value) =>
     String(value ?? '')

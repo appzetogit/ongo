@@ -3,8 +3,8 @@ import { verticalPlugin } from '../../../../core/vertical/verticalScope.js';
 
 const businessSettingsSchema = new mongoose.Schema(
     {
-        companyName: { type: String, required: true, default: 'Maava' },
-        email: { type: String, required: true, default: 'admin@maava.in' },
+        companyName: { type: String, required: true, default: 'Ongo' },
+        email: { type: String, required: true, default: 'admin@ongofood.in' },
         phone: {
             countryCode: { type: String, default: '+91' },
             number: { type: String, default: '' }

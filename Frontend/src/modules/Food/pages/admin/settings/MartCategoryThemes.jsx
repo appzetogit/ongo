@@ -309,7 +309,7 @@ function TilesEditor({ tiles, categories, onChange }) {
           <ImageField
             label="Tile image (optional)"
             value={tile.imageUrl}
-            folder="maava/mart-sale/tiles"
+            folder="ongo/mart-sale/tiles"
             onChange={(v) => patch(index, { imageUrl: v })}
           />
         </div>
@@ -491,7 +491,7 @@ function Preview({ row }) {
           color: inkFor(theme),
         }}
       >
-        <div className="text-[10px] opacity-80">MAAVA Quick Commerce</div>
+        <div className="text-[10px] opacity-80">ONGO Quick Commerce</div>
         <div className="text-sm font-bold truncate">{row.label}</div>
         <div className="mt-1.5 rounded bg-white/90 px-2 py-1 text-[10px] text-slate-500">
           {row.searchHint ? `Search "${row.searchHint}"` : "Search…"}
@@ -823,7 +823,7 @@ export default function MartCategoryThemes() {
                     <ImageField
                       label="Banner image (optional)"
                       value={row.bannerImageUrl}
-                      folder="maava/mart-sale/banners"
+                      folder="ongo/mart-sale/banners"
                       onChange={(v) => patch(row.id, { bannerImageUrl: v })}
                     />
                   </div>

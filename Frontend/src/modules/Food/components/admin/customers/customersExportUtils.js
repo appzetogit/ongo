@@ -283,13 +283,13 @@ export const exportCustomersToVCF = (customers, filename = "customers") => {
     const email = String(customer.email || "").trim()
     if (!phone && !email) continue
 
-    const name = String(customer.name || "").trim() || `Maava customer ${phone || email}`
+    const name = String(customer.name || "").trim() || `Ongo customer ${phone || email}`
     const lines = [
       "BEGIN:VCARD",
       "VERSION:3.0",
       `FN:${vcardEscape(name)}`,
       `N:${vcardEscape(name)};;;;`,
-      "ORG:Maava customer",
+      "ORG:Ongo customer",
     ]
     if (phone) lines.push(`TEL;TYPE=CELL:${phone}`)
     if (email) lines.push(`EMAIL;TYPE=INTERNET:${vcardEscape(email)}`)

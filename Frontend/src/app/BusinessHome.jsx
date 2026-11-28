@@ -20,7 +20,7 @@ import apiClient from "../services/api"
 import fallbackLogo from "../assets/appzetologo.png"
 
 /**
- * maava.in's public home page: who runs Maava, what it does, how it talks to
+ * ongofood.in's public home page: who runs Ongo, what it does, how it talks to
  * customers, and how to reach the business.
  *
  * It exists for reviewers as much as shoppers -- WhatsApp Business API, payment
@@ -48,24 +48,24 @@ const SERVICES = [
   },
   {
     Icon: ShoppingBag,
-    title: "Maava Mart",
+    title: "Ongo Mart",
     body: "Groceries, vegetables and daily essentials from nearby stores, delivered quickly. Each store's opening hours and delivery time are shown before you order.",
   },
   {
     Icon: Store,
     title: "For restaurants and sellers",
-    body: "List your menu or products, accept orders on the Maava Partner app, and get paid for every order with a clear commission on each one.",
+    body: "List your menu or products, accept orders on the Ongo Partner app, and get paid for every order with a clear commission on each one.",
   },
   {
     Icon: Bike,
     title: "For delivery partners",
-    body: "Deliver with Maava on your own schedule. Every trip shows what you earn, paid per kilometre, and every tip goes to you in full.",
+    body: "Deliver with Ongo on your own schedule. Every trip shows what you earn, paid per kilometre, and every tip goes to you in full.",
   },
 ]
 
 const STEPS = [
   { title: "Choose", body: "Pick a restaurant or store that delivers to your address and add items to your cart." },
-  { title: "Pay", body: "Pay online by UPI, card or net banking through Razorpay, from your Maava wallet, or in cash on delivery." },
+  { title: "Pay", body: "Pay online by UPI, card or net banking through Razorpay, from your Ongo wallet, or in cash on delivery." },
   { title: "Track", body: "The restaurant accepts and prepares your order, a delivery partner picks it up, and you follow it live." },
   { title: "Receive", body: "Your order arrives. Share the delivery code with your delivery partner and rate your experience." },
 ]
@@ -80,7 +80,7 @@ const WHY = [
 ]
 
 const MESSAGES = [
-  { title: "Sign-in codes", body: "One-time passwords when you log in to the Maava app." },
+  { title: "Sign-in codes", body: "One-time passwords when you log in to the Ongo app." },
   { title: "Order updates", body: "Confirmation, preparation, pickup and delivery status for orders you place." },
   { title: "Payments and refunds", body: "Receipts and the progress of any refund to your account." },
   { title: "Customer support", body: "Replies to questions you send us about an order or your account." },
@@ -88,12 +88,12 @@ const MESSAGES = [
 
 const FAQ = [
   {
-    q: "Where does Maava deliver?",
-    a: "Maava delivers in Jadcherla (Telangana), with Maava Mart also in Indore and Bhopal (Madhya Pradesh). Enter your address in the app to see the restaurants and stores that deliver to you.",
+    q: "Where does Ongo deliver?",
+    a: "Ongo delivers in Jadcherla (Telangana), with Ongo Mart also in Indore and Bhopal (Madhya Pradesh). Enter your address in the app to see the restaurants and stores that deliver to you.",
   },
   {
     q: "How can I pay?",
-    a: "By UPI, debit or credit card and net banking (processed securely by Razorpay), from your Maava wallet, or in cash when your order arrives, where the restaurant or store offers it.",
+    a: "By UPI, debit or credit card and net banking (processed securely by Razorpay), from your Ongo wallet, or in cash when your order arrives, where the restaurant or store offers it.",
   },
   {
     q: "Can I cancel an order?",
@@ -101,14 +101,14 @@ const FAQ = [
   },
   {
     q: "How long does a refund take?",
-    a: "Refunds to your Maava wallet are instant. Refunds to your UPI, card or bank account are initiated automatically and credited within 3–5 working days. The order screen shows each step and the bank reference.",
+    a: "Refunds to your Ongo wallet are instant. Refunds to your UPI, card or bank account are initiated automatically and credited within 3–5 working days. The order screen shows each step and the bank reference.",
   },
   {
     q: "How do I list my restaurant or store?",
-    a: "Download the Maava Partner app, register with your business details and documents, and our team will review and approve your listing.",
+    a: "Download the Ongo Partner app, register with your business details and documents, and our team will review and approve your listing.",
   },
   {
-    q: "What messages will Maava send me?",
+    q: "What messages will Ongo send me?",
     a: "Only messages about your account and the orders you place: sign-in codes, order and delivery updates, payment and refund updates, and replies to your support requests. You can ask us to stop non-essential messages at any time.",
   },
 ]
@@ -181,7 +181,7 @@ function FaqItem({ q, a }) {
 export default function BusinessHome() {
   const details = useBusinessDetails()
 
-  const brand = "Maava"
+  const brand = "Ongo"
   const legalName = String(details?.companyName || "").trim() || brand
   const email = String(details?.email || "").trim()
   const phone = formatPhone(details?.phone)
@@ -199,7 +199,7 @@ export default function BusinessHome() {
   const year = new Date().getFullYear()
 
   useEffect(() => {
-    document.title = "Maava | Food and grocery delivery in Jadcherla"
+    document.title = "Ongo | Food and grocery delivery in Jadcherla"
   }, [])
 
   return (
@@ -208,8 +208,8 @@ export default function BusinessHome() {
       <header className="sticky top-0 z-40 border-b border-violet-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
           <a href="#top" className="flex items-center gap-2.5">
-            <img src={logo} alt="Maava" className="h-9 w-9 rounded-lg object-contain" />
-            <span className="text-lg font-extrabold tracking-tight text-violet-900">Maava</span>
+            <img src={logo} alt="Ongo" className="h-9 w-9 rounded-lg object-contain" />
+            <span className="text-lg font-extrabold tracking-tight text-violet-900">Ongo</span>
           </a>
           <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
             <a href="#services" className="hover:text-violet-800">Services</a>
@@ -237,7 +237,7 @@ export default function BusinessHome() {
                 Your town's restaurants and stores, delivered to your door
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-violet-100">
-                Maava is a local delivery platform from Jadcherla, Telangana. We connect customers with nearby
+                Ongo is a local delivery platform from Jadcherla, Telangana. We connect customers with nearby
                 restaurants and grocery stores, and with delivery partners who bring every order home.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -319,14 +319,14 @@ export default function BusinessHome() {
           </div>
         </section>
 
-        {/* Why Maava */}
+        {/* Why Ongo */}
         <section className="bg-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2 md:px-6 md:py-20">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">Why Maava</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">Why Ongo</p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight [text-wrap:balance]">Built for the town we serve</h2>
               <p className="mt-3 text-slate-600">
-                Maava started in Jadcherla to give local restaurants and shops the same reach as big cities, and to
+                Ongo started in Jadcherla to give local restaurants and shops the same reach as big cities, and to
                 give customers one dependable way to order from them.
               </p>
             </div>
@@ -345,10 +345,10 @@ export default function BusinessHome() {
         <section id="messaging" className="scroll-mt-20 bg-slate-50">
           <div className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-20">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">Customer communication</p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight [text-wrap:balance]">How Maava messages you</h2>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight [text-wrap:balance]">How Ongo messages you</h2>
             <p className="mt-3 max-w-3xl text-slate-600">
               We contact customers by SMS, push notification and WhatsApp only about their own account and the orders
-              they place on Maava. We send these messages to the mobile number you register with, and you can ask us
+              they place on Ongo. We send these messages to the mobile number you register with, and you can ask us
               to stop non-essential messages at any time by writing to us{email ? ` at ${email}` : ""}.
             </p>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -369,13 +369,13 @@ export default function BusinessHome() {
             <div className="rounded-2xl bg-violet-900 p-8 text-white">
               <Store className="h-6 w-6 text-amber-300" />
               <h2 className="mt-4 text-2xl font-extrabold">Run a restaurant or store?</h2>
-              <p className="mt-2 text-violet-100">Reach customers across town with the Maava Partner app.</p>
+              <p className="mt-2 text-violet-100">Reach customers across town with the Ongo Partner app.</p>
               <div className="mt-6"><StoreButtons android={STORE_LINKS.partnerAndroid} ios={STORE_LINKS.partnerIos} /></div>
             </div>
             <div className="rounded-2xl bg-amber-50 p-8 ring-1 ring-amber-100">
               <Bike className="h-6 w-6 text-violet-800" />
-              <h2 className="mt-4 text-2xl font-extrabold text-violet-950">Deliver with Maava</h2>
-              <p className="mt-2 text-slate-700">Earn on every trip with the Maava Delivery app.</p>
+              <h2 className="mt-4 text-2xl font-extrabold text-violet-950">Deliver with Ongo</h2>
+              <p className="mt-2 text-slate-700">Earn on every trip with the Ongo Delivery app.</p>
               <div className="mt-6"><StoreButtons android={STORE_LINKS.riderAndroid} ios={STORE_LINKS.riderIos} tone="dark" /></div>
             </div>
           </div>
@@ -398,7 +398,7 @@ export default function BusinessHome() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-700">Contact us</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight">We're here to help</h2>
             <p className="mt-3 max-w-2xl text-slate-600">
-              For orders, payments, refunds, your account or partnering with Maava, reach us any of these ways.
+              For orders, payments, refunds, your account or partnering with Ongo, reach us any of these ways.
               In the app, go to Profile → Help &amp; Support.
             </p>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -435,7 +435,7 @@ export default function BusinessHome() {
           <div>
             <div className="flex items-center gap-2.5">
               <img src={logo} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
-              <span className="text-lg font-extrabold text-white">Maava</span>
+              <span className="text-lg font-extrabold text-white">Ongo</span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-violet-200">
               Food and grocery delivery from local restaurants and stores. Operated by {legalName}

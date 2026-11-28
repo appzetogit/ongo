@@ -90,7 +90,7 @@ export const upsertLegalPage = async (key, payload, updatedBy, module = 'ALL') =
 
 export const upsertAboutPage = async (payload, updatedBy, module = 'ALL') => {
     const m = String(module || 'ALL').toUpperCase();
-    const appName = decodeHtmlEntities(String(payload?.appName || '')).trim() || 'Maava';
+    const appName = decodeHtmlEntities(String(payload?.appName || '')).trim() || 'Ongo';
     const version = decodeHtmlEntities(String(payload?.version || '')).trim() || '1.0.0';
     const description = decodeHtmlEntities(String(payload?.description || '')).trim();
     const logo = decodeHtmlEntities(String(payload?.logo || '')).trim();

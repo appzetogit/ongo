@@ -108,7 +108,7 @@ export default function App() {
             }
           />
 
-          {/* Customer storefront. Restored so maava.in serves a shop rather
+          {/* Customer storefront. Restored so ongofood.in serves a shop rather
               than a redirect to the admin panel. */}
           <Route path="user/*" element={<UserRouter />} />
 

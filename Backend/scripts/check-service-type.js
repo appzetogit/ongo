@@ -26,9 +26,9 @@ assert.equal(partnerServesVertical('none', 'quick'), false);
 assert.equal(partnerServesVertical('none', undefined), false);
 
 // Alert titles name the brand the pickup is for.
-assert.equal(orderSourceTitle({ vertical: 'food' }), 'New order from Maava Food');
-assert.equal(orderSourceTitle({ vertical: 'quick' }), 'New order from MaavaMart');
-assert.equal(orderSourceTitle({}), 'New order from Maava Food');
+assert.equal(orderSourceTitle({ vertical: 'food' }), 'New order from Ongo Food');
+assert.equal(orderSourceTitle({ vertical: 'quick' }), 'New order from OngoMart');
+assert.equal(orderSourceTitle({}), 'New order from Ongo Food');
 
 // Register accepts each valid serviceType and rejects garbage.
 const base = { name: 'R', phone: '9876543210' };

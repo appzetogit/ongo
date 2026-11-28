@@ -5,7 +5,7 @@ import { loadMartSeed, readCachedMartSeed } from "./martSeed"
 import { ToastViewport } from "./components/toast"
 
 /**
- * The root of the Maava design system on the web.
+ * The root of the Ongo design system on the web.
  *
  * Mirrors the app's `activeBrandProvider`, which is the single writer of the
  * brand colour: in Food the brand is the palette the customer picked

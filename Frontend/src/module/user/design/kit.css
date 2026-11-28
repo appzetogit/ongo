@@ -1,4 +1,4 @@
-/* Layout for the design-kit review page only. Components carry their own styles in maava.css. */
+/* Layout for the design-kit review page only. Components carry their own styles in ongo.css. */
 .mv-kit { min-height: 100vh; padding-bottom: 120px; background: var(--mv-bg); }
 .mv-kit__top {
   position: sticky;

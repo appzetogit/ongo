@@ -61,7 +61,7 @@ export const getActiveZones = async () => {
  * A zone ring as `[{latitude, longitude}]`, whatever shape it was stored in.
  *
  * The schema says `[{latitude, longitude}]` and that is what the admin panel
- * saves, but `migrate-maava-legacy.js` wrote the legacy GeoJSON boundary
+ * saves, but `migrate-ongo-legacy.js` wrote the legacy GeoJSON boundary
  * straight through — `[[[lng, lat], …]]`, a ring nested one level deep, with
  * raw driver writes that skipped schema casting. Every migrated zone therefore
  * had `coordinates.length === 1`, tripped the `< 3` guard, and was silently

@@ -150,9 +150,9 @@ export default function FoodProfile() {
 
   const share = async () => {
     const url = `${window.location.origin}/food/user`
-    const text = `Check out MAAVA for delicious food delivery: ${url}`
+    const text = `Check out ONGO for delicious food delivery: ${url}`
     try {
-      if (navigator.share) await navigator.share({ title: "MAAVA", text, url })
+      if (navigator.share) await navigator.share({ title: "ONGO", text, url })
       else {
         await navigator.clipboard.writeText(text)
         toast.success("Invite link copied")
@@ -271,11 +271,11 @@ export default function FoodProfile() {
 
       {/* ---------------- share / help / legal ---------------- */}
       <section className="fp-card fp-list" aria-label="More">
-        <Row icon={Share2} title="Share App" subtitle="Share MAAVA food delivery with friends" onClick={share} />
+        <Row icon={Share2} title="Share App" subtitle="Share ONGO food delivery with friends" onClick={share} />
         <Row icon={Headset} title="Help & Support" subtitle="FAQs, order issues & support" onClick={go("help")} />
-        <Row icon={Shield} title="Privacy Policy" subtitle="How MAAVA handles your data" onClick={go("profile/privacy")} />
+        <Row icon={Shield} title="Privacy Policy" subtitle="How ONGO handles your data" onClick={go("profile/privacy")} />
         <Row icon={FileText} title="Terms & Conditions" subtitle="The terms you agree to when ordering" onClick={go("profile/terms")} />
-        <Row icon={Info} title="About MAAVA" subtitle="Who we are" onClick={go("profile/about")} />
+        <Row icon={Info} title="About ONGO" subtitle="Who we are" onClick={go("profile/about")} />
       </section>
 
       <button type="button" className="fp-logout" onClick={() => setSheet("logout")}>

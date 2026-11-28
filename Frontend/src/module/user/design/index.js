@@ -1,5 +1,5 @@
 /**
- * Maava design system for the customer website -- the Flutter app's look,
+ * Ongo design system for the customer website -- the Flutter app's look,
  * ported. Wrap a screen in <BrandProvider mode="food|mart"> and build it from
  * these components; tokens are also available as Tailwind utilities
  * (bg-mv-card, text-mv-text-2, rounded-mv-card, shadow-mv-card, font-mv ...)

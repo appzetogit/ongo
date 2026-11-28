@@ -1,7 +1,7 @@
 /**
  * Type-faithful backup of a MongoDB database to newline-delimited EJSON.
  *
- *   URI=<mongodb uri> OUT=/root/backups/maava-2026-08-15 node scripts/backup-mongo.js
+ *   URI=<mongodb uri> OUT=/root/backups/ongo-2026-08-15 node scripts/backup-mongo.js
  *   URI=... OUT=... node scripts/backup-mongo.js --verify     # re-read and check
  *
  * EJSON rather than plain JSON because plain JSON silently destroys a Mongo

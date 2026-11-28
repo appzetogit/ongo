@@ -282,7 +282,7 @@ export default function ZoneEarnings() {
               label="Platform earning"
               value={rupees(totals.adminEarning)}
               tone={earningTone(totals.adminEarning)}
-              hint={totals.adminEarning < 0 ? "Rider pay and discounts exceeded income" : "What Maava keeps"}
+              hint={totals.adminEarning < 0 ? "Rider pay and discounts exceeded income" : "What Ongo keeps"}
             />
           </div>
 
@@ -413,7 +413,7 @@ export default function ZoneEarnings() {
           <div className="flex items-start gap-2 text-xs text-slate-500">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>
-              {vt("Delivered orders only, by order date (India time). An order counts in the zone it was placed in; older orders with no zone use the zone their seller sits in on the map. Platform earning is commission plus platform and delivery fees, less rider pay and the discounts Maava pays for.")}
+              {vt("Delivered orders only, by order date (India time). An order counts in the zone it was placed in; older orders with no zone use the zone their seller sits in on the map. Platform earning is commission plus platform and delivery fees, less rider pay and the discounts Ongo pays for.")}
               {totals.estimatedOrders > 0 &&
                 ` ${totals.estimatedOrders} older order${totals.estimatedOrders === 1 ? " has" : "s have"} no settlement record, so ${totals.estimatedOrders === 1 ? "its" : "their"} split is worked out from the bill, with rider pay taken as the delivery charge.`}
             </p>

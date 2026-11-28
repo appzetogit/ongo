@@ -154,7 +154,7 @@ router.put('/outlet-timings', authMiddleware, requireRestaurant, upsertCurrentRe
 router.get('/finance', authMiddleware, requireRestaurant, getRestaurantFinanceController);
 router.post('/withdraw', authMiddleware, requireRestaurant, createWithdrawalRequestController);
 router.get('/withdrawals', authMiddleware, requireRestaurant, listMyWithdrawalsController);
-// Maava charges commission only; there is no subscription. Installed restaurant
+// Ongo charges commission only; there is no subscription. Installed restaurant
 // apps still ask for their invoices on the finance screen, so this keeps
 // answering, with none, instead of failing that screen with a 404.
 router.get('/subscription/invoices', authMiddleware, requireRestaurant, (req, res) =>

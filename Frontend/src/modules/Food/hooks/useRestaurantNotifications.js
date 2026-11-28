@@ -339,9 +339,9 @@ export const useRestaurantNotifications = () => {
       let suggestedBackendUrl = null;
       
       // Common patterns:
-      // - If frontend is on maava.in, backend might be api.maava.in or maava.in
-      if (frontendHost.includes('maava.in')) {
-        suggestedBackendUrl = `${frontendProtocol}//api.maava.in/api`;
+      // - If frontend is on ongofood.in, backend might be ongofood.in or ongofood.in
+      if (frontendHost.includes('ongofood.in')) {
+        suggestedBackendUrl = `${frontendProtocol}//ongofood.in/api`;
       }
       
       debugError('? CRITICAL: BLOCKING Socket.IO connection to localhost!');

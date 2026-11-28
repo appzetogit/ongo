@@ -321,7 +321,7 @@ export default function FoodSearch() {
               autoFocus
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={mode === "home" ? 'Search "Burger", "Pizza", "MAAVA"...' : "Search 99 Store deals, dishes..."}
+              placeholder={mode === "home" ? 'Search "Burger", "Pizza", "ONGO"...' : "Search 99 Store deals, dishes..."}
               aria-label="Search dishes and restaurants"
             />
             {text && (

@@ -29,8 +29,8 @@ export default function DesktopHeader({ mode, itemCount, showSwitch, onSwitch })
   return (
     <header className="mv-dh">
       <div className="mv-dh__inner">
-        <NavLink to={MOUNT} end className="mv-dh__logo" aria-label="Maava home">
-          maava
+        <NavLink to={MOUNT} end className="mv-dh__logo" aria-label="Ongo home">
+          ongo
         </NavLink>
 
         {showSwitch && (

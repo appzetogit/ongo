@@ -678,7 +678,7 @@ export const uploadRestaurantAttachment = async (file, folderType = 'profile') =
     return { url };
 };
 
-// Maava charges commission only: no onboarding fee, so there is never a fee
+// Ongo charges commission only: no onboarding fee, so there is never a fee
 // payment to create. Kept so older registration screens get a clear answer.
 export const createRestaurantOnboardingFeeOrder = async () => {
     throw new ValidationError('Onboarding fee is not required');
@@ -885,7 +885,7 @@ export const registerRestaurant = async (payload, files) => {
     const estimatedDeliveryTimeText = String(estimatedDeliveryTime || '').trim();
     const estimatedDeliveryTimeMinutes = parseEstimatedDeliveryMinutes(estimatedDeliveryTimeText);
 
-    // No onboarding fee: Maava charges commission only.
+    // No onboarding fee: Ongo charges commission only.
     const onboardingFeeFields = {};
 
     try {

@@ -42,7 +42,7 @@ const startMaintenanceWorker = async () => {
         logger.warn(`Could not remove legacy subscription expiry schedule: ${err.message}`);
     }
 
-    // Maava charges commission only. The monthly subscription billing schedule
+    // Ongo charges commission only. The monthly subscription billing schedule
     // is removed for the same reason as the one above: Redis keeps it, and it
     // would go on firing at 00:30 on the 1st of every month.
     try {

@@ -86,7 +86,7 @@ const TIP_CAPTIONS = ["Thanks!", "Great!", "Awesome!", "You’re the best!"]
 const PAYMENT = {
   razorpay: { icon: CreditCard, label: "Online Payment (UPI/Cards)", cta: "PROCEED TO PAYMENT" },
   cash: { icon: Banknote, label: "Cash on Delivery (COD)", cta: "PLACE COD ORDER" },
-  wallet: { icon: Wallet, label: "MAAVA Wallet", cta: "PAY WITH WALLET" },
+  wallet: { icon: Wallet, label: "ONGO Wallet", cta: "PAY WITH WALLET" },
 }
 const isMartLine = (line) => line?.restaurantId === "hibermart-id" || String(line?.restaurant || "").trim().toLowerCase() === "hibermart"
 
@@ -315,7 +315,7 @@ function CartBody({ cart, lines }) {
     }
 
     if (payment === "cash") return finish("Order placed with Cash on Delivery")
-    if (payment === "wallet") return finish("Order paid using MAAVA Wallet")
+    if (payment === "wallet") return finish("Order paid using ONGO Wallet")
 
     if (!razorpay?.orderId || !razorpay?.key) {
       release()
@@ -331,7 +331,7 @@ function CartBody({ cart, lines }) {
         amount: razorpay.amount, // already in paise
         currency: razorpay.currency || "INR",
         order_id: razorpay.orderId,
-        name: "MAAVA",
+        name: "ONGO",
         description: "Order payment",
         prefill: {
           name: userProfile?.name || "",
@@ -520,7 +520,7 @@ function CartBody({ cart, lines }) {
             <method.icon />
           </span>
           <span className="fc-paymethod__label">
-            {payment === "wallet" && walletBalance != null ? `MAAVA Wallet (${rupees(walletBalance)})` : method.label}
+            {payment === "wallet" && walletBalance != null ? `ONGO Wallet (${rupees(walletBalance)})` : method.label}
           </span>
           <span className="fc-paymethod__change">Change</span>
         </button>
@@ -601,7 +601,7 @@ function CartBody({ cart, lines }) {
             [
               "wallet",
               Wallet,
-              "MAAVA Wallet",
+              "ONGO Wallet",
               walletBalance == null
                 ? "Balance unavailable right now"
                 : pricing && walletBalance < pricing.total
@@ -644,7 +644,7 @@ function CartBody({ cart, lines }) {
           </span>
           <h2>100% of your tip goes to your delivery partner</h2>
           <p>
-            MAAVA does not deduct any transaction fees or commissions from delivery tips. Your full contribution is transferred directly to the
+            ONGO does not deduct any transaction fees or commissions from delivery tips. Your full contribution is transferred directly to the
             delivery executive as appreciation for their hard work and care.
           </p>
           <button type="button" className="fc-tipinfo__ok" onClick={() => setSheet(null)}>

@@ -1,11 +1,11 @@
 {
-  "name": "switcheats-frontend",
+  "name": "ongo-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "tokens:maava": "node scripts/generate-maava-tokens.mjs",
+    "tokens:ongo": "node scripts/generate-ongo-tokens.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test \"src/**/*.test.js\"",
