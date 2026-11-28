@@ -2,17 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/jpeg" href="/ongo-logo.jpeg" />
+    <link rel="apple-touch-icon" href="/ongo-logo.jpeg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,700..900&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Ongo</title>
+    <meta name="description" content="Ongo: food from restaurants near you, plus groceries and daily essentials, delivered and tracked to your door." />
+    <meta name="theme-color" content="#C70203" />
+    <style>
+      #ongo-boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(120% 90% at 70% 10%,#DA0203 0%,#C70203 45%,#A70302 100%);transition:opacity .3s ease}
+      #ongo-boot.is-done{opacity:0;pointer-events:none}
+      #ongo-boot svg{width:120px;height:120px}
+      #ongo-boot .b-ring{transform-origin:38px 33px;animation:ob-spin 1s cubic-bezier(.5,0,.5,1) infinite}
+      #ongo-boot .b-line{animation:ob-dash .9s ease-in-out infinite alternate}
+      #ongo-boot .b-line:nth-child(2){animation-delay:.15s}#ongo-boot .b-line:nth-child(3){animation-delay:.3s}
+      @keyframes ob-spin{to{transform:rotate(360deg)}}
+      @keyframes ob-dash{from{transform:translateX(0)}to{transform:translateX(-5px)}}
+      @media (prefers-reduced-motion:reduce){#ongo-boot .b-ring,#ongo-boot .b-line{animation:none}}
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body> 
+    <div id="ongo-boot" role="status" aria-label="Loading Ongo">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="#FCBD04"><rect class="b-line" x="4" y="26.5" width="17" height="3.4" rx="1.7"/><rect class="b-line" x="1" y="31.3" width="20" height="3.4" rx="1.7"/><rect class="b-line" x="6" y="36.1" width="15" height="3.4" rx="1.7"/></g>
+        <path class="b-ring" d="M24.4 25.9 A15 15 0 1 1 24.4 40.1" fill="none" stroke="#fff" stroke-width="6.5"/>
+      </svg>
+    </div>
+    <script>
+      // The branded loader belongs to the landing page only; every other route keeps its own.
+      (function () {
+        var boot = document.getElementById("ongo-boot");
+        if (location.pathname !== "/") { boot.parentNode.removeChild(boot); return; }
+        document.documentElement.style.background = "#C70203";
+        setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); document.documentElement.style.background = ""; }, 8000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/index.jsx"></script>
   </body>

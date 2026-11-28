@@ -45,14 +45,12 @@ const RedirectToShop = () => {
   return <Navigate to={`/food${location.pathname}${location.search}`} replace />;
 };
 
-// The root belongs to shoppers: straight to the storefront.
-const RootEntryRoute = () => <Navigate to="/food/user/" replace />
-
+// The root is Ongo's landing page: what Ongo is, its services, partner sign-up
+// and the business's contact and legal details. It falls back to the storefront
+// when "Root Landing" is switched off in Admin -> Feature Settings.
+const OngoLanding = lazy(() => import('./landing/OngoLanding'))
 
 const PublicCmsPage = lazy(() => import('./PublicCmsPage'))
-// The business's public face: services, contact and legal details, which
-// WhatsApp API, payment and app-store reviewers check.
-const BusinessHome = lazy(() => import('./BusinessHome'))
 const AdminRouter = lazy(() => import('../modules/Food/components/admin/AdminRouter'))
 const SellerRouter = lazy(() => import('../modules/Food/components/restaurant/RestaurantRouter'))
 
@@ -102,15 +100,16 @@ const AppRoutes = () => {
   return (
     <Routes>
       {/* Root → Master Landing Page */}
-      <Route path="/" element={<RootEntryRoute />} />
       <Route
-        path="/home"
+        path="/"
         element={
-          <Suspense fallback={<PageLoader />}>
-            <BusinessHome />
+          // No fallback: the branded loader from index.html stays up until the page is ready.
+          <Suspense fallback={null}>
+            <OngoLanding />
           </Suspense>
         }
       />
+      <Route path="/home" element={<Navigate to="/" replace />} />
       {/*
         The previous customer app, mounted in place of the current one.
 
