@@ -131,18 +131,60 @@ const fetchTopBanners = memoise(async () => {
  * quick vertical's public pieces, in parallel, so a missing section costs an
  * empty list rather than a blank page.
  *
- * `collections` has no equivalent -- the old backend's merchandising curation
- * was not carried over -- so it resolves empty, which is the honest answer
- * ("none configured") rather than an error.
+ * `collections` has no curated equivalent in this backend, so the four rows
+ * InMart reads by slug are derived from the live catalogue instead. Hard-coding
+ * them empty left the home page with categories and no products at all.
  */
 export const getInMartHome = async () => {
-  const [categories, banners] = await Promise.all([
+  const [categories, banners, collections] = await Promise.all([
     fetchCategories(),
     fetchTopBanners(),
+    fetchCollections(),
   ]);
 
-  return { success: true, data: { categories, banners, collections: [] } };
+  return { success: true, data: { categories, banners, collections } };
 };
+
+const ROW_SIZE = 12;
+
+/**
+ * The same product sold by several stores arrives once per store. A shelf of
+ * three identical milk cartons reads as a bug, so keep the cheapest listing.
+ */
+const uniqueProducts = (products) => {
+  const best = new Map();
+  for (const p of products) {
+    const key = `${String(p.name).toLowerCase()}|${String(p.packSize || "").toLowerCase()}`;
+    const seen = best.get(key);
+    if (!seen || Number(p.price) < Number(seen.price)) best.set(key, p);
+  }
+  return [...best.values()];
+};
+
+const discountOf = (p) => {
+  const mrp = Number(p.mrp) || 0;
+  return mrp > 0 ? (mrp - Number(p.price || 0)) / mrp : 0;
+};
+
+const COLLECTIONS = [
+  ["sale", "Big Sale", (list) => list.filter((p) => discountOf(p) > 0).sort((a, b) => discountOf(b) - discountOf(a))],
+  ["newly-launched", "Newly Launched", (list) => [...list].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))],
+  ["best-sellers", "Best Sellers", (list) => [...list].sort((a, b) => (b.totalRatings || 0) - (a.totalRatings || 0))],
+  ["trending", "Trending", (list) => [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.totalRatings || 0) - (a.totalRatings || 0))],
+];
+
+const fetchCollections = memoise(async () => {
+  const { data } = await getProducts({ limit: 500 });
+  const list = uniqueProducts(data.products.filter((p) => p.inStock));
+  return COLLECTIONS.map(([slug, name, pick]) => ({
+    _id: slug,
+    id: slug,
+    slug,
+    name,
+    title: name,
+    products: pick(list).slice(0, ROW_SIZE),
+  })).filter((c) => c.products.length > 0);
+});
 
 export const getCategories = async () => ({
   success: true,
@@ -167,6 +209,10 @@ export const getNavCategories = async () => {
         image: c.image ?? c.icon ?? null,
         isActive: c.isActive !== false,
         subCategories: c.subCategories,
+        // InMart only fetches a tab's products when it has a target; without
+        // these every category tab opened to "Curating more products".
+        targetType: "category",
+        targetId: c.id,
       })),
     },
   };
@@ -236,11 +282,13 @@ export const getBanners = async () => ({
   data: { banners: await fetchTopBanners() },
 });
 
-// Curated merchandising the old backend owned and this one does not. Empty is
-// the correct answer -- "nothing configured" -- and the screens degrade to
-// their remaining sections rather than erroring.
-export const getCollections = async () => ({ success: true, data: { collections: [] } });
-export const getCollectionBySlug = async () => ({ success: false, data: { collection: null } });
+// Derived from the catalogue (see fetchCollections), so "See all" on a home
+// row opens the same products the row shows.
+export const getCollections = async () => ({ success: true, data: { collections: await fetchCollections() } });
+export const getCollectionBySlug = async (slug) => {
+  const collection = (await fetchCollections()).find((c) => c.slug === slug) ?? null;
+  return { success: Boolean(collection), data: { collection } };
+};
 export const getStories = async () => ({ success: true, data: { stories: [] } });
 
 const inmartAPI = {

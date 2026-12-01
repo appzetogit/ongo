@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { FoodItem } from '../../admin/models/food.model.js';
+import { FoodCategory } from '../../admin/models/category.model.js';
 import { FoodRestaurant } from '../models/restaurant.model.js';
 import { getFoodDisplayOtherPrice, getFoodDisplayPrice, serializeFoodVariants } from '../../admin/services/foodVariant.service.js';
 import { restoreExpiredFoodAvailability } from './foodAvailability.service.js';
@@ -18,6 +19,28 @@ const buildCategoryKeywords = (categorySlug) => {
 };
 
 const isSwitch99Price = (price) => String(price ?? '').includes('99');
+
+/**
+ * Category ids for a `category` param that names a real category, plus its
+ * children; null when it does not (so the caller keeps keyword matching).
+ * A `subCategory` that names one of those children narrows to it alone.
+ * FoodCategory is vertical-scoped, so Food and Mart names never collide.
+ */
+const resolveCategoryIds = async (raw, subRaw) => {
+    if (!raw || raw.toLowerCase() === 'all') return null;
+    const byId = mongoose.Types.ObjectId.isValid(raw) && String(new mongoose.Types.ObjectId(raw)) === raw;
+    const root = await FoodCategory.findOne(
+        byId ? { _id: raw } : { name: { $regex: `^${escapeRegex(raw)}$`, $options: 'i' } }
+    ).select('_id').lean();
+    if (!root) return null;
+
+    const children = await FoodCategory.find({ parentId: root._id }).select('_id name').lean();
+    if (subRaw) {
+        const sub = children.find((c) => c.name.toLowerCase() === subRaw.toLowerCase());
+        if (sub) return [sub._id];
+    }
+    return [root._id, ...children.map((c) => c._id)];
+};
 
 export async function listPublicFoods(query = {}) {
     const limit = Math.min(Math.max(parseInt(query.limit, 10) || 500, 1), 1000);
@@ -60,7 +83,25 @@ export async function listPublicFoods(query = {}) {
         isAvailable: { $ne: false }
     };
 
-    const keywords = buildCategoryKeywords(categorySlug);
+    // A real category (by id, or by its exact name) filters on categoryId, its
+    // subcategories included. Mart sends ids and names, and the keyword match
+    // below split "Dairy & Eggs" into dairy/and/eggs and found nothing by id at
+    // all. Free-text slugs ('biryani') still fall through to keywords.
+    const categoryIds = await resolveCategoryIds(
+        String(query.categorySlug || query.category || '').trim(),
+        String(query.subCategory || '').trim()
+    );
+    const keywords = categoryIds ? [] : buildCategoryKeywords(categorySlug);
+    if (categoryIds) {
+        foodFilter.categoryId = { $in: categoryIds };
+    }
+
+    const search = String(query.search || query.q || '').trim().slice(0, 80);
+    if (search) {
+        const rx = { $regex: escapeRegex(search), $options: 'i' };
+        foodFilter.$and = [{ $or: [{ name: rx }, { brand: rx }, { categoryName: rx }] }];
+    }
+
     if (keywords.length > 0) {
         foodFilter.$or = keywords.flatMap((keyword) => {
             const rx = escapeRegex(keyword);
@@ -116,7 +157,15 @@ export async function listPublicFoods(query = {}) {
             isCombo: food.isCombo === true,
             ...(food.isCombo ? { comboItems: food.comboItems } : {}),
             preparationTime: food.preparationTime || '',
-            approvalStatus: food.approvalStatus || 'approved'
+            approvalStatus: food.approvalStatus || 'approved',
+            // Grocery fields: Mart shows MRP strike-through, brand and pack size,
+            // and ranks its home rows by rating and recency.
+            mrp: food.mrp ?? null,
+            brand: food.brand || '',
+            packSize: food.packSize || '',
+            rating: food.rating ?? null,
+            totalRatings: food.totalRatings ?? 0,
+            createdAt: food.createdAt || null
         };
     })
         .filter((food) => {
