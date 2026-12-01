@@ -143,6 +143,23 @@ export const findZoneForPoint = async (lat, lng) => {
   return best;
 };
 
+/**
+ * The zone id a restaurant/store at [location] belongs to, or null.
+ *
+ * Partner sign-up and approval used to store whatever zoneId the client sent,
+ * and the apps send none, so new outlets landed with no zone. Zone-scoped
+ * listings then hid them entirely as soon as any other outlet in the city had
+ * one. The pin is the source of truth; this reads it in any stored shape.
+ */
+export const zoneIdForLocation = async (location) => {
+  // A restaurant's `location` holds GeoJSON `coordinates` at its own top level,
+  // where readAddressPoint expects an address wrapping it; try both.
+  const point = readAddressPoint({ location }) || readAddressPoint(location);
+  if (!point) return null;
+  const zone = await findZoneForPoint(point.lat, point.lng);
+  return zone?._id ? new mongoose.Types.ObjectId(String(zone._id)) : null;
+};
+
 /** Shoelace area in squared degrees -- only ever compared, never shown. */
 const ringArea = (ring) => {
   let sum = 0;

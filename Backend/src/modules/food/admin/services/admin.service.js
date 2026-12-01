@@ -11,7 +11,7 @@ import { DeliverySupportTicket } from '../../delivery/models/supportTicket.model
 import { FoodNotification } from '../../../../core/notifications/models/notification.model.js';
 import { sendNotificationToOwner } from '../../../../core/notifications/firebase.service.js';
 import { FoodZone } from '../models/zone.model.js';
-import { invalidateActiveZonesCache } from '../../shared/zoneServiceability.js';
+import { invalidateActiveZonesCache, zoneIdForLocation } from '../../shared/zoneServiceability.js';
 import { FoodCategory } from '../models/category.model.js';
 import { FoodItem } from '../models/food.model.js';
 import { FoodOffer } from '../models/offer.model.js';
@@ -3414,6 +3414,9 @@ export async function updateRestaurantLocation(id, body = {}) {
         } else {
             doc.zoneId = new mongoose.Types.ObjectId(zoneId);
         }
+    } else if (latitude !== null && longitude !== null) {
+        // Moved pin, no zone picked: follow the pin rather than keep a stale zone.
+        doc.zoneId = (await zoneIdForLocation(doc.location)) || doc.zoneId;
     }
 
     await doc.save();
@@ -4462,6 +4465,10 @@ export async function createRestaurantByAdmin(body) {
         }
     }
 
+    if (!doc.zoneId) {
+        doc.zoneId = (await zoneIdForLocation(doc.location)) || undefined;
+    }
+
     const restaurant = await FoodRestaurant.create(doc);
     return restaurant.toObject();
 }
@@ -4500,6 +4507,13 @@ export async function approveRestaurant(id) {
         $unset.pendingZoneId = 1;
         $unset.locationUpdateRequestedAt = 1;
         $unset.locationRejectionReason = 1;
+    }
+
+    // Outlets that signed up without a zone would stay invisible to zoned
+    // customer listings forever; approval is where an admin expects them to go live.
+    if (!$set.zoneId && !existing.zoneId) {
+        const zoneId = await zoneIdForLocation($set.location || existing.location);
+        if (zoneId) $set.zoneId = zoneId;
     }
 
     const updated = await FoodRestaurant.findByIdAndUpdate(

@@ -26,7 +26,7 @@ const withEffectiveOpen = (r) => {
     const isOpenNow = getRestaurantAvailabilityStatus(r).isOpen === true;
     return { ...r, acceptingOrdersSwitch: r.isAcceptingOrders !== false, isAcceptingOrders: isOpenNow, isOpenNow };
 };
-import { shouldRetryUnscoped } from '../../shared/zoneServiceability.js';
+import { shouldRetryUnscoped, zoneIdForLocation } from '../../shared/zoneServiceability.js';
 import { currentVertical } from '../../../../core/vertical/verticalScope.js';
 import {
     calculateDistanceKm,
@@ -948,6 +948,9 @@ export const registerRestaurant = async (payload, files) => {
             ...onboardingFeeFields,
             ...images
         };
+
+        // The pin decides the zone; a client-sent zoneId is only a fallback.
+        fields.zoneId = (await zoneIdForLocation(fields.location)) || fields.zoneId;
 
         let restaurant;
         if (reapplyOf) {
