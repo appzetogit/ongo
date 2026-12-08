@@ -32,3 +32,9 @@ dist-ssr
 
 # Vite
 *.timestamp-*
+
+# Environment files hold keys; only the examples are committed (the repo is public)
+.env
+.env.*
+!.env.example
+!.env.*.example
