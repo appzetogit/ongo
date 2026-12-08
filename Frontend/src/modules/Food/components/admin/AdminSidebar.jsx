@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
   Search,
@@ -137,6 +137,32 @@ const SIDEBAR_LABEL_BY_PATH = buildLabelDictionary(adminSidebarMenu)
 export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange }) {
   const location = useLocation()
   const [searchQuery, setSearchQuery] = useState("")
+
+  // Keep the menu where the admin left it, across page changes and reloads.
+  const SCROLL_KEY = "admin_sidebar_scroll"
+  const navRef = useRef(null)
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    let saved = 0
+    try { saved = Number(sessionStorage.getItem(SCROLL_KEY)) || 0 } catch { /* storage blocked */ }
+    // Wait a frame so the menu items have their real height before restoring.
+    const raf = requestAnimationFrame(() => { nav.scrollTop = saved })
+    let pending = 0
+    const onScroll = () => {
+      if (pending) return
+      pending = requestAnimationFrame(() => {
+        pending = 0
+        try { sessionStorage.setItem(SCROLL_KEY, String(nav.scrollTop)) } catch { /* storage blocked */ }
+      })
+    }
+    nav.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      cancelAnimationFrame(pending)
+      nav.removeEventListener("scroll", onScroll)
+    }
+  }, [])
   const [badges, setBadges] = useState({})
   const [restaurantSubscriptionEnabled, setRestaurantSubscriptionEnabled] = useState(true)
   const [codControlEnabled, setCodControlEnabled] = useState(true)
@@ -899,48 +925,51 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           <div className="flex items-center justify-between mb-3">
             {!isCollapsed && (
               <div className="flex items-center gap-2 animate-[slideIn_0.3s_ease-out]">
-                <div className="w-24 h-12 rounded-lg flex items-center justify-center shadow-black/20">
-                  {logoUrl ? (
+                {logoUrl ? (
+                  // A logo uploaded in Business Setup wins.
+                  <div className="w-24 h-12 rounded-lg flex items-center justify-center">
                     <img
-                      src={logoUrl || quickSpicyLogo}
-                      alt={companyName || "Company"}
+                      src={logoUrl}
+                      alt={companyName || "Ongo"}
                       className="w-24 h-10 object-contain"
-                      loading="lazy"
                       onError={(e) => {
                         if (e.target.src !== quickSpicyLogo) {
                           e.target.src = quickSpicyLogo
                         }
                       }}
                     />
-                  ) : companyName ? (
-                    <span className="text-xs font-semibold text-white px-2 truncate">
-                      {companyName}
+                  </div>
+                ) : (
+                  // Otherwise the Ongo lockup: app icon + slanted wordmark, as on ongofood.in.
+                  <span className="flex items-center gap-2.5 pl-1">
+                    <img
+                      src={quickSpicyLogo}
+                      alt=""
+                      className="h-10 w-10 rounded-[11px] object-cover ring-2 ring-white shadow-[0_4px_10px_-4px_rgba(40,0,0,0.6)]"
+                    />
+                    <span
+                      className="text-[22px] leading-none text-white"
+                      style={{ fontFamily: '"Archivo", "Arial Black", sans-serif', fontStretch: "125%", fontStyle: "italic", fontWeight: 900, letterSpacing: "0.01em" }}
+                    >
+                      ONGO
                     </span>
-                  ) : (
-                    <img src={quickSpicyLogo} alt="Company" className="w-24 h-10 object-contain" loading="lazy" />
-                  )}
-                </div>
+                    <span className="sr-only">Ongo</span>
+                  </span>
+                )}
               </div>
             )}
             {isCollapsed && (
               <div className="w-full flex items-center justify-center">
-                <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center shadow-lg shadow-black/20 ring-1 ring-white/10">
-                  {logoUrl || companyName ? (
-                    <img
-                      src={logoUrl || quickSpicyLogo}
-                      alt={companyName || "Company"}
-                      className="w-10 h-10 object-contain"
-                      loading="lazy"
-                      onError={(e) => {
-                        if (e.target.src !== quickSpicyLogo) {
-                          e.target.src = quickSpicyLogo
-                        }
-                      }}
-                    />
-                  ) : (
-                    <img src={quickSpicyLogo} alt="Company" className="w-10 h-10 object-contain" loading="lazy" />
-                  )}
-                </div>
+                <img
+                  src={logoUrl || quickSpicyLogo}
+                  alt={companyName || "Ongo"}
+                  className="w-10 h-10 rounded-[11px] object-cover ring-2 ring-white shadow-[0_4px_10px_-4px_rgba(40,0,0,0.6)]"
+                  onError={(e) => {
+                    if (e.target.src !== quickSpicyLogo) {
+                      e.target.src = quickSpicyLogo
+                    }
+                  }}
+                />
               </div>
             )}
             <div className="flex items-center gap-2">
@@ -1005,7 +1034,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
         <SidebarVerticalTabs isCollapsed={isCollapsed} />
 
         {/* Navigation Menu */}
-        <nav className="admin-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 py-3 space-y-2">
+        <nav ref={navRef} className="admin-sidebar-scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 py-3 space-y-2">
           {filteredMenuData.length === 0 && searchQuery.trim() ? (
             <div className="px-3 py-12 text-left animate-[fadeIn_0.4s_ease-out]">
               <p className="text-[#FFE1DD] text-sm font-medium text-left">No menu items found</p>

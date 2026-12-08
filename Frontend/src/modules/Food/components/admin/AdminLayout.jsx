@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, Suspense } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 import AdminSidebar from "./AdminSidebar"
 import AdminNavbar from "./AdminNavbar"
@@ -9,6 +9,15 @@ const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
 const debugError = (...args) => {}
 
+
+/** Shown in the content area while a page's code loads. */
+function AdminPageLoader() {
+  return (
+    <div className="flex h-full min-h-[50vh] w-full items-center justify-center" role="status" aria-label="Loading page">
+      <span className="h-9 w-9 animate-spin rounded-full border-4 border-[#C70203]/20 border-t-[#C70203]" />
+    </div>
+  )
+}
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -103,7 +112,12 @@ export default function AdminLayout() {
           {/* Keyed on the path so navigating away from a crashed page clears
               the error instead of leaving the fallback stuck on screen. */}
           <AdminPageErrorBoundary key={location.pathname}>
-            <Outlet />
+            {/* Pages load on demand. This boundary keeps the wait inside the
+                content area; without it the router-level fallback replaced the
+                sidebar and navbar too, so they remounted on each new page. */}
+            <Suspense fallback={<AdminPageLoader />}>
+              <Outlet />
+            </Suspense>
           </AdminPageErrorBoundary>
         </main>
       </div>

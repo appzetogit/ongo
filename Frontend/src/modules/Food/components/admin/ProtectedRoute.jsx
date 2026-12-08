@@ -25,7 +25,11 @@ export default function ProtectedRoute({ children }) {
         return
       }
 
-      if (isMounted) setStatus("checking")
+      // Blank only on the first check. Once the session is confirmed, later
+      // page changes re-check in the background: going back to "checking"
+      // unmounted the whole admin layout on every sidebar click, so the
+      // sidebar rebuilt itself and jumped back to the top.
+      if (isMounted) setStatus((prev) => (prev === "ok" ? "ok" : "checking"))
 
       const accessToken = await ensureValidAccessToken("admin")
       if (!accessToken) {

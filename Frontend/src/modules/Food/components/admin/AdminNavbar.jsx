@@ -293,13 +293,17 @@ export default function AdminNavbar({ onMenuClick }) {
                     }}
                   />
                 ) : (
-                  businessSettings?.companyName ? (
-                    <span className="text-sm font-semibold text-neutral-700 px-2 truncate">
-                      {businessSettings.companyName}
+                  // No uploaded logo: the Ongo lockup rather than the bare company name.
+                  <span className="flex items-center gap-2">
+                    <img src={quickSpicyLogo} alt="" className="h-9 w-9 rounded-[10px] object-cover" />
+                    <span
+                      className="text-[20px] leading-none text-[#C70203]"
+                      style={{ fontFamily: '"Archivo", "Arial Black", sans-serif', fontStretch: "125%", fontStyle: "italic", fontWeight: 900 }}
+                    >
+                      ONGO
                     </span>
-                  ) : (
-                    <img src={quickSpicyLogo} alt={businessSettings?.companyName || "Company"} className="w-24 h-10 object-contain" loading="lazy" />
-                  )
+                    <span className="sr-only">Ongo</span>
+                  </span>
                 )}
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import { useState, useMemo, useEffect } from "react"
 import { Search, Download, ChevronDown, Star, ArrowUpDown, Settings, FileText, FileSpreadsheet, Code, Check, Columns, Loader2, Eye } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@food/components/ui/dropdown-menu"
@@ -327,9 +328,9 @@ export default function DeliverymanReviews() {
                       )}
                       {visibleColumns.deliveryman && (
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <a href={`/admin/delivery-partners/${review.deliverymanId}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">
+                          <Link to={`/admin/delivery-partners/${review.deliverymanId}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">
                             {review.deliveryman}
-                          </a>
+                          </Link>
                         </td>
                       )}
                       {visibleColumns.deliverymanId && (
@@ -341,9 +342,9 @@ export default function DeliverymanReviews() {
                       )}
                       {visibleColumns.customer && (
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <a href={`/admin/users/${review.customerId}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">
+                          <Link to={`/admin/users/${review.customerId}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">
                             {review.customer}
-                          </a>
+                          </Link>
                         </td>
                       )}
                       {visibleColumns.review && (
