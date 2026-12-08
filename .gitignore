@@ -7,3 +7,6 @@ node_modules
 
 # Local agent notes and preview configs (contain server details; repo is public)
 .claude/
+
+# macOS metadata files left by copying from a Mac
+._*

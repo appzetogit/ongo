@@ -167,17 +167,13 @@ export async function listPublicCategories(query = {}) {
     const search = typeof query.search === 'string' ? query.search.trim() : '';
     const zoneIdRaw = typeof query.zoneId === 'string' ? query.zoneId.trim() : '';
 
-    const approvedCategoryIds = await FoodItem.distinct('categoryId', {
-        approvalStatus: 'approved',
-        categoryId: { $ne: null }
-    });
-
-    if (!approvedCategoryIds.length) {
-        return { categories: [], total: 0, page, limit };
-    }
+    // Customers only see categories that have something to buy. A partner
+    // registering (`onboarding=1`) picks from every live platform category:
+    // requiring products first meant a new vertical could never onboard its
+    // first seller, because products only exist once a seller does.
+    const forOnboarding = query.onboarding === '1' || query.onboarding === 'true';
 
     const filter = {
-        _id: { $in: approvedCategoryIds },
         isActive: true,
         $and: [{ $or: GLOBAL_CATEGORY_FILTER }, { $or: APPROVED_CATEGORY_FILTER }]
     };
@@ -187,6 +183,17 @@ export async function listPublicCategories(query = {}) {
         filter.$and.push({ name: { $regex: term, $options: 'i' } });
     }
     applyZoneVisibilityFilter(filter.$and, zoneIdRaw);
+
+    if (!forOnboarding) {
+        const approvedCategoryIds = await FoodItem.distinct('categoryId', {
+            approvalStatus: 'approved',
+            categoryId: { $ne: null }
+        });
+        if (!approvedCategoryIds.length) {
+            return { categories: [], total: 0, page, limit };
+        }
+        filter._id = { $in: approvedCategoryIds };
+    }
 
     const [list, total] = await Promise.all([
         FoodCategory.find(filter)

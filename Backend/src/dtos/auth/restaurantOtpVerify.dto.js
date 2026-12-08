@@ -12,6 +12,9 @@ const schema = z.object({
         .min(4, 'OTP must be 4-6 digits')
         .max(6, 'OTP must be 4-6 digits'),
     fcmToken: z.string().optional().nullable(),
+    // Ongo Vendor runs a restaurant and a store side by side; it asks for both
+    // sessions from the one OTP. Older apps never send it and get the old shape.
+    includeLinked: z.boolean().optional().default(false),
     platform: z.preprocess(
         (value) => normalizePlatform(value, { allowUndefined: true }),
         z.enum(['web', 'mobile']).optional().default('web')

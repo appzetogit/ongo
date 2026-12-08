@@ -686,6 +686,9 @@ export async function notifyRestaurantNewOrder(orderDoc) {
           type: "new_order",
           title: "New order received",
           body: bodyText,
+          // Ongo Vendor holds a restaurant and a store session at once; this
+          // says which API the order lives behind (/v1/food or /v1/quick).
+          vertical: str(orderDoc.vertical),
           orderId: orderDoc._id.toString(),
           orderMongoId: orderDoc._id?.toString?.() || "",
           orderDisplayId: str(orderDoc.order_id || orderDoc._id),

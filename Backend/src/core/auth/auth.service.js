@@ -27,6 +27,7 @@ import {
   upsertFirebaseDeviceToken,
 } from "../notifications/firebase.service.js";
 import { removeVoipDevicesByFcmToken } from "../notifications/voip.service.js";
+import { VERTICALS, runWithVertical } from "../vertical/verticalScope.js";
 
 const ROLES = {
   USER: "USER",
@@ -368,7 +369,13 @@ export const requestRestaurantOtp = async (phone) => {
   return shouldExposeOtp ? { otp } : {};
 };
 
-export const verifyRestaurantOtpAndLogin = async (phone, otp, fcmToken, platform) => {
+export const verifyRestaurantOtpAndLogin = async (
+  phone,
+  otp,
+  fcmToken,
+  platform,
+  { includeLinked = false } = {},
+) => {
   console.log(
     `[FCM-LOGIN] Restaurant login platform received: rawPlatform=${String(platform ?? "") || "<empty>"}, hasToken=${Boolean(fcmToken)}`,
   );
@@ -377,6 +384,33 @@ export const verifyRestaurantOtpAndLogin = async (phone, otp, fcmToken, platform
     throw new AuthError(result.reason || "OTP verification failed");
   }
 
+  if (!includeLinked) {
+    return restaurantSessionForVerifiedPhone(phone, fcmToken, platform);
+  }
+
+  // One owner, one phone, one OTP — but a restaurant and a store are separate
+  // FoodRestaurant records, one per vertical, each with its own token. The OTP
+  // is consumed above, so both sessions are resolved here or the second one
+  // would need a second SMS. Each vertical answers independently: a pending
+  // store must not block an approved restaurant from signing in, so an
+  // AuthError becomes that vertical's `error` instead of failing the request.
+  const sessions = {};
+  for (const vertical of VERTICALS) {
+    sessions[vertical] = await runWithVertical(vertical, () =>
+      restaurantSessionForVerifiedPhone(phone, fcmToken, platform).catch((err) => {
+        if (err instanceof AuthError) return { error: err.message };
+        throw err;
+      }),
+    );
+  }
+  return { phone, sessions };
+};
+
+/**
+ * Everything after the OTP check: find this phone's outlet in the ambient
+ * vertical and mint its session. Callers must have verified the phone.
+ */
+const restaurantSessionForVerifiedPhone = async (phone, fcmToken, platform) => {
   // Restaurants may store ownerPhone with country code or formatting.
   // Match by exact phone, last-10 digits, or suffix match to avoid false "needsRegistration".
   const digits = String(phone || "").replace(/\D/g, "");
