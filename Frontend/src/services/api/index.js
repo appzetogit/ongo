@@ -336,6 +336,14 @@ export const adminAPI = {
     apiClient.patch("/food/admin/restaurant-settings/order-acceptance", body ?? {}, {
       contextModule: "admin",
     }),
+  getMultiSellerSettings: () =>
+    apiClient.get("/food/admin/restaurant-settings/multi-seller", {
+      contextModule: "admin",
+    }),
+  updateMultiSellerSettings: (body = {}) =>
+    apiClient.patch("/food/admin/restaurant-settings/multi-seller", body ?? {}, {
+      contextModule: "admin",
+    }),
   getRestaurantCarouselSettings: () =>
     apiClient.get("/food/admin/restaurant-settings/carousel", {
       contextModule: "admin",

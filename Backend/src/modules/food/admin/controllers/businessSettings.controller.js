@@ -287,6 +287,45 @@ export async function updateOrderAcceptanceSettings(req, res, next) {
     }
 }
 
+async function loadOrCreateBusinessSettings() {
+    let settings = await FoodBusinessSettings.findOne();
+    if (!settings) {
+        settings = await FoodBusinessSettings.create({
+            companyName: 'Ongo',
+            email: 'admin@ongofood.in'
+        });
+    }
+    return settings;
+}
+
+export async function getMultiSellerSettings(req, res, next) {
+    try {
+        const settings = await loadOrCreateBusinessSettings();
+        return sendResponse(res, 200, 'Multi-seller settings fetched successfully', {
+            maxSellersPerOrder: Number(settings.maxSellersPerOrder) || 1
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function updateMultiSellerSettings(req, res, next) {
+    try {
+        const value = Number(req.body?.maxSellersPerOrder);
+        if (!Number.isInteger(value) || value < 1 || value > 10) {
+            return res.status(400).json({ success: false, message: 'Sellers per order must be a whole number from 1 to 10' });
+        }
+        const settings = await loadOrCreateBusinessSettings();
+        settings.maxSellersPerOrder = value;
+        await settings.save();
+        return sendResponse(res, 200, 'Multi-seller settings updated successfully', {
+            maxSellersPerOrder: value
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function updateBusinessSettings(req, res, next) {
     try {
         const data = req.body.data ? JSON.parse(req.body.data) : {};

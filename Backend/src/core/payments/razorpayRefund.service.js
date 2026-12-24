@@ -18,6 +18,9 @@ export const MAX_REFUND_ATTEMPTS = 6;
  */
 export async function refundRazorpayPaymentOnce({
     paymentId,
+    // Set when the payment is shared by several orders: refund only this
+    // order's part, once, keyed by this instead of the payment id.
+    ledgerKey = '',
     amount,
     reason,
     source = '',
@@ -26,6 +29,8 @@ export async function refundRazorpayPaymentOnce({
     vertical = '',
 }) {
     const pid = String(paymentId || '').trim();
+    const key = String(ledgerKey || '').trim() || pid;
+    const shared = key !== pid;
     const rupees = Number(amount);
     if (!pid) return { success: false, error: 'missing_payment_id' };
     if (!Number.isFinite(rupees) || rupees <= 0) return { success: false, error: 'invalid_amount' };
@@ -36,7 +41,7 @@ export async function refundRazorpayPaymentOnce({
         // Claim it: take over a failed row or one whose worker is gone, else create one.
         row = await RazorpayRefundLedger.findOneAndUpdate(
             {
-                paymentId: pid,
+                paymentId: key,
                 $or: [
                     { status: 'failed', attempts: { $lt: MAX_REFUND_ATTEMPTS } },
                     { status: 'processing', updatedAt: { $lt: new Date(now.getTime() - STALE_CLAIM_MS) } },
@@ -47,7 +52,8 @@ export async function refundRazorpayPaymentOnce({
         );
         if (!row) {
             row = await RazorpayRefundLedger.create({
-                paymentId: pid,
+                paymentId: key,
+                razorpayPaymentId: shared ? pid : '',
                 razorpayOrderId: String(razorpayOrderId || ''),
                 orderId: orderId || null,
                 vertical: String(vertical || ''),
@@ -61,7 +67,7 @@ export async function refundRazorpayPaymentOnce({
     } catch (err) {
         if (err?.code !== 11000) throw err;
         // The row exists and was not claimable: refunded, in progress, or out of retries.
-        const existing = await RazorpayRefundLedger.findOne({ paymentId: pid }).lean();
+        const existing = await RazorpayRefundLedger.findOne({ paymentId: key }).lean();
         if (existing?.status === 'initiated' || existing?.status === 'processed') {
             return {
                 success: true,
@@ -75,6 +81,7 @@ export async function refundRazorpayPaymentOnce({
     }
 
     const result = await initiateRazorpayRefund(pid, rupees, {
+        partial: shared,
         reason,
         receipt: orderId ? `rf_${String(orderId)}` : `rf_${pid}`,
         notes: {
@@ -128,7 +135,13 @@ export async function markLedgerRefundStatus(paymentId, { refundId, status }) {
         set.status = 'failed';
         set.lastError = 'Refund failed at the bank (refund.failed webhook)';
     }
-    await RazorpayRefundLedger.updateOne({ paymentId: String(paymentId) }, { $set: set });
+    // A shared payment has one row per order, told apart by the refund id.
+    await RazorpayRefundLedger.updateOne(
+        refundId
+            ? { $or: [{ paymentId: String(paymentId) }, { razorpayPaymentId: String(paymentId), refundId }] }
+            : { paymentId: String(paymentId) },
+        { $set: set },
+    );
 }
 
 /** Ledger rows the reconciliation job should try again. */

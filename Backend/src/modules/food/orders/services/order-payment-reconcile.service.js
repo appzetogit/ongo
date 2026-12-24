@@ -17,6 +17,7 @@ import {
     confirmPaidOnlineOrder,
     cancelPaidPendingOrderAndRefund,
     sweepStalePendingPaymentOrders,
+    refundLedgerKeyFor,
 } from './order.service.js';
 
 /**
@@ -46,10 +47,16 @@ export async function settleCapturedRazorpayPayment(payment, { source = 'unknown
     if (status !== 'captured') return `ignored_status_${status || 'unknown'}`;
 
     // Both verticals: the webhook and the job run outside any request scope.
-    const order = await FoodOrder.findOne({ 'payment.razorpay.orderId': rzOrderId })
+    // Several orders when one payment paid for a multi-seller checkout.
+    const orders = await FoodOrder.find({ 'payment.razorpay.orderId': rzOrderId })
         .setOptions({ skipVerticalScope: true });
+    const order = orders[0];
 
     if (!order) return settleOrphanPayment({ paymentId, rzOrderId, paidPaise, source });
+    if (orders.length > 1) {
+        return runWithVertical(order.vertical || config.defaultVertical, () =>
+            settleGroupPayment(orders, { paymentId, rzOrderId, paidPaise, source }));
+    }
 
     return runWithVertical(order.vertical || config.defaultVertical, async () => {
         const orderStatus = String(order.orderStatus || '');
@@ -130,6 +137,70 @@ export async function settleCapturedRazorpayPayment(payment, { source = 'unknown
         );
         return 'manual_review';
     });
+}
+
+/**
+ * The same decisions as above for one payment that paid for several orders of
+ * a multi-seller checkout. The payment must equal their summed totals.
+ */
+async function settleGroupPayment(orders, { paymentId, rzOrderId, paidPaise, source }) {
+    const recorded = orders.map((o) => String(o.payment?.razorpay?.paymentId || ''));
+    const pending = orders.filter((o) => String(o.orderStatus) === 'pending_payment');
+    if (!pending.length && recorded.some((id) => id === paymentId)) return 'already_settled';
+
+    // Paid twice on the same checkout (a retry after the app reported failure).
+    const paidByAnother = orders.some((o, i) =>
+        recorded[i] && recorded[i] !== paymentId
+        && ['paid', 'refunded'].includes(String(o.payment?.status || '').toLowerCase()));
+    if (paidByAnother) {
+        const r = await refundRazorpayPaymentOnce({
+            paymentId,
+            amount: paidPaise / 100,
+            reason: 'duplicate_payment',
+            source,
+            orderId: null,
+            razorpayOrderId: rzOrderId,
+            vertical: orders[0].vertical || '',
+        });
+        return r.success ? 'refunded_duplicate' : 'refund_failed_duplicate';
+    }
+
+    if (pending.length) {
+        const expectedPaise = orders.reduce((sum, o) => sum + Math.round((Number(o.pricing?.total) || 0) * 100), 0);
+        if (!Number.isFinite(paidPaise) || paidPaise !== expectedPaise) {
+            // Cannot happen without a bug: the Razorpay order was created for
+            // exactly this sum. Left for a person rather than guessing shares.
+            logger.error(
+                `[PaymentRecovery] Amount mismatch on checkout ${orders[0].checkoutGroupId}: paid ${paidPaise} paise, expected ${expectedPaise}. Manual review.`,
+            );
+            return 'manual_review';
+        }
+        let failed = 0;
+        for (const o of pending) {
+            try {
+                await confirmPaidOnlineOrder(o, {
+                    paymentId,
+                    signature: null,
+                    byRole: 'SYSTEM',
+                    byId: null,
+                    note: `Payment confirmed by Razorpay (${source})`,
+                });
+            } catch (err) {
+                failed += 1;
+                logger.error(`[PaymentRecovery] Confirming order ${o._id} failed (${err?.message || err}). Refunding its share.`);
+                await cancelPaidPendingOrderAndRefund(o._id, {
+                    paymentId,
+                    paidAmount: Number(o.pricing?.total) || 0,
+                    reason: 'order_confirmation_failed',
+                    note: 'Payment received but the order could not be placed',
+                });
+            }
+        }
+        return failed ? 'refunded_confirmation_failed' : 'confirmed';
+    }
+
+    logger.warn(`[PaymentRecovery] Payment ${paymentId} for checkout ${orders[0].checkoutGroupId}: left for manual review`);
+    return 'manual_review';
 }
 
 const ORPHAN_MIN_AGE_SEC = 3 * 60;
@@ -269,8 +340,10 @@ async function retryFailedRefunds(stats) {
     const rows = await listRetryableRefunds(50);
     for (const row of rows) {
         try {
+            const rzPaymentId = row.razorpayPaymentId || row.paymentId;
             const r = await refundRazorpayPaymentOnce({
-                paymentId: row.paymentId,
+                paymentId: rzPaymentId,
+                ledgerKey: row.paymentId,
                 amount: row.amount,
                 reason: row.reason,
                 source: `retry_${row.source || ''}`,
@@ -278,7 +351,7 @@ async function retryFailedRefunds(stats) {
                 razorpayOrderId: row.razorpayOrderId,
                 vertical: row.vertical,
             });
-            if (row.orderId) await syncOrderRefund(row.orderId, row.paymentId, row.amount, r);
+            if (row.orderId) await syncOrderRefund(row.orderId, rzPaymentId, row.amount, r);
             stats[r.success ? 'refundRetried' : 'refundRetryFailed'] += 1;
             if (!r.success && (r.attempts || 0) >= MAX_REFUND_ATTEMPTS) {
                 logger.error(
@@ -331,7 +404,7 @@ async function refundCancelledPaidOrders(stats) {
         updatedAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), $lte: new Date(Date.now() - 2 * 60 * 1000) },
     })
         .setOptions({ skipVerticalScope: true })
-        .select('_id vertical pricing payment')
+        .select('_id vertical pricing payment checkoutGroupId')
         .limit(50)
         .lean();
 
@@ -339,6 +412,7 @@ async function refundCancelledPaidOrders(stats) {
         try {
             const r = await refundRazorpayPaymentOnce({
                 paymentId: doc.payment.razorpay.paymentId,
+                ledgerKey: refundLedgerKeyFor(doc, doc.payment.razorpay.paymentId),
                 amount: Number(doc.payment?.refund?.amount) || Number(doc.pricing?.total) || 0,
                 reason: 'order_cancelled',
                 source: 'reconcile_cancelled',

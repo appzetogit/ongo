@@ -4,10 +4,11 @@ import { Button } from "@food/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@food/components/ui/card"
 import { Input } from "@food/components/ui/input"
 import { Label } from "@food/components/ui/label"
-import { Clock, GalleryHorizontal, Loader2, Pencil, Save, Trash2, Trophy } from "lucide-react"
+import { Clock, GalleryHorizontal, Loader2, Pencil, Save, Store, Trash2, Trophy } from "lucide-react"
 import { Switch } from "@food/components/ui/switch"
 import { toast } from "sonner"
 import { vt } from "@food/utils/adminVerticalLabels"
+import { getAdminVertical } from "@food/utils/adminVertical"
 
 const MIN_MINUTES = 1
 const MAX_MINUTES = 20
@@ -115,6 +116,104 @@ function RestaurantCarouselCard() {
               />
               {!isValid && <p className="text-sm text-red-600">Enter a title of 1 to {MAX_TITLE} characters.</p>}
             </div>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                onClick={handleSave}
+                disabled={!isDirty || !isValid || saving}
+                className="min-w-[120px]"
+              >
+                {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                Save
+              </Button>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+const MAX_SELLERS = 10
+
+/**
+ * Mart only: how many sellers a customer may buy from in one checkout. Each
+ * seller still gets its own order, rider, tracking and delivery OTP. 1 keeps
+ * the old one-store cart.
+ */
+function MultiSellerCard() {
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(1)
+  const [value, setValue] = useState(1)
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const response = await adminAPI.getMultiSellerSettings()
+        const current = Number(response?.data?.data?.maxSellersPerOrder) || 1
+        setSaved(current)
+        setValue(current)
+      } catch (error) {
+        toast.error(error?.response?.data?.message || "Failed to load the multi-seller setting.")
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
+  const isValid = Number.isInteger(value) && value >= 1 && value <= MAX_SELLERS
+  const isDirty = value !== saved
+
+  const handleSave = async () => {
+    try {
+      setSaving(true)
+      const response = await adminAPI.updateMultiSellerSettings({ maxSellersPerOrder: value })
+      const updated = Number(response?.data?.data?.maxSellersPerOrder) || value
+      setSaved(updated)
+      setValue(updated)
+      toast.success("Sellers per order updated.")
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Failed to update sellers per order.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Card className="mt-6 border-slate-200 shadow-sm">
+      <CardHeader>
+        <div className="flex items-center gap-2">
+          <Store className="h-5 w-5 text-slate-600" />
+          <CardTitle className="text-lg">Sellers Per Order</CardTitle>
+        </div>
+        <CardDescription>
+          How many sellers a customer can buy from in one checkout. Each seller gets its own order,
+          rider, tracking and delivery OTP. Set 1 to allow one seller per cart.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {loading ? (
+          <div className="flex justify-center py-4">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-3">
+              <Input
+                id="maxSellersPerOrder"
+                type="number"
+                min={1}
+                max={MAX_SELLERS}
+                step={1}
+                value={value}
+                onChange={(event) => setValue(Math.trunc(Number(event.target.value)))}
+                className="w-28"
+              />
+              <span className="text-sm text-gray-500">Sellers, 1 to {MAX_SELLERS}</span>
+            </div>
+            {!isValid && <p className="text-sm text-red-600">Enter a whole number from 1 to {MAX_SELLERS}.</p>}
             <div className="flex justify-end">
               <Button
                 type="button"
@@ -499,6 +598,8 @@ export default function RestaurantSettings() {
           </div>
         </CardContent>
       </Card>
+
+      {getAdminVertical() === "quick" && <MultiSellerCard />}
 
       <RestaurantCarouselCard />
 

@@ -1,10 +1,13 @@
 import { sendResponse } from '../../../../utils/response.js';
 import * as orderService from '../services/order.service.js';
 import * as foodOrderPaymentService from '../services/foodOrderPayment.service.js';
+import * as multiOrderService from '../services/order-multi.service.js';
 import { FoodBusinessSettings } from '../../admin/models/businessSettings.model.js';
 import {
     validateCalculateOrderDto,
     validateCreateOrderDto,
+    validateCalculateMultiOrderDto,
+    validateCreateMultiOrderDto,
     validateVerifyPaymentDto,
     validateCancelOrderDto,
     validateOrderStatusDto,
@@ -30,6 +33,28 @@ export async function createOrderController(req, res, next) {
         const userId = req.user?.userId;
         const dto = validateCreateOrderDto(req.body);
         const result = await orderService.createOrder(userId, dto);
+        return sendResponse(res, 201, 'Order placed successfully', result);
+    } catch (err) {
+        next(err);
+    }
+}
+
+export async function calculateMultiOrderController(req, res, next) {
+    try {
+        const userId = req.user?.userId;
+        const dto = validateCalculateMultiOrderDto(req.body);
+        const result = await multiOrderService.calculateMultiOrderPricing(userId, dto);
+        return sendResponse(res, 200, 'Pricing calculated', multiOrderService.toClientPricing(result));
+    } catch (err) {
+        next(err);
+    }
+}
+
+export async function createMultiOrderController(req, res, next) {
+    try {
+        const userId = req.user?.userId;
+        const dto = validateCreateMultiOrderDto(req.body);
+        const result = await multiOrderService.createMultiOrder(userId, dto);
         return sendResponse(res, 201, 'Order placed successfully', result);
     } catch (err) {
         next(err);

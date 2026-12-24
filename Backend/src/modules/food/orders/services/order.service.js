@@ -196,7 +196,7 @@ async function incrementCouponUsageForOrder(order, userId) {
 async function findSuccessfulRazorpayPayment(orderLike) {
   const rzOrderId = String(orderLike?.payment?.razorpay?.orderId || "").trim();
   if (!rzOrderId) return null;
-  const expectedPaise = Math.round((Number(orderLike.pricing?.total) || 0) * 100);
+  const expectedPaise = await expectedPaiseForPayment(orderLike);
   const attempts = await fetchRazorpayOrderPayments(rzOrderId);
   return (
     attempts.find(
@@ -236,7 +236,7 @@ async function deletePendingPaymentOrder(orderLike) {
       const order = await FoodOrder.findById(orderLike._id);
       if (order && String(order.orderStatus) === "pending_payment") {
         logger.warn(`Order ${order._id} was about to be deleted but Razorpay payment ${paid.id} is ${paid.status}: confirming it instead`);
-        await confirmPaidOnlineOrder(order, {
+        await confirmPaidOrders(await ordersSharingPayment(order), {
           paymentId: paid.id,
           signature: null,
           byRole: "SYSTEM",
@@ -353,6 +353,11 @@ function buildCancellationRefundDescription(order, cancelledBy = 'system') {
   }
 }
 
+/** Ledger key of an order's refund: the payment, or payment+order when the payment is shared. */
+export function refundLedgerKeyFor(order, paymentId) {
+  return order?.checkoutGroupId ? `${paymentId}:${order._id}` : paymentId;
+}
+
 async function applyCancellationRefund(order, { cancelledBy = 'system', refundAmount } = {}) {
   if (!order?.payment) {
     return { attempted: false, processed: false, reason: 'missing_payment' };
@@ -393,6 +398,9 @@ async function applyCancellationRefund(order, { cancelledBy = 'system', refundAm
     // acceptance timeout and the reconciliation job can all cancel the same order.
     const refundResult = await refundRazorpayPaymentOnce({
       paymentId,
+      // One payment can cover several orders of a multi-seller checkout; each
+      // is refunded its own share, once, under its own ledger row.
+      ledgerKey: refundLedgerKeyFor(order, paymentId),
       amount,
       reason: 'order_cancelled',
       source: `cancel_${cancelledBy}`,
@@ -622,7 +630,16 @@ function toObjectId(id, fieldName = 'ID') {
 }
 
 // ----- Create order -----
-export async function createOrder(userId, dto) {
+/**
+ * [opts] is for a multi-seller checkout (order-multi.service.js), which places
+ * one order per seller:
+ *  - pricingResult: this seller's share of the checkout, already priced, used
+ *    instead of pricing the order alone (platform fee, coupon and tip are split
+ *    across the checkout's orders).
+ *  - checkoutGroupId: stamped on every order of that checkout.
+ *  - skipRazorpay: the checkout creates one Razorpay order for all its orders.
+ */
+export async function createOrder(userId, dto, opts = {}) {
   try {
     const restaurantId = toObjectId(dto.restaurantId, 'Restaurant ID');
     const restaurant = await loadRestaurantForOrdering(restaurantId);
@@ -712,7 +729,7 @@ export async function createOrder(userId, dto) {
     }
     const isWallet = paymentMethod === "wallet";
 
-    const pricingResult = await calculateOrderPricing(
+    const pricingResult = opts.pricingResult || await calculateOrderPricing(
       userId,
       {
         restaurantId: String(restaurantId),
@@ -865,6 +882,7 @@ export async function createOrder(userId, dto) {
     const order = new FoodOrder({
       userId: toObjectId(userId, 'User ID'),
       restaurantId: restaurantId,
+      checkoutGroupId: opts.checkoutGroupId || null,
       // Server-resolved zone wins over the client's: it is the one that was
       // actually tested against the delivery address.
       zoneId: serviceableZone?._id
@@ -909,7 +927,7 @@ export async function createOrder(userId, dto) {
 
     let razorpayPayload = null;
 
-    if (paymentMethod === "razorpay" && isRazorpayConfigured()) {
+    if (paymentMethod === "razorpay" && isRazorpayConfigured() && !opts.skipRazorpay) {
       const amountPaise = Math.round((normalizedPricing.total || 0) * 100);
       if (amountPaise < 100)
         throw new ValidationError("Amount too low for online payment");
@@ -1076,6 +1094,40 @@ export async function createOrder(userId, dto) {
   }
 }
 
+// ----- Multi-seller checkout groups -----
+
+/**
+ * Every order paid by the same Razorpay payment as [orderLike]: just itself for
+ * an ordinary order, all orders of its checkout for a multi-seller one.
+ */
+async function ordersSharingPayment(orderLike) {
+  const groupId = orderLike?.checkoutGroupId;
+  if (!groupId) return [orderLike];
+  const siblings = await FoodOrder.find({ checkoutGroupId: groupId })
+    .setOptions({ skipVerticalScope: true });
+  return siblings.length ? siblings : [orderLike];
+}
+
+/** What the shared payment must be, in paise: the sum of every order it pays for. */
+function paiseForOrders(orders) {
+  return orders.reduce((sum, o) => sum + Math.round((Number(o?.pricing?.total) || 0) * 100), 0);
+}
+
+export async function expectedPaiseForPayment(orderLike) {
+  return paiseForOrders(await ordersSharingPayment(orderLike));
+}
+
+/** Confirms every order of the payment still waiting for it. */
+async function confirmPaidOrders(orders, confirmation) {
+  const results = [];
+  for (const sibling of orders) {
+    if (String(sibling.orderStatus) !== "pending_payment") continue;
+    const doc = sibling instanceof FoodOrder ? sibling : await FoodOrder.findById(sibling._id);
+    if (doc) results.push(await confirmPaidOnlineOrder(doc, confirmation));
+  }
+  return results;
+}
+
 // ----- Verify payment -----
 export async function verifyPayment(userId, dto) {
   const identity = buildOrderIdentityFilter(dto.orderId);
@@ -1110,7 +1162,8 @@ export async function verifyPayment(userId, dto) {
     logger.error(`Razorpay payment fetch failed for order ${order._id}: ${err?.message || err}`);
     throw new ValidationError("Payment verification failed. Please retry in a moment.");
   }
-  const expectedPaise = Math.round((Number(order.pricing?.total) || 0) * 100);
+  const paidOrders = await ordersSharingPayment(order);
+  const expectedPaise = paiseForOrders(paidOrders);
   const paidPaise = Number(rzPayment?.amount);
   const rzStatus = String(rzPayment?.status || "").toLowerCase();
   if (
@@ -1134,13 +1187,22 @@ export async function verifyPayment(userId, dto) {
     throw new ValidationError("Payment verification failed");
   }
 
-  return confirmPaidOnlineOrder(order, {
+  const confirmation = {
     paymentId: dto.razorpayPaymentId,
     signature: dto.razorpaySignature,
     byRole: "USER",
     byId: userId,
     note: "Payment verified, order confirmed",
-  });
+  };
+  if (paidOrders.length > 1) {
+    const confirmed = await confirmPaidOrders(paidOrders, confirmation);
+    const own = confirmed.find((r) => String(r.order?._id || r.order?.id) === String(order._id));
+    return {
+      ...(own || { order: normalizeOrderForClient(order), payment: order.payment }),
+      orders: confirmed.map((r) => r.order),
+    };
+  }
+  return confirmPaidOnlineOrder(order, confirmation);
 }
 
 /**
@@ -1250,7 +1312,19 @@ export async function abandonOnlinePaymentOrder(userId, orderId) {
     throw new ValidationError("Order is not awaiting payment");
   }
 
+  // A multi-seller checkout was one payment: giving up on it gives up on all
+  // of its orders, not just the one the app happened to name.
+  const siblings = (await ordersSharingPayment(order)).filter(
+    (o) => String(o._id) !== String(order._id) && String(o.orderStatus) === "pending_payment",
+  );
   const deleted = await deletePendingPaymentOrder(order);
+  if (deleted) {
+    for (const sibling of siblings) {
+      await deletePendingPaymentOrder(sibling).catch((err) =>
+        logger.warn(`Abandon sibling ${sibling._id} failed: ${err?.message || err}`),
+      );
+    }
+  }
   if (!deleted) {
     // Razorpay had the payment after all: the order was confirmed, not dropped.
     const current = await FoodOrder.findById(order._id).select("orderStatus payment.status").lean();
@@ -3334,4 +3408,26 @@ export async function processRefundAdmin(orderId, amount, adminId) {
     }
 
     return { success: true, order: normalizeOrderForClient(order) };
+}
+
+/**
+ * Undoes orders already placed for a multi-seller checkout that failed part
+ * way (a later seller's stock ran out, say). Unpaid online orders are dropped
+ * as an abandoned checkout would be; cash and wallet orders are cancelled, which
+ * restocks them and refunds a wallet payment.
+ */
+export async function discardCheckoutOrders(orders) {
+  for (const placed of orders) {
+    try {
+      const current = await FoodOrder.findById(placed._id || placed.id);
+      if (!current) continue;
+      if (String(current.orderStatus) === "pending_payment") {
+        await deletePendingPaymentOrder(current);
+      } else {
+        await updateOrderStatusAdmin(String(current._id), "cancelled_by_admin", "Checkout could not be completed", null);
+      }
+    } catch (err) {
+      logger.error(`[MultiCheckout] Could not undo order ${placed?._id || placed?.id}: ${err?.message || err}`);
+    }
+  }
 }

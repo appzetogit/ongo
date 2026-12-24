@@ -2,6 +2,8 @@ import express from 'express';
 import {
     calculateOrderController,
     createOrderController,
+    calculateMultiOrderController,
+    createMultiOrderController,
     verifyPaymentController,
     abandonOnlinePaymentController,
     listOrdersUserController,
@@ -18,6 +20,9 @@ const router = express.Router();
 
 router.post('/calculate', calculateOrderController);
 router.post('/', createOrderController);
+// Mart: one checkout from several sellers, one order per seller.
+router.post('/multi/calculate', calculateMultiOrderController);
+router.post('/multi', createMultiOrderController);
 router.post('/verify-payment', verifyPaymentController);
 router.delete('/:orderId/pending-payment', abandonOnlinePaymentController);
 router.get('/', listOrdersUserController);

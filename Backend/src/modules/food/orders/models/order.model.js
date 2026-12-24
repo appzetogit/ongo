@@ -340,6 +340,18 @@ const orderSchema = new mongoose.Schema(
             ref: 'FoodRestaurant',
             required: true
         },
+        /**
+         * Set when one checkout bought from several sellers: every order of that
+         * checkout carries the same id. They share one online payment (one
+         * Razorpay order for their summed totals), so payment checks, the
+         * abandoned-checkout cleanup and refunds look at the whole group.
+         * Null for an ordinary single-seller order.
+         */
+        checkoutGroupId: {
+            type: String,
+            default: null,
+            index: true
+        },
         zoneId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'FoodZone',

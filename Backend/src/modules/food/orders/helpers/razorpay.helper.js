@@ -175,6 +175,38 @@ export async function initiateRazorpayRefund(paymentId, amount, options = {}) {
         const payStatus = String(payment?.status || '').toLowerCase();
         const refundedPaise = Number(payment?.amount_refunded) || 0;
 
+        // One payment shared by several orders is refunded in parts: an earlier
+        // part is not this order's refund. This order's own part is recognised
+        // by its receipt, and capped at what is left of the payment.
+        if (options.partial) {
+            const existing = await fetchRazorpayPaymentRefunds(paymentId).catch(() => []);
+            const mine = options.receipt
+                ? existing.find((r) => String(r?.receipt || '') === String(options.receipt).slice(0, 40)
+                    && String(r?.status || '').toLowerCase() !== 'failed')
+                : null;
+            if (mine) {
+                return { success: true, alreadyRefunded: true, refundId: mine.id, status: String(mine.status || 'processed').toLowerCase(), raw: mine };
+            }
+            if (payStatus !== 'captured' && payStatus !== 'refunded') {
+                return { success: false, error: `payment_not_captured_${payStatus || 'unknown'}`, status: 'failed', paymentStatus: payStatus };
+            }
+            const leftPaise = (Number(payment.amount) || 0) - refundedPaise;
+            if (leftPaise <= 0) {
+                return { success: false, error: 'payment_fully_refunded', status: 'failed', paymentStatus: payStatus };
+            }
+            const refund = await instance.payments.refund(String(paymentId), {
+                amount: Math.min(amountPaise, leftPaise),
+                speed: 'normal',
+                ...(options.receipt ? { receipt: String(options.receipt).slice(0, 40) } : {}),
+                notes: {
+                    reason: String(options.reason || 'Order cancelled').slice(0, 250),
+                    at: new Date().toISOString(),
+                    ...(options.notes || {}),
+                },
+            });
+            return { success: true, refundId: refund.id, status: String(refund.status || 'pending').toLowerCase(), raw: refund };
+        }
+
         if (refundedPaise > 0 || payStatus === 'refunded') {
             const existing = await fetchRazorpayPaymentRefunds(paymentId).catch(() => []);
             const live = existing.find((r) => String(r?.status || '').toLowerCase() !== 'failed') || existing[0] || null;

@@ -316,6 +316,8 @@ router.patch('/power-scanning', businessSettingsController.updatePowerScanningSe
 router.get('/restaurant-settings/order-acceptance', businessSettingsController.getOrderAcceptanceSettings);
 router.patch('/restaurant-settings/order-acceptance', businessSettingsController.updateOrderAcceptanceSettings);
 router.get('/restaurant-settings/carousel', businessSettingsController.getRestaurantCarouselSettings);
+router.get('/restaurant-settings/multi-seller', businessSettingsController.getMultiSellerSettings);
+router.patch('/restaurant-settings/multi-seller', businessSettingsController.updateMultiSellerSettings);
 router.patch('/restaurant-settings/carousel', businessSettingsController.updateRestaurantCarouselSettings);
 // Paid Top 10 placements per zone (customer home list).
 router.get('/restaurant-settings/top-restaurants', topRestaurantsController.listTopRestaurantSlotsController);

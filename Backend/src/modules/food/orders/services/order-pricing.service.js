@@ -673,75 +673,27 @@ async function resolveFeeZoneId(deliveryAddress, restaurant, dto) {
   return raw || null;
 }
 
-export async function calculateOrderPricing(userId, dto, options = {}) {
-  const at = options.at instanceof Date ? options.at : new Date();
-  const restaurant =
-    options.restaurant || (await loadRestaurantForOrdering(dto.restaurantId));
-
-  if (!options.skipAvailabilityCheck) {
-    assertRestaurantOpenForOrdering(restaurant, at);
-  }
-
-  const deliveryAddress = normalizeDeliveryAddress(
-    await resolveDeliveryAddress(userId, dto),
-  );
-
-  const resolvedItems = await resolveOrderCartItems(dto.restaurantId, dto.items);
-  const items = resolvedItems.map((item) => ({
-    ...item,
-    price: Number(item.price) || 0,
-    quantity: Number(item.quantity) || 1,
-  }));
-  const subtotal = round2(
-    items.reduce(
-      (sum, it) => sum + (Number(it.price) || 0) * (Number(it.quantity) || 1),
-      0,
-    ),
-  );
-
-  // Zone-wise fees: the area the food is delivered to decides the fee, and the
-  // seller's zone stands in when the address cannot be placed on the map.
-  const feeZoneId = await resolveFeeZoneId(deliveryAddress, restaurant, dto);
-  const feeSettings = await loadActiveFeeSettings(feeZoneId);
-
-  // Packaging is set per zone in the admin panel: a flat amount for the order
-  // plus an optional amount for each item boxed. It goes to the restaurant, so
-  // it is charged on top of the basket and never discounted with a coupon.
-  const packedItemCount = items.reduce(
-    (count, it) => count + (Number(it.quantity) || 1),
-    0,
-  );
-  const packagingFee = round2(
-    (Number(feeSettings.packagingFee) || 0) +
-      (Number(feeSettings.packagingFeePerItem) || 0) * packedItemCount,
-  );
-  const platformFee = Number(feeSettings.platformFee || 0);
-
-  let distanceKm = await getDeliveryDistanceKm(restaurant, deliveryAddress);
-  const straightLineKm = calculateDistanceKm(restaurant, deliveryAddress);
-
-  const deliveryFeeResult = resolveUserDeliveryFee(feeSettings, { subtotal, distanceKm });
-  // A new customer's welcome waives the fee that was just worked out, so the
-  // bill still shows which rule would otherwise have applied.
-  const newCustomerWelcome = await resolveNewCustomerFreeDelivery(userId, feeSettings, subtotal);
-  const deliveryFee = round2(newCustomerWelcome ? 0 : deliveryFeeResult.deliveryFee);
-  distanceKm = deliveryFeeResult.distanceKm ?? distanceKm;
-
+/**
+ * Prices a coupon code against a cart, one seller or several.
+ *
+ * [subtotalsBySeller] maps each seller id in the cart to its item subtotal. A
+ * code limited to certain sellers is judged (minimum order, percentage) on
+ * those sellers' items only; the others pay full price. Returns the discount
+ * for the whole cart and the sellers it was earned on, so a multi-seller
+ * checkout can split it across their orders.
+ */
+export async function evaluateCoupon(userId, couponCode, { subtotalsBySeller, feeZoneId }) {
+  const codeRaw = couponCode ? String(couponCode).trim().toUpperCase() : "";
+  const result = { discount: 0, appliedCoupon: null, couponError: null, eligibleSellerIds: [] };
+  if (!codeRaw) return result;
   let discount = 0;
   let appliedCoupon = null;
-  // Why a code the shopper typed did nothing. Null when it applied, or
-  // when no code was sent. The cart shows this instead of silently
-  // pricing the order at full price under a coupon that never applied.
   let couponError = null;
-  const codeRaw = dto.couponCode
-    ? String(dto.couponCode).trim().toUpperCase()
-    : "";
-
-  if (codeRaw) {
+  {
     const now = new Date();
     const offer = await FoodOffer.findOne({ couponCode: codeRaw }).lean();
     if (!offer) {
-      couponError = { reason: 'not-found', message: `"${codeRaw}" is not a valid coupon code.` };
+      return { ...result, couponError: { reason: 'not-found', message: `"${codeRaw}" is not a valid coupon code.` } };
     }
     if (offer) {
       const offerEnd = offer.endDate ? new Date(offer.endDate) : null;
@@ -754,9 +706,17 @@ export async function calculateOrderPricing(userId, dto, options = {}) {
       const selectedRestaurantIds = Array.isArray(offer.restaurantIds) && offer.restaurantIds.length > 0
         ? offer.restaurantIds
         : [offer.restaurantId].filter(Boolean);
-      const scopeOk =
-        offer.restaurantScope !== "selected" ||
-        selectedRestaurantIds.some((id) => String(id) === String(dto.restaurantId || ""));
+      // Which of the cart's sellers this code covers. A code limited to some
+      // sellers discounts only their part of a multi-seller cart.
+      const eligibleSellerIds = [...subtotalsBySeller.keys()].filter(
+        (sellerId) =>
+          offer.restaurantScope !== "selected" ||
+          selectedRestaurantIds.some((id) => String(id) === sellerId),
+      );
+      const subtotal = round2(
+        eligibleSellerIds.reduce((sum, id) => sum + (Number(subtotalsBySeller.get(id)) || 0), 0),
+      );
+      const scopeOk = eligibleSellerIds.length > 0;
       // Zone-wise offers: a code limited to zones only applies to an order
       // delivered into one of them.
       const offerZoneIds = Array.isArray(offer.zoneIds) ? offer.zoneIds : [];
@@ -845,9 +805,76 @@ export async function calculateOrderPricing(userId, dto, options = {}) {
           );
         }
         appliedCoupon = { code: codeRaw, discount };
+        result.eligibleSellerIds = eligibleSellerIds;
       }
     }
   }
+  return { ...result, discount, appliedCoupon, couponError };
+}
+
+export async function calculateOrderPricing(userId, dto, options = {}) {
+  const at = options.at instanceof Date ? options.at : new Date();
+  const restaurant =
+    options.restaurant || (await loadRestaurantForOrdering(dto.restaurantId));
+
+  if (!options.skipAvailabilityCheck) {
+    assertRestaurantOpenForOrdering(restaurant, at);
+  }
+
+  const deliveryAddress = normalizeDeliveryAddress(
+    await resolveDeliveryAddress(userId, dto),
+  );
+
+  const resolvedItems = await resolveOrderCartItems(dto.restaurantId, dto.items);
+  const items = resolvedItems.map((item) => ({
+    ...item,
+    price: Number(item.price) || 0,
+    quantity: Number(item.quantity) || 1,
+  }));
+  const subtotal = round2(
+    items.reduce(
+      (sum, it) => sum + (Number(it.price) || 0) * (Number(it.quantity) || 1),
+      0,
+    ),
+  );
+
+  // Zone-wise fees: the area the food is delivered to decides the fee, and the
+  // seller's zone stands in when the address cannot be placed on the map.
+  const feeZoneId = await resolveFeeZoneId(deliveryAddress, restaurant, dto);
+  const feeSettings = await loadActiveFeeSettings(feeZoneId);
+
+  // Packaging is set per zone in the admin panel: a flat amount for the order
+  // plus an optional amount for each item boxed. It goes to the restaurant, so
+  // it is charged on top of the basket and never discounted with a coupon.
+  const packedItemCount = items.reduce(
+    (count, it) => count + (Number(it.quantity) || 1),
+    0,
+  );
+  const packagingFee = round2(
+    (Number(feeSettings.packagingFee) || 0) +
+      (Number(feeSettings.packagingFeePerItem) || 0) * packedItemCount,
+  );
+  const platformFee = Number(feeSettings.platformFee || 0);
+
+  let distanceKm = await getDeliveryDistanceKm(restaurant, deliveryAddress);
+  const straightLineKm = calculateDistanceKm(restaurant, deliveryAddress);
+
+  const deliveryFeeResult = resolveUserDeliveryFee(feeSettings, { subtotal, distanceKm });
+  // A new customer's welcome waives the fee that was just worked out, so the
+  // bill still shows which rule would otherwise have applied.
+  const newCustomerWelcome = await resolveNewCustomerFreeDelivery(userId, feeSettings, subtotal);
+  const deliveryFee = round2(newCustomerWelcome ? 0 : deliveryFeeResult.deliveryFee);
+  distanceKm = deliveryFeeResult.distanceKm ?? distanceKm;
+
+  // Why a code the shopper typed did nothing (couponError) is null when it
+  // applied or when no code was sent. The cart shows it instead of silently
+  // pricing the order at full price under a coupon that never applied.
+  const couponResult = await evaluateCoupon(userId, dto.couponCode, {
+    subtotalsBySeller: new Map([[String(dto.restaurantId || ""), subtotal]]),
+    feeZoneId,
+  });
+  const { discount, appliedCoupon, couponError } = couponResult;
+  const codeRaw = dto.couponCode ? String(dto.couponCode).trim().toUpperCase() : "";
 
   // GST is charged on the post-discount item value (discount is already clamped to <= subtotal).
   const gstRate = Number(feeSettings.gstRate || 0);

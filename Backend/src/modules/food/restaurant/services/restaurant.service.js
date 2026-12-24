@@ -3,7 +3,6 @@ import { uploadImageBuffer } from '../../../../services/cloudinary.service.js';
 import { normalizeMediaUrlForStorage } from '../../../../services/storage.service.js';
 import { ValidationError, NotFoundError } from '../../../../core/auth/errors.js';
 import mongoose from 'mongoose';
-import { FoodZone } from '../../admin/models/zone.model.js';
 import { FoodOffer } from '../../admin/models/offer.model.js';
 import { FoodOfferUsage } from '../../admin/models/offerUsage.model.js';
 import { FoodRestaurantMenu } from '../models/restaurantMenu.model.js';
@@ -26,7 +25,7 @@ const withEffectiveOpen = (r) => {
     const isOpenNow = getRestaurantAvailabilityStatus(r).isOpen === true;
     return { ...r, acceptingOrdersSwitch: r.isAcceptingOrders !== false, isAcceptingOrders: isOpenNow, isOpenNow };
 };
-import { shouldRetryUnscoped, zoneIdForLocation } from '../../shared/zoneServiceability.js';
+import { shouldRetryUnscoped, zoneIdForLocation, findZoneForPoint } from '../../shared/zoneServiceability.js';
 import { currentVertical } from '../../../../core/vertical/verticalScope.js';
 import {
     calculateDistanceKm,
@@ -508,29 +507,13 @@ const zoneToPolygon = (zoneDoc) => {
     return { type: 'Polygon', coordinates: [ring] };
 };
 
-const isPointInZonePolygon = (lat, lng, polygon = []) => {
-    if (!Array.isArray(polygon) || polygon.length < 3) return false;
-    let inside = false;
-    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-        const xi = Number(polygon[i]?.longitude);
-        const yi = Number(polygon[i]?.latitude);
-        const xj = Number(polygon[j]?.longitude);
-        const yj = Number(polygon[j]?.latitude);
-        if (![xi, yi, xj, yj].every(Number.isFinite)) continue;
-        const intersect =
-            yi > lat !== yj > lat &&
-            lng < ((xj - xi) * (lat - yi)) / (yj - yi + 0.0) + xi;
-        if (intersect) inside = !inside;
-    }
-    return inside;
-};
-
+// The seller's zone is the SMALLEST active zone around its pin -- the same rule
+// that places a customer's address (findZoneForPoint). Taking the first match
+// put a Khandwa seller in the country-wide "India" zone while Khandwa customers
+// resolved to "Khandwa", so the seller vanished for them and could not be ordered from.
 const findMatchedZoneForCoordinates = async (lat, lng) => {
     if (lat === null || lng === null) return null;
-    const activeZones = await FoodZone.find({ isActive: true })
-        .select('_id coordinates name zoneName')
-        .lean();
-    return activeZones.find((zone) => isPointInZonePolygon(lat, lng, zone?.coordinates)) || null;
+    return findZoneForPoint(lat, lng);
 };
 
 const hasPublishedRestaurantLocation = (restaurant = {}) => {
@@ -1048,6 +1031,13 @@ export const getCurrentRestaurantProfile = async (restaurantId) => {
                 // one. The zone drives serviceability, so the panel was
                 // inviting them to fix something that was not broken.
                 'zoneId',
+                // A location change waiting on admin review. Left out, the
+                // seller's location screen never learned a change was pending
+                // and showed only the old address after they submitted one.
+                'pendingLocation',
+                'pendingZoneId',
+                'locationUpdateStatus',
+                'locationRejectionReason',
                 'addressLine1',
                 'addressLine2',
                 'area',

@@ -153,6 +153,61 @@ export function validateCreateOrderDto(body) {
     return result.data;
 }
 
+/** One seller's part of a multi-seller cart. */
+const sellerGroupSchema = z.object({
+    restaurantId: z.string().min(1, 'Seller id required'),
+    items: z.array(orderItemSchema).min(1, 'At least one item required'),
+});
+
+function parseOrThrow(schema, body) {
+    const result = schema.safeParse(body);
+    if (!result.success) {
+        const first = result.error.issues?.[0];
+        const path = first?.path?.length ? first.path.join('.') : '';
+        throw new ValidationError(path ? `${path}: ${first?.message || 'Validation failed'}` : first?.message || 'Validation failed');
+    }
+    return result.data;
+}
+
+export function validateCalculateMultiOrderDto(body) {
+    return parseOrThrow(z.object({
+        groups: z.array(sellerGroupSchema).min(1, 'At least one seller required').max(10),
+        deliveryAddressId: z.string().optional(),
+        zoneId: z.string().optional(),
+        couponCode: z.string().optional(),
+        deliveryMode: z.enum(['basic', 'quick']).optional(),
+        deliveryTip: z.number().min(0).max(MAX_DELIVERY_TIP).optional(),
+        deliveryAddress: z
+            .object({
+                location: z
+                    .object({ coordinates: z.tuple([z.number(), z.number()]).optional() })
+                    .optional()
+            })
+            .passthrough()
+            .optional(),
+    }), body);
+}
+
+export function validateCreateMultiOrderDto(body) {
+    return parseOrThrow(z.object({
+        groups: z.array(sellerGroupSchema).min(1, 'At least one seller required').max(10),
+        address: addressSchema,
+        customerName: z.string().optional(),
+        customerPhone: z.string().optional(),
+        pricing: pricingSchema.partial().optional(),
+        couponCode: z.string().optional(),
+        note: z.string().optional(),
+        deliveryInstructions: z.string().optional(),
+        deliveryMode: z.enum(['basic', 'quick']).optional(),
+        deliveryTip: z.number().min(0).max(MAX_DELIVERY_TIP).optional(),
+        sendCutlery: z.boolean().optional(),
+        paymentMethod: z.enum(['razorpay', 'razorpay_qr', 'card', 'wallet', 'cash'], {
+            errorMap: () => ({ message: 'Unsupported payment method' }),
+        }),
+        zoneId: z.string().nullable().optional(),
+    }), body);
+}
+
 export function validateVerifyPaymentDto(body) {
     const schema = z.object({
         orderId: z.string().min(1, 'Order id required'),

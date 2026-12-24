@@ -11,7 +11,14 @@ import mongoose from 'mongoose';
  */
 const razorpayRefundLedgerSchema = new mongoose.Schema(
     {
+        /**
+         * The idempotency key. The Razorpay payment id for an ordinary order;
+         * `paymentId:orderId` when one payment paid for several orders of a
+         * multi-seller checkout, so each order's share is refunded once.
+         */
         paymentId: { type: String, required: true, unique: true, trim: true },
+        /** The Razorpay payment itself, when paymentId above is a composite key. */
+        razorpayPaymentId: { type: String, default: '', trim: true, index: true },
         razorpayOrderId: { type: String, default: '', trim: true },
         orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'FoodOrder', default: null, index: true },
         vertical: { type: String, default: '' },

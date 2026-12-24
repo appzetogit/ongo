@@ -78,6 +78,12 @@ const businessSettingsSchema = new mongoose.Schema(
         },
         orderAcceptanceTimeMinutes: { type: Number, default: 4, min: 1, max: 20 },
         /**
+         * How many sellers one checkout may buy from. Each seller still gets its
+         * own order, rider, tracking and delivery OTP; this only decides how many
+         * such orders a single cart can turn into. 1 keeps the old one-seller cart.
+         */
+        maxSellersPerOrder: { type: Number, default: 1, min: 1, max: 10 },
+        /**
          * The horizontal card row on a restaurant's menu page in the customer
          * app (its combos). Off by default; the title is the admin's own
          * wording ("Combo Deals", "Top Picks", ...).

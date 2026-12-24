@@ -110,10 +110,13 @@ async function handleRefundEvent(event, refund) {
         }
         : { $set: { 'payment.refund.status': 'failed' } };
 
+    // An ordinary order owns its payment. Orders of a multi-seller checkout
+    // share one, so the refund is matched to the order by its refund id.
     const res = await FoodOrder.updateOne(
         {
             'payment.razorpay.paymentId': rzPaymentId,
             'payment.refund.status': { $ne: 'processed' },
+            $or: [{ checkoutGroupId: null }, { 'payment.refund.refundId': refund.id }],
         },
         update,
     ).setOptions({ skipVerticalScope: true });
