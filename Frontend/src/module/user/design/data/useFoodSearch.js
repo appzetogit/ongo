@@ -68,29 +68,29 @@ export function useFoodSearch(query, mode, { zoneId, lat, lng } = {}) {
 const RECENT_KEY = "mv.recentSearches"
 const RECENT_MAX = 8
 
-const readRecent = () => {
+const readRecent = (storageKey) => {
   try {
-    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]")
+    const list = JSON.parse(localStorage.getItem(storageKey) || "[]")
     return Array.isArray(list) ? list.filter((s) => typeof s === "string" && s.trim()) : []
   } catch {
     return []
   }
 }
 
-export function useRecentSearches() {
-  const [items, setItems] = useState(readRecent)
+export function useRecentSearches(storageKey = RECENT_KEY) {
+  const [items, setItems] = useState(() => readRecent(storageKey))
 
   const update = useCallback((fn) => {
     setItems((prev) => {
       const next = fn(prev)
       try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+        localStorage.setItem(storageKey, JSON.stringify(next))
       } catch {
         /* private mode: keep them for this visit only */
       }
       return next
     })
-  }, [])
+  }, [storageKey])
 
   const save = useCallback(
     (query) => {

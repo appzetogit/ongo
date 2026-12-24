@@ -33,6 +33,7 @@ import {
   usePrefersReducedMotion,
 } from "../index"
 import { restaurantPath, toCartItem } from "../data/catalog"
+import { isMartLine } from "../data/useCartActions"
 import { useDeliveryZone } from "../data/useDeliveryZone"
 import { useFoodHome } from "../data/useFoodHome"
 import { DishCard, RestaurantRow } from "./foodCards"
@@ -401,10 +402,9 @@ export default function FoodHome() {
   const addFood = (food) => {
     const item = toCartItem(food)
     const first = cart?.[0]
-    const isMart = (x) => x?.restaurantId === "hibermart-id" || String(x?.restaurant || "").toLowerCase() === "hibermart"
     // The cart refuses a second restaurant by throwing inside a state update,
     // where no caller can catch it -- so check first, as the restaurant page does.
-    if (first && !isMart(first) && !sameRestaurant(first, item)) {
+    if (first && !sameRestaurant(first, item)) {
       setPendingFood(food)
       return
     }
@@ -573,7 +573,7 @@ export default function FoodHome() {
         title="Start a new cart?"
       >
         <p className="mv-body-medium">
-          Your cart has items from {cart?.[0]?.restaurant || "another restaurant"}. Adding {pendingFood?.name} from{" "}
+          Your cart has items from {isMartLine(cart?.[0]) ? "Ongo Mart" : cart?.[0]?.restaurant || "another restaurant"}. Adding {pendingFood?.name} from{" "}
           {pendingFood?.restaurantName || "this restaurant"} will clear it.
         </p>
         <div className="fh-sheet-actions">

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BottomSheet, Button } from "../index"
+import { isMartOrder } from "./orderWords"
 import { useCartActions } from "./useCartActions"
 
 /**
@@ -13,7 +14,9 @@ const norm = (v) => String(v || "").trim().toLowerCase()
 function linesFor(order) {
   const r = order?.restaurantId && typeof order.restaurantId === "object" ? order.restaurantId : null
   const restaurantId = String(r?._id || order?.restaurantId || "")
-  const restaurant = String(r?.restaurantName || order?.restaurantName || "")
+  const seller = String(r?.restaurantName || order?.restaurantName || "")
+  const mart = isMartOrder(order)
+  const restaurant = mart ? "Hibermart" : seller
   const lines = (order?.items || []).map((it) => {
     const vid = it.variantId ? String(it.variantId) : ""
     const unit = Number(it.variantPrice ?? it.price) || 0
@@ -24,13 +27,14 @@ function linesFor(order) {
       price: unit,
       image: typeof it.image === "string" ? it.image : "",
       restaurant,
-      restaurantId,
+      restaurantId: mart ? "hibermart-id" : restaurantId,
+      ...(mart ? { sellerId: restaurantId, sellerName: seller } : {}),
       isVeg: it.isVeg !== false,
       ...(vid ? { variantId: vid, variantName: String(it.variantName || ""), variantPrice: unit } : {}),
       qty: Math.max(1, Number(it.quantity) || 1),
     }
   })
-  return { lines, restaurant, restaurantId }
+  return { lines, restaurant, restaurantId: mart ? "hibermart-id" : restaurantId }
 }
 
 export function useReorder() {
@@ -62,7 +66,7 @@ export function useReorder() {
 
   const sheet = (
     <BottomSheet open={Boolean(pending)} onClose={() => setPending(null)} title="Replace cart?">
-      <p className="mv-body-medium">Your cart contains items from another restaurant. Would you like to clear it and add this order&apos;s items instead?</p>
+      <p className="mv-body-medium">Your cart contains items from {cart.cartRestaurantName}. Would you like to clear it and add this order&apos;s items instead?</p>
       <div style={{ display: "grid", gap: 10, marginTop: 16 }}>
         <Button
           onClick={() => {

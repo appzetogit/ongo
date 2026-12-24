@@ -29,7 +29,7 @@ export default function DesktopHeader({ mode, itemCount, showSwitch, onSwitch })
   return (
     <header className="mv-dh">
       <div className="mv-dh__inner">
-        <NavLink to={MOUNT} end className="mv-dh__logo" aria-label="Ongo home">
+        <NavLink to={mode === "mart" ? `${MOUNT}/in-mart` : MOUNT} end className="mv-dh__logo" aria-label="Ongo home">
           ongo
         </NavLink>
 
@@ -46,18 +46,26 @@ export default function DesktopHeader({ mode, itemCount, showSwitch, onSwitch })
           </div>
         )}
 
-        <button type="button" className="mv-dh__search" onClick={() => navigate(mode === "mart" ? `${MOUNT}/in-mart?search=1` : `${MOUNT}/search`)}>
+        <button type="button" className="mv-dh__search" onClick={() => navigate(mode === "mart" ? `${MOUNT}/in-mart/search` : `${MOUNT}/search`)}>
           <Search aria-hidden="true" />
           <span>{mode === "mart" ? "Search groceries and essentials" : "Search restaurants and dishes"}</span>
         </button>
 
         <nav className="mv-dh__nav" aria-label="Main">
-          <NavLink to={`${MOUNT}/under-250`} className={navClass}>
-            99 Store
-          </NavLink>
-          <NavLink to={`${MOUNT}/offers`} className={navClass}>
-            Offers
-          </NavLink>
+          {mode === "mart" ? (
+            <NavLink to={`${MOUNT}/in-mart/categories`} className={navClass}>
+              Categories
+            </NavLink>
+          ) : (
+            <>
+              <NavLink to={`${MOUNT}/under-250`} className={navClass}>
+                99 Store
+              </NavLink>
+              <NavLink to={`${MOUNT}/offers`} className={navClass}>
+                Offers
+              </NavLink>
+            </>
+          )}
           <NavLink to={`${MOUNT}/orders`} className={navClass}>
             <ReceiptText aria-hidden="true" />
             Orders

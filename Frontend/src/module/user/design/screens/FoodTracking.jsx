@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import { orderAPI } from "@food/api"
 import { BottomSheet, Button, ErrorState, IconButton, SkeletonBox, toast } from "../index"
+import { isMartOrder, orderWords } from "../data/orderWords"
 import { useReorder } from "../data/useReorder"
 import { isCancelled, isDelivered, pointOf, useOrderTracking } from "../data/useOrderTracking"
 import "./tracking.css"
@@ -184,7 +185,7 @@ export default function FoodTracking() {
   const share = async () => {
     const lines = [
       `My ONGO order${restaurantName ? ` from ${restaurantName}` : ""}`,
-      `Status: ${labelOf(status)}`,
+      `Status: ${orderWords(order, labelOf(status))}`,
       etaLabel(order),
       `Order ${t.displayId}`,
     ].filter(Boolean)
@@ -215,7 +216,7 @@ export default function FoodTracking() {
           </IconButton>
         </div>
         <div className="ft-head__status" aria-live="polite">
-          <p>{headline(order, status)}</p>
+          <p>{orderWords(order, headline(order, status))}</p>
           {t.active && (
             <span className="ft-head__bike" aria-hidden="true">
               <Bike />
@@ -237,7 +238,7 @@ export default function FoodTracking() {
                       <Bike />
                     </span>
                     <span className="ft-map__titletext">
-                      <b>{t.hasRider ? labelOf(status) : "Tracking your order"}</b>
+                      <b>{t.hasRider ? orderWords(order, labelOf(status)) : "Tracking your order"}</b>
                       <small>{etaLabel(order) || (t.connected ? "Live tracking active" : "Updating…")}</small>
                     </span>
                     <IconButton label="Close map" onClick={() => setExpanded(false)}>
@@ -267,7 +268,7 @@ export default function FoodTracking() {
                     <Bike aria-hidden="true" />
                     <span>
                       <b>{t.partner?.name || t.partner?.fullName || "Delivery Partner"}</b>
-                      <small>{labelOf(status)}</small>
+                      <small>{orderWords(order, labelOf(status))}</small>
                     </span>
                   </div>
                 )}
@@ -287,11 +288,11 @@ export default function FoodTracking() {
           )}
 
           {/* ---------------- ended states ---------------- */}
-          {cancelled && <CancelledCard order={order} status={status} onReorder={reorder} onHome={() => navigate("/food/user")} />}
+          {cancelled && <CancelledCard order={order} status={status} onReorder={reorder} onHome={() => navigate(isMartOrder(order) ? "/food/user/in-mart" : "/food/user")} />}
           {delivered && <DeliveredCard order={order} mongoId={t.mongoId} partner={t.partner} onRated={t.refresh} onReorder={reorder} />}
 
           {/* ---------------- rider ---------------- */}
-          {t.hasRider && t.partner && <RiderCard partner={t.partner} status={status} />}
+          {t.hasRider && t.partner && <RiderCard order={order} partner={t.partner} status={status} />}
 
           {!cancelled && (
             <section className="ft-card ft-safety">
@@ -345,7 +346,7 @@ export default function FoodTracking() {
 
 /* ---------------------------------------------------------------- pieces */
 
-function RiderCard({ partner, status }) {
+function RiderCard({ order, partner, status }) {
   const name = partner.name || partner.fullName || "Delivery partner"
   const phone = partner.phone || partner.phoneNumber || ""
   const rating = Number(partner.rating) || 0
@@ -369,7 +370,7 @@ function RiderCard({ partner, status }) {
               {count > 0 && <em>{count} ratings</em>}
             </span>
           )}
-          <small>{labelOf(status)}</small>
+          <small>{orderWords(order, labelOf(status))}</small>
         </div>
         {phone && (
           <a className="ft-rider__call" href={`tel:${phone}`} aria-label={`Call ${name}`}>
@@ -472,7 +473,7 @@ function Timeline({ order, status }) {
           return (
             <li key={key} className={done ? "is-done" : now ? "is-now" : ""} aria-current={now ? "step" : undefined}>
               <Icon aria-hidden="true" />
-              <span>{label}</span>
+              <span>{orderWords(order, label)}</span>
               {time && <time>{time}</time>}
             </li>
           )
@@ -556,8 +557,8 @@ function CancelledCard({ order, status, onReorder, onHome }) {
   return (
     <section className="ft-card ft-ended ft-ended--cancelled" role="status">
       <XCircle aria-hidden="true" />
-      <h2>{labelOf(status)}</h2>
-      <p>{order.cancellationReason || (status === "cancelled_by_restaurant" ? "The restaurant was unable to accept this order." : "This order has been cancelled.")}</p>
+      <h2>{orderWords(order, labelOf(status))}</h2>
+      <p>{order.cancellationReason || orderWords(order, status === "cancelled_by_restaurant" ? "The restaurant was unable to accept this order." : "This order has been cancelled.")}</p>
       {refunded && (
         <p className="ft-ended__note">
           {refundFailed
@@ -608,11 +609,11 @@ function DeliveredCard({ order, mongoId, partner, onRated, onReorder }) {
 
   const submit = async () => {
     if (!food) {
-      toast.error(partner ? "Please rate both the food and the delivery partner." : "Please rate your food.")
+      toast.error(orderWords(order, partner ? "Please rate both the food and the delivery partner." : "Please rate your food."))
       return
     }
     if (partner && !rider) {
-      toast.error("Please rate both the food and the delivery partner.")
+      toast.error(orderWords(order, "Please rate both the food and the delivery partner."))
       return
     }
     setSending(true)
@@ -647,7 +648,7 @@ function DeliveredCard({ order, mongoId, partner, onRated, onReorder }) {
         </div>
       ) : (
         <div className="ft-rate">
-          <b>How was your food?</b>
+          <b>{orderWords(order, "How was your food?")}</b>
           <Stars value={food} onChange={setFood} label="Food rating" />
           {partner && (
             <>
@@ -661,8 +662,8 @@ function DeliveredCard({ order, mongoId, partner, onRated, onReorder }) {
             maxLength={500}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Add a comment about the food (optional)"
-            aria-label="Comment about the food (optional)"
+            placeholder={orderWords(order, "Add a comment about the food (optional)")}
+            aria-label={orderWords(order, "Comment about the food (optional)")}
           />
           <Button onClick={submit} loading={sending} disabled={sending}>
             Submit Rating

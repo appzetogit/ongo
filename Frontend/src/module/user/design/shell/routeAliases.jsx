@@ -41,7 +41,7 @@ export const APP_ROUTE_ALIASES = [
   ["quick/category/:id", "in-mart/products/:id"],
   ["quick/products", "in-mart"],
   ["quick/product/:id", "product/:id"],
-  ["quick/search", "in-mart"],
+  ["quick/search", "in-mart/search"],
   ["quick/brands", "in-mart"],
   ["quick/cart", "cart"],
   ["quick/checkout", "cart"],

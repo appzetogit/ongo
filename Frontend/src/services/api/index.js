@@ -2755,8 +2755,31 @@ export const uploadAPI = {
     return response;
   },
 };
+/**
+ * Food and Mart orders live behind two prefixes, and each only answers for its
+ * own. Orders seen from Mart are remembered so later calls about one (cancel,
+ * rate, pay, track) go to the side that has it.
+ */
+const martOrderIds = new Set();
+const noteOrder = (order) => {
+  if (order?.vertical === "quick") {
+    for (const id of [order._id, order.id, order.orderMongoId, order.orderId, order.order_id]) if (id) martOrderIds.add(String(id));
+  }
+};
+const ordersBase = (orderId) => (martOrderIds.has(String(orderId ?? "")) ? "/quick/orders" : "/food/orders");
+
 /** Order API (user app – Bearer USER token). Minimal calls: single create/verify, list/details cached by caller. */
 export const orderAPI = {
+  /** Mart: one checkout from one or more stores, one order per store. */
+  calculateMartOrder: (payload) =>
+    apiClient.post("/quick/orders/multi/calculate", payload ?? {}, { contextModule: "user" }),
+  createMartOrder: (payload) =>
+    apiClient.post("/quick/orders/multi", payload ?? {}, { contextModule: "user" }).then((res) => {
+      (res?.data?.data?.orders || []).forEach((o) => noteOrder({ ...o, vertical: "quick" }));
+      return res;
+    }),
+  getOrderRoute: (orderId) =>
+    apiClient.get(`${ordersBase(orderId)}/${encodeURIComponent(String(orderId))}/route`, { contextModule: "user" }),
   calculateOrder: (payload) =>
     apiClient.post("/food/orders/calculate", payload ?? {}, {
       contextModule: "user",
@@ -2764,11 +2787,11 @@ export const orderAPI = {
   createOrder: (payload) =>
     apiClient.post("/food/orders", payload ?? {}, { contextModule: "user" }),
   verifyPayment: (body) =>
-    apiClient.post("/food/orders/verify-payment", body ?? {}, {
+    apiClient.post(`${ordersBase(body?.orderId)}/verify-payment`, body ?? {}, {
       contextModule: "user",
     }),
   abandonOnlinePayment: (orderId) =>
-    apiClient.delete(`/food/orders/${String(orderId)}/pending-payment`, {
+    apiClient.delete(`${ordersBase(orderId)}/${String(orderId)}/pending-payment`, {
       contextModule: "user",
     }),
   getOrders: (() => {
@@ -2803,11 +2826,13 @@ export const orderAPI = {
 
       const request = apiClient
         .get("/food/orders", {
-          params: { limit: 20, page: 1, ...params },
+          // One history: food and Mart orders together, newest first.
+          params: { limit: 20, page: 1, allVerticals: true, ...params },
           contextModule: "user",
         })
         .then((res) => {
           const payload = res?.data?.data;
+          if (Array.isArray(payload?.data)) payload.data.forEach(noteOrder);
 
           // Normalize backend paginated shape:
           // { data: { data: [...], meta: { total, page, limit, totalPages } } }
@@ -2877,8 +2902,14 @@ export const orderAPI = {
       if (pending) return pending;
 
       const p = apiClient
-        .get(`/food/orders/${key}`, { contextModule: "user" })
+        .get(`${ordersBase(key)}/${key}`, { contextModule: "user" })
+        .catch((err) => {
+          // A link opened cold does not say which side the order is on.
+          if (err?.response?.status !== 404 || ordersBase(key) !== "/food/orders") throw err;
+          return apiClient.get(`/quick/orders/${key}`, { contextModule: "user" });
+        })
         .then((res) => {
+          noteOrder(res?.data?.data?.order ?? res?.data?.data);
           cache.set(key, { at: Date.now(), res });
           return res;
         })
@@ -2891,19 +2922,19 @@ export const orderAPI = {
     };
   })(),
   cancelOrder: (orderId, body = {}) =>
-    apiClient.patch(`/food/orders/${String(orderId)}/cancel`, body ?? {}, {
+    apiClient.patch(`${ordersBase(orderId)}/${String(orderId)}/cancel`, body ?? {}, {
       contextModule: "user",
     }),
   updateOrderInstructions: (orderId, instructions) =>
-    apiClient.patch(`/food/orders/${String(orderId)}/instructions`, { instructions }, {
+    apiClient.patch(`${ordersBase(orderId)}/${String(orderId)}/instructions`, { instructions }, {
       contextModule: "user",
     }),
   submitOrderRatings: (orderId, body = {}) =>
-    apiClient.patch(`/food/orders/${String(orderId)}/ratings`, body ?? {}, { contextModule: "user" }),
+    apiClient.patch(`${ordersBase(orderId)}/${String(orderId)}/ratings`, body ?? {}, { contextModule: "user" }),
   /** Submit a complaint for an order (user). */
   submitComplaint: (payload) =>
     apiClient.post(
-      "/food/user/support/ticket",
+      `${ordersBase(payload.orderId).replace("/orders", "")}/user/support/ticket`,
       {
         type: "order",
         orderId: payload.orderId,

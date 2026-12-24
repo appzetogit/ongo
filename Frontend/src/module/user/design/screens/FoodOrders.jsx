@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react"
 import { BottomSheet, Button, EmptyState, ErrorState, IconButton, SkeletonOrderCard, SmartImage } from "../index"
+import { isMartOrder, orderWords } from "../data/orderWords"
 import { ACTIVE, isCancelled } from "../data/useOrderTracking"
 import { useOrdersList } from "../data/useOrdersList"
 import { useReorder } from "../data/useReorder"
@@ -77,14 +78,14 @@ function StatusChip({ order }) {
     return (
       <span className="fo-chip fo-chip--bad">
         <XCircle aria-hidden="true" />
-        {label}
+        {orderWords(order, label)}
       </span>
     )
   }
   return (
     <span className="fo-chip">
       <Bike aria-hidden="true" />
-      {LABELS[s] || s.replace(/_/g, " ") || "On the way"}
+      {orderWords(order, LABELS[s] || s.replace(/_/g, " ") || "On the way")}
     </span>
   )
 }
@@ -133,7 +134,7 @@ function OrderCard({ order, onOpen, onPrimary }) {
       {canRate && (
         <button type="button" className="fo-rate" onClick={onOpen}>
           <Star aria-hidden="true" />
-          Rate your food &amp; delivery experience
+          {isMartOrder(order) ? "Rate your items & delivery" : "Rate your food & delivery experience"}
           <ChevronRight aria-hidden="true" />
         </button>
       )}
@@ -186,7 +187,7 @@ export default function FoodOrders({ demo = false }) {
           </IconButton>
           <div className="fo-head__titles">
             <h1>My Orders</h1>
-            <p>Track, view and reorder your food</p>
+            <p>Track, view and reorder</p>
           </div>
           <IconButton label="Filter past orders" onClick={() => setFilterOpen(true)} className="fo-roundbtn">
             <SlidersHorizontal />
@@ -218,7 +219,7 @@ export default function FoodOrders({ demo = false }) {
           <EmptyState
             icon={Receipt}
             title={current === "active" ? "No active orders" : filter === "all" ? "No past orders" : `No ${filter} orders`}
-            subtitle={current === "active" ? "Your active food orders will appear here." : "You have no past completed or cancelled orders."}
+            subtitle={current === "active" ? "Your active orders will appear here." : "You have no past completed or cancelled orders."}
             action={
               current === "active" && (
                 <Button block={false} size="md" onClick={() => navigate("/food/user")}>

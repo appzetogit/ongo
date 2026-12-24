@@ -1,6 +1,7 @@
 /* Order tracking (presentation/orders/screens/order_tracking_screen.dart). */
+/* Set on .mv, not on the page: pop-up sheets are drawn outside the page and need these too. */
+.mv { --ft-danger: #ff6464; }
 .ft {
-  --ft-danger: #ff6464;
   display: flex;
   flex-direction: column;
   max-width: var(--mv-page-narrow);

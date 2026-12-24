@@ -8,7 +8,8 @@ import { BottomSheet, Button, EmptyState, ErrorState, FloatingCartBar, IconButto
 import { restaurantPath, toCartItem } from "../data/catalog"
 import { useCartActions } from "../data/useCartActions"
 import { useFoodSearch, useRecentSearches } from "../data/useFoodSearch"
-import { DishSheet, useVoiceSearch } from "./FoodRestaurant"
+import { useVoiceSearch } from "../data/useVoiceSearch"
+import { DishSheet } from "./FoodRestaurant"
 import "./search.css"
 
 /**

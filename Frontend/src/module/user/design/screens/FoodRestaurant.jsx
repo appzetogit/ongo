@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Clock, Heart, Mic, Minus, Plus, Search, Share2, ShoppingBag, Star, UtensilsCrossed, X } from "lucide-react"
+import { ArrowLeft, Clock, Heart, Mic, Minus, Plus, Search, Share2, Star, UtensilsCrossed, X } from "lucide-react"
 import { useProfile } from "../../context/ProfileContext"
 import { useLocation as useUserLocation } from "../../hooks/useLocation"
 import { useZone } from "../../hooks/useZone"
@@ -22,6 +22,8 @@ import { toCartItem } from "../data/catalog"
 import { useCartActions } from "../data/useCartActions"
 import { useRestaurantMenu } from "../data/useRestaurantMenu"
 import { useRestaurantFavorite } from "../data/useRestaurantFavorite"
+import { useVoiceSearch } from "../data/useVoiceSearch"
+import CartPanel from "./CartPanel"
 import "./restaurant.css"
 
 /**
@@ -84,23 +86,6 @@ function OffersTicker({ offers }) {
       </div>
     </div>
   )
-}
-
-export function useVoiceSearch(onResult) {
-  const Recognition = typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null
-  const [listening, setListening] = useState(false)
-  const start = () => {
-    if (!Recognition || listening) return
-    const rec = new Recognition()
-    rec.lang = "en-IN"
-    rec.interimResults = false
-    rec.onresult = (e) => onResult(e.results?.[0]?.[0]?.transcript || "")
-    rec.onend = () => setListening(false)
-    rec.onerror = () => setListening(false)
-    setListening(true)
-    rec.start()
-  }
-  return { supported: Boolean(Recognition), listening, start }
 }
 
 function AddButton({ available, quantity, customisable, onAdd, onIncrement, onDecrement, name }) {
@@ -232,65 +217,6 @@ export function DishSheet({ dish, onClose, onConfirm }) {
         </p>
       )}
     </BottomSheet>
-  )
-}
-
-/** Laptop and up: the cart stays beside the menu instead of in a bar over it. */
-function CartPanel({ cart, onCheckout }) {
-  const lines = cart.cart || []
-  if (!lines.length) {
-    return (
-      <aside className="fr-cart fr-cart--empty" aria-label="Your cart">
-        <ShoppingBag aria-hidden="true" />
-        <h2>Your cart is empty</h2>
-        <p>Add a dish and it shows up here.</p>
-      </aside>
-    )
-  }
-  const count = cart.itemCount || 0
-  const from = lines[0].restaurantId === "hibermart-id" ? "Ongo Mart" : lines[0].restaurant
-  return (
-    <aside className="fr-cart" aria-label="Your cart">
-      <div className="fr-cart__head">
-        <h2>Your cart</h2>
-        <span>
-          {count} item{count === 1 ? "" : "s"}
-        </span>
-        {from && <p>From {from}</p>}
-      </div>
-      <ul className="fr-cart__lines">
-        {lines.map((line) => {
-          const qty = Number(line.quantity || 1)
-          const size = line.variantName && !String(line.name).includes(line.variantName) ? line.variantName : null
-          return (
-            <li key={line.id}>
-              <span className="fr-cart__name">
-                {line.name}
-                {size && <small>{size}</small>}
-              </span>
-              <span className="fr-cart__qty" role="group" aria-label={`${line.name} quantity`}>
-                <button type="button" onClick={() => cart.change(line.id, qty - 1)} aria-label={qty === 1 ? `Remove ${line.name}` : `Remove one ${line.name}`}>
-                  <Minus aria-hidden="true" />
-                </button>
-                <output aria-live="polite">{qty}</output>
-                <button type="button" onClick={() => cart.change(line.id, qty + 1)} aria-label={`Add one more ${line.name}`}>
-                  <Plus aria-hidden="true" />
-                </button>
-              </span>
-              <span className="fr-cart__price">{rupees(Number(line.price || 0) * qty)}</span>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="fr-cart__foot">
-        <div className="fr-cart__total">
-          <span>Subtotal</span>
-          <b>{rupees(cart.total || 0)}</b>
-        </div>
-        <p>Delivery fee and taxes are shown at checkout.</p>
-        <Button onClick={onCheckout}>Go to checkout</Button>
-      </div>
-    </aside>
   )
 }
 

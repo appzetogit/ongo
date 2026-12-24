@@ -1483,10 +1483,13 @@ export async function listOrdersUser(userId, query) {
 
   const [docs, total] = await Promise.all([
     scope(FoodOrder.find(filter))
-      .populate(
-        "restaurantId",
-        "restaurantName profileImage area city location rating totalRatings",
-      )
+      .populate({
+        path: "restaurantId",
+        select: "restaurantName profileImage area city location rating totalRatings",
+        // The seller lookup is scoped too: without this, orders from the other
+        // vertical come back with no seller name.
+        options: allVerticals ? { skipVerticalScope: true } : {},
+      })
       .populate("dispatch.deliveryPartnerId", "name fullName phone phoneNumber rating totalRatings profilePhoto vehicleType vehicleName vehicleNumber totalDeliveries")
       .sort({ createdAt: -1 })
       .skip(skip)

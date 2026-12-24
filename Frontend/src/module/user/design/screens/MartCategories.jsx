@@ -10,8 +10,8 @@ import "./screens.css"
  *
  * The website had no page for this tab: Mart categories only appeared inside
  * the Mart home. Every root category is a section and its sub-categories are
- * tiles that open the same product listing the Mart home links to. A root with
- * no sub-categories is a tile of its own, so nothing is unreachable.
+ * tiles that open the same product listing the Mart home links to. Roots with
+ * no sub-categories share one grid, instead of a heading each over a lone tile.
  */
 export default function MartCategories() {
   const navigate = useNavigate()
@@ -35,6 +35,15 @@ export default function MartCategories() {
   }, [])
 
   useEffect(() => load(), [load])
+
+  // With no sub-categories anywhere, getNavCategories lists each root as its own child.
+  const childrenOf = (c) => (c.subCategories || []).filter((s) => String(s.id) !== String(c.id))
+  const parents = state.categories.filter((c) => childrenOf(c).length)
+  const single = state.categories.filter((c) => !childrenOf(c).length)
+  const sections = [
+    ...parents.map((c) => ({ id: c.id, name: c.name, tiles: childrenOf(c) })),
+    ...(single.length ? [{ id: "single", name: parents.length ? "More categories" : "All categories", tiles: single }] : []),
+  ]
 
   const open = (cat) => navigate(`/food/user/in-mart/products/${encodeURIComponent(cat.slug || cat.id)}`)
 
@@ -72,24 +81,21 @@ export default function MartCategories() {
       )}
 
       {state.status === "ready" &&
-        state.categories.map((root) => {
-          const tiles = root.subCategories?.length ? root.subCategories : [root]
-          return (
-            <section key={root.id} className="mv-cat-section" aria-labelledby={`mv-cat-${root.id}`}>
-              <h2 id={`mv-cat-${root.id}`} className="mv-title-medium">
-                {root.name}
-              </h2>
-              <div className="mv-cat-grid">
-                {tiles.map((sub) => (
-                  <button key={sub.id} type="button" className="mv-cat-tile" onClick={() => open(sub)}>
-                    <SmartImage src={sub.image ?? sub.icon} alt="" category="food" className="mv-cat-tile__img" />
-                    <span className="mv-cat-tile__name">{sub.name}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )
-        })}
+        sections.map((section) => (
+          <section key={section.id} className="mv-cat-section" aria-labelledby={`mv-cat-${section.id}`}>
+            <h2 id={`mv-cat-${section.id}`} className="mv-title-medium">
+              {section.name}
+            </h2>
+            <div className="mv-cat-grid">
+              {section.tiles.map((cat) => (
+                <button key={cat.id} type="button" className="mv-cat-tile" onClick={() => open(cat)}>
+                  <SmartImage src={cat.image ?? cat.icon} alt="" category="food" className="mv-cat-tile__img" />
+                  <span className="mv-cat-tile__name">{cat.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
     </div>
   )
 }

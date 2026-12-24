@@ -1,7 +1,7 @@
 /* Restaurant page (presentation/restaurant/screens/restaurant_screen.dart). */
+/* Set on .mv, not on the page: pop-up sheets are drawn outside the page and need these too. */
+.mv { --fr-green: #1fa855; --fr-veg: #008a45; }
 .fr {
-  --fr-green: #1fa855; /* _priceGreen */
-  --fr-veg: #008a45;
   max-width: var(--mv-page);
   min-height: 100vh;
   margin: 0 auto;

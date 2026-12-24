@@ -7,11 +7,11 @@ import { useCart } from "../../context/CartContext"
  * The cart refuses items from a second restaurant by throwing inside a React
  * state update, where no caller can catch it -- it surfaces as a crash. So the
  * check happens here first; a clash is held as `pending` for the screen to ask
- * "Start a new cart?". Mart items never clash: the cart swaps between Mart and
- * Food on its own.
+ * "Start a new cart?". Mart items from different stores never clash with each
+ * other, but a Mart item and a food cart do: the cart holds one or the other.
  */
 const norm = (v) => String(v || "").trim().toLowerCase()
-const isMart = (item) => item?.restaurantId === "hibermart-id" || norm(item?.restaurant) === "hibermart"
+export const isMartLine = (item) => item?.restaurantId === "hibermart-id" || norm(item?.restaurant) === "hibermart"
 const sameRestaurant = (a, b) =>
   norm(a.restaurant) && norm(b.restaurant) ? norm(a.restaurant) === norm(b.restaurant) : String(a.restaurantId || "") === String(b.restaurantId || "")
 
@@ -46,7 +46,7 @@ export function useCartActions() {
   const add = useCallback(
     (item, qty = 1) => {
       const first = cart[0]
-      if (first && !isMart(first) && !isMart(item) && !sameRestaurant(first, item)) {
+      if (first && (isMartLine(first) !== isMartLine(item) || (!isMartLine(item) && !sameRestaurant(first, item)))) {
         setPending({ item, qty })
         return false
       }
@@ -82,6 +82,6 @@ export function useCartActions() {
     pending: pending?.item || null,
     confirmReplace,
     cancelReplace: () => setPending(null),
-    cartRestaurantName: cart[0]?.restaurant || "another restaurant",
+    cartRestaurantName: isMartLine(cart[0]) ? "Ongo Mart" : cart[0]?.restaurant || "another restaurant",
   }
 }

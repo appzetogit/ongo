@@ -14,6 +14,13 @@ import { APP_ROUTE_ALIASES, AliasRedirect } from "../design/shell/routeAliases"
 import { lazy as lazyRoute, Suspense as RouteSuspense } from "react"
 // Phase 1 review page for the Ongo design system. Unlinked, and lazy so it adds nothing to the main bundle.
 const DesignKit = lazyRoute(() => import("../design/DesignKit"))
+const MartHome = lazyRoute(() => import("../design/screens/MartHome"))
+const MartListing = lazyRoute(() => import("../design/screens/MartListing"))
+const MartProduct = lazyRoute(() => import("../design/screens/MartProduct"))
+const MartSearch = lazyRoute(() => import("../design/screens/MartSearch"))
+const InMart = lazyRoute(() => import("../pages/InMart"))
+const InMartProductCategory = lazyRoute(() => import("../pages/InMartProductCategory"))
+const ProductSectionPage = lazyRoute(() => import("../pages/ProductSectionPage"))
 const MartCategories = lazyRoute(() => import("../design/screens/MartCategories"))
 // Phase 3: rebuilt screens render only inside the opt-in shell; the classic layout keeps the current ones.
 const FoodHome = lazyRoute(() => import("../design/screens/FoodHome"))
@@ -36,20 +43,11 @@ import UserLayout from "./UserLayout"
 
 // Home & Discovery
 import Home from "../pages/Home"
-import InMart from "../pages/InMart"
-import InMartRestaurants from "../pages/InMartRestaurants"
-import InMartCategory from "../pages/InMartCategory"
-import InMartProductCategory from "../pages/InMartProductCategory"
-import ProductSectionPage from "../pages/ProductSectionPage"
-import InMartExplore50 from "../pages/InMartExplore50"
-import InMartExploreNear from "../pages/InMartExploreNear"
-import Coffee from "../pages/Coffee"
 import Under250 from "../pages/Under250"
 import CategoryPage from "../pages/CategoryPage"
 import Restaurants from "../pages/restaurants/Restaurants"
 import RestaurantDetails from "../pages/restaurants/RestaurantDetails"
 import SearchResults from "../pages/SearchResults"
-import ProductDetail from "../pages/ProductDetail"
 
 // Cart
 import Cart from "../pages/cart/Cart"
@@ -130,16 +128,14 @@ export default function UserRouter() {
           path=""
           element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodHome /></RouteSuspense> : <Home />}
         />
-        <Route path="in-mart" element={<InMart />} />
+        <Route path="in-mart" element={<RouteSuspense fallback={<PageSkeleton />}>{nextShell ? <MartHome /> : <InMart />}</RouteSuspense>} />
         <Route path="in-mart/categories" element={<RouteSuspense fallback={<PageSkeleton />}><MartCategories /></RouteSuspense>} />
 
-        <Route path="in-mart/restaurants" element={<InMartRestaurants />} />
-        <Route path="in-mart/products/:categorySlug" element={<InMartProductCategory />} />
-        <Route path="in-mart/section/:sectionId" element={<ProductSectionPage />} />
-        <Route path="in-mart/:category" element={<InMartCategory />} />
-        <Route path="in-mart/explore/upto50" element={<InMartExplore50 />} />
-        <Route path="in-mart/explore/near-rated" element={<InMartExploreNear />} />
-        <Route path="in-mart/coffee" element={<Coffee />} />
+        <Route path="in-mart/search" element={<RouteSuspense fallback={<PageSkeleton />}><MartSearch /></RouteSuspense>} />
+        <Route path="in-mart/products/:categorySlug" element={<RouteSuspense fallback={<PageSkeleton />}>{nextShell ? <MartListing /> : <InMartProductCategory />}</RouteSuspense>} />
+        <Route path="in-mart/section/:sectionId" element={<RouteSuspense fallback={<PageSkeleton />}>{nextShell ? <MartListing /> : <ProductSectionPage />}</RouteSuspense>} />
+        {/* Old demo pages (made-up shops and prices): their links go to the real Mart. */}
+        <Route path="in-mart/*" element={<Navigate to="/food/user/in-mart" replace />} />
         <Route path="under-250" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodStore99 /></RouteSuspense> : <Under250 />} />
         <Route path="category/:category" element={<CategoryPage />} />
         <Route path="restaurants" element={<Restaurants />} />
@@ -155,7 +151,7 @@ export default function UserRouter() {
         {import.meta.env.DEV && <Route path="dev/addresses" element={<RouteSuspense fallback={<PageSkeleton />}><FoodAddresses /></RouteSuspense>} />}
         {import.meta.env.DEV && <Route path="dev/addresses/new" element={<RouteSuspense fallback={<PageSkeleton />}><FoodAddressForm /></RouteSuspense>} />}
         <Route path="search" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodSearch /></RouteSuspense> : <SearchResults />} />
-        <Route path="product/:id" element={<ProductDetail />} />
+        <Route path="product/:id" element={<RouteSuspense fallback={<PageSkeleton />}><MartProduct /></RouteSuspense>} />
 
         {/* Cart - Protected */}
         <Route

@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,7 +43,9 @@ import { initRazorpayPayment } from "@/lib/utils/razorpay"
 import { orderAPI } from "@food/api"
 import { BottomSheet, Button, IconButton, SmartImage, toast, useIsLaptop } from "../index"
 import { restaurantPath, toCartItem } from "../data/catalog"
-import { useCartActions } from "../data/useCartActions"
+import { isMartLine, useCartActions } from "../data/useCartActions"
+import { useMartCart, useMartCatalog } from "../data/martCatalog"
+import { useAppMode } from "../shell/AppModeProvider"
 import { useRestaurantMenu } from "../data/useRestaurantMenu"
 import {
   addressIdOf,
@@ -60,6 +62,7 @@ import {
   useWalletBalance,
 } from "../data/useCheckout"
 import { DishSheet } from "./FoodRestaurant"
+import { MART, ProductRow, categoryPath } from "./martParts"
 import "./cart.css"
 
 /**
@@ -78,8 +81,10 @@ import "./cart.css"
  * bill, a coupon the server rejects is not kept, changed prices are shown, the
  * bill shows its loading and error states, and an order whose online payment
  * can't start is released rather than treated as placed.
+ *
+ * Mart uses the same page. Its cart can hold items from several stores: they
+ * are priced and paid together, and each store gets its own order and rider.
  */
-const ClassicCart = lazy(() => import("../../pages/cart/Cart"))
 const rupees = (n, decimals = 0) =>
   `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`
 const money = (n) => rupees(n, Number.isInteger(Number(n)) ? 0 : 2)
@@ -89,20 +94,12 @@ const PAYMENT = {
   cash: { icon: Banknote, label: "Cash on Delivery (COD)", cta: "PLACE COD ORDER" },
   wallet: { icon: Wallet, label: "ONGO Wallet", cta: "PAY WITH WALLET" },
 }
-const isMartLine = (line) => line?.restaurantId === "hibermart-id" || String(line?.restaurant || "").trim().toLowerCase() === "hibermart"
 
 export default function FoodCart() {
   const cart = useCartActions()
   const lines = cart.cart || []
-  // Mart carts keep the current page: the Mart flow is rebuilt in Phase 4.
-  if (lines.length && isMartLine(lines[0])) {
-    return (
-      <Suspense fallback={null}>
-        <ClassicCart />
-      </Suspense>
-    )
-  }
-  if (!lines.length) return <EmptyCart />
+  const { mode } = useAppMode()
+  if (!lines.length) return mode === "mart" ? <EmptyMartCart /> : <EmptyCart />
   return <CartBody cart={cart} lines={lines} />
 }
 
@@ -159,6 +156,59 @@ function EmptyCart() {
   )
 }
 
+function EmptyMartCart() {
+  const navigate = useNavigate()
+  const { categories } = useMartCatalog()
+  return (
+    <div className="fc fc--empty">
+      <div className="fc-empty">
+        <span className="fc-empty__art" aria-hidden="true">
+          <ShoppingBasket />
+        </span>
+        <h1>Your cart is empty</h1>
+        <p>Add groceries and essentials, and they show up here.</p>
+        <Button block={false} className="fc-empty__cta" onClick={() => navigate(MART)}>
+          Shop Mart
+        </Button>
+      </div>
+      {categories.length > 0 && (
+        <nav className="mt-cats mt-cats--cart" aria-label="Mart categories">
+          {categories.slice(0, 8).map((c) => (
+            <Link key={c.id} to={categoryPath(c)}>
+              <SmartImage src={c.image} alt="" category="food" className="mt-cats__img" />
+              <span>{c.name}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  )
+}
+
+/** The cart's lines by store. Carts saved before stores were recorded are matched to the catalogue. */
+function useMartGroups(lines, mart) {
+  const catalog = useMartCatalog({ enabled: mart })
+  return useMemo(() => {
+    if (!mart) return { groups: null, stores: [], gone: [], catalog }
+    const stores = new Map()
+    const gone = []
+    for (const line of lines) {
+      const offer = line.sellerId ? null : catalog.byId.get(String(line.id))?.offers.find((o) => o.id === String(line.id))
+      const id = line.sellerId || offer?.sellerId
+      if (!id) {
+        if (catalog.status === "ready") gone.push(line)
+        continue
+      }
+      if (!stores.has(id)) stores.set(id, { id, name: line.sellerName || offer?.sellerName || "Ongo Mart", lines: [] })
+      stores.get(id).lines.push(line)
+    }
+    const list = [...stores.values()]
+    const known = list.reduce((n, s) => n + s.lines.length, 0) === lines.length
+    // Never price part of a cart: until every line has its store there is no bill.
+    return { groups: known ? list.map((s) => ({ restaurantId: s.id, items: orderItemsFrom(s.lines) })) : [], stores: list, gone, catalog }
+  }, [lines, mart, catalog])
+}
+
 /* ---------------------------------------------------------------- cart */
 
 function CartBody({ cart, lines }) {
@@ -166,14 +216,17 @@ function CartBody({ cart, lines }) {
   const { userProfile, addresses = [], vegMode } = useProfile()
   const { openLocationSelector } = useLocationSelector()
 
-  const restaurantId = String(lines[0].restaurantId || "")
-  const restaurantName = String(lines[0].restaurant || "")
+  const mart = isMartLine(lines[0])
+  const { groups, stores, gone, catalog } = useMartGroups(lines, mart)
+  const martCart = useMartCart()
+  const restaurantId = mart ? "" : String(lines[0].restaurantId || "")
+  const restaurantName = mart ? "Ongo Mart" : String(lines[0].restaurant || "")
   const menu = useRestaurantMenu(restaurantId)
   // Delivery fees, the free-delivery target and tip presets are set per zone.
   const { location } = useUserLocation()
   const { zoneId } = useZone(location)
-  const fees = useFeeSettings(zoneId)
-  const offers = useOffers(restaurantId, zoneId)
+  const fees = useFeeSettings(zoneId, mart)
+  const offers = useOffers(mart ? (stores.length === 1 ? stores[0].id : "") : restaurantId, zoneId, mart)
   const walletBalance = useWalletBalance()
 
   const [storedAddressId, setStoredAddressId] = useStoredAddressId()
@@ -210,7 +263,7 @@ function CartBody({ cart, lines }) {
   }
 
   const items = useMemo(() => orderItemsFrom(lines), [lines])
-  const bill = usePricing({ items, restaurantId, addressId, coupon, tip })
+  const bill = usePricing({ items, restaurantId, groups, addressId, coupon, tip })
   const pricing = bill.status === "ready" ? bill.pricing : null
   const localSubtotal = lines.reduce((sum, l) => sum + Number(l.price || 0) * Number(l.quantity || 1), 0)
   const subtotal = pricing ? pricing.subtotal : localSubtotal
@@ -225,8 +278,9 @@ function CartBody({ cart, lines }) {
     }
   }, [coupon, pricing, bill.pricedCoupon])
 
-  const back = () => (window.history.length > 1 ? navigate(-1) : navigate("/food/user"))
-  const openRestaurant = () => navigate(restaurantPath({ slug: "", id: restaurantId }))
+  const back = () => (window.history.length > 1 ? navigate(-1) : navigate(mart ? MART : "/food/user"))
+  const openRestaurant = () => navigate(mart ? MART : restaurantPath({ slug: "", id: restaurantId }))
+  const openLine = (line) => (mart ? navigate(`/food/user/product/${encodeURIComponent(line.id)}`) : openRestaurant())
 
   /* ------------------------------------------------ coupons */
   const [applying, setApplying] = useState(null)
@@ -284,23 +338,21 @@ function CartBody({ cart, lines }) {
 
     setPlacing(true)
     let order
+    let orders = []
     let razorpay
     try {
-      const res = await orderAPI.createOrder({
-        items,
+      const res = await (mart ? orderAPI.createMartOrder : orderAPI.createOrder)({
+        ...(mart ? { groups } : { items, restaurantId, restaurantName: restaurantName || undefined, sendCutlery }),
         address: toOrderAddress(address, userProfile),
-        restaurantId,
-        restaurantName: restaurantName || undefined,
         ...(userProfile?.name ? { customerName: String(userProfile.name) } : {}),
         ...(userProfile?.phone ? { customerPhone: String(userProfile.phone) } : {}),
         pricing: pricingForOrder(pricing),
         deliveryMode: "basic",
         ...(note.trim() ? { note: note.trim() } : {}),
-        sendCutlery,
         ...(tip > 0 ? { deliveryTip: tip } : {}),
         paymentMethod: payment,
       })
-      ;({ order, razorpay } = bodyOf(res))
+      ;({ order, orders = [], razorpay } = bodyOf(res))
     } catch (err) {
       setPlacing(false)
       toast.error(messageOf(err, "Could not place your order. Please try again."))
@@ -312,7 +364,8 @@ function CartBody({ cart, lines }) {
     const finish = (message) => {
       cart.clearCart()
       if (message) toast.success(message)
-      navigate(`/food/user/orders/${encodeURIComponent(displayId)}?confirmed=true`, { replace: true })
+      // Two stores means two orders to follow, so show the list instead of just one.
+      navigate(orders.length > 1 ? "/food/user/orders" : `/food/user/orders/${encodeURIComponent(displayId)}?confirmed=true`, { replace: true })
     }
     const release = () => {
       if (mongoId) orderAPI.abandonOnlinePayment(mongoId).catch(() => {})
@@ -384,20 +437,41 @@ function CartBody({ cart, lines }) {
   const threshold = fees.freeDeliveryThreshold
   const itemsCount = lines.reduce((n, l) => n + Number(l.quantity || 1), 0)
 
+  // More from stores already in the cart: no extra delivery.
+  const more = mart
+    ? catalog.products.filter((p) => p.offers.some((o) => stores.some((s) => s.id === o.sellerId)) && !martCart.quantityOf(p)).sort((a, b) => b.ratings - a.ratings).slice(0, 10)
+    : []
+
   const itemsCard = (
     <>
       <section className="fc-card fc-items" aria-label={`${itemsCount} item${itemsCount === 1 ? "" : "s"} in your cart`}>
-        {lines.map((line) => {
+        {gone.length > 0 && (
+          <p className="fc-notice" role="alert">
+            {gone.map((l) => l.name).join(", ")} {gone.length === 1 ? "is" : "are"} no longer available. Remove {gone.length === 1 ? "it" : "them"} to continue.
+          </p>
+        )}
+        {stores.length > 1 && <p className="fc-stores">Your items come from {stores.length} stores, so they arrive as {stores.length} deliveries.</p>}
+        {(stores.length > 1 ? [...stores.flatMap((s) => s.lines.map((line, i) => [line, i === 0 ? s : null])), ...gone.map((l) => [l, null])] : lines.map((l) => [l, null])).map(([line, store]) => {
           const qty = Number(line.quantity || 1)
           const showVariant = line.variantName && !String(line.name).includes(line.variantName)
           return (
-            <div key={line.id} className="fc-line">
-              <button type="button" className="fc-line__img" onClick={openRestaurant} aria-label={`Open ${restaurantName || "the restaurant"}`}>
+            <Fragment key={line.id}>
+            {store && (
+              <div className="fc-store">
+                <b>{store.name}</b>
+                <button type="button" onClick={() => store.lines.forEach((l) => cart.change(l.id, 0))} aria-label={`Remove all items from ${store.name}`}>
+                  Remove
+                </button>
+              </div>
+            )}
+            <div className="fc-line">
+              <button type="button" className="fc-line__img" onClick={() => openLine(line)} aria-label={`Open ${mart ? line.name : restaurantName || "the restaurant"}`}>
                 {line.image ? <SmartImage src={line.image} alt="" category="food" /> : <Utensils aria-hidden="true" />}
               </button>
               <div className="fc-line__text">
                 <span className="fc-line__name">{line.name}</span>
                 {showVariant && <span className="fc-line__meta">Variant: {line.variantName}</span>}
+                {line.packSize && <span className="fc-line__meta">{line.packSize}</span>}
               </div>
               <div className="fc-stepper" role="group" aria-label={`${line.name} quantity`}>
                 <button type="button" onClick={() => cart.change(line.id, qty - 1)} aria-label={qty === 1 ? `Remove ${line.name}` : `Remove one ${line.name}`}>
@@ -410,6 +484,7 @@ function CartBody({ cart, lines }) {
               </div>
               <span className="fc-line__total">{rupees(Number(line.price || 0) * qty)}</span>
             </div>
+            </Fragment>
           )
         })}
         <div className="fc-chips">
@@ -419,12 +494,14 @@ function CartBody({ cart, lines }) {
           </button>
           <button type="button" className="fc-chip" aria-pressed={Boolean(note.trim())} onClick={() => setSheet("note")}>
             <PenLine aria-hidden="true" />
-            <span className="fc-chip__label">{note.trim() ? `Request: ${note.trim()}` : "Cooking requests"}</span>
+            <span className="fc-chip__label">{note.trim() ? `${mart ? "Note" : "Request"}: ${note.trim()}` : mart ? "Note for the store" : "Cooking requests"}</span>
           </button>
-          <button type="button" className="fc-chip" aria-pressed={!sendCutlery} onClick={() => setSendCutlery((v) => !v)}>
-            <Ban aria-hidden="true" />
-            {sendCutlery ? "Don't send cutlery" : "No cutlery"}
-          </button>
+          {!mart && (
+            <button type="button" className="fc-chip" aria-pressed={!sendCutlery} onClick={() => setSendCutlery((v) => !v)}>
+              <Ban aria-hidden="true" />
+              {sendCutlery ? "Don't send cutlery" : "No cutlery"}
+            </button>
+          )}
         </div>
       </section>
 
@@ -434,17 +511,24 @@ function CartBody({ cart, lines }) {
         </p>
       )}
 
-      <MealRail
-        menu={menu}
-        vegMode={vegMode}
-        onOpen={(dish) => setSheetDish(dish)}
-        onAdd={(dish) => (dish.variants.length ? setSheetDish(dish) : cart.add(toCartItem(dish)))}
-      />
+      {mart ? (
+        <section className="fc-card fc-more">
+          <ProductRow title="Add from the same store" products={more} cart={martCart} />
+        </section>
+      ) : (
+        <MealRail
+          menu={menu}
+          vegMode={vegMode}
+          onOpen={(dish) => setSheetDish(dish)}
+          onAdd={(dish) => (dish.variants.length ? setSheetDish(dish) : cart.add(toCartItem(dish)))}
+        />
+      )}
     </>
   )
   const savings = (
     <>
-      {threshold > 0 && <FreeDeliveryBar threshold={threshold} spent={subtotal} />}
+      {/* Free delivery is per store, so one total says nothing with several. */}
+      {threshold > 0 && stores.length < 2 && <FreeDeliveryBar threshold={threshold} spent={subtotal} />}
 
       <button type="button" className="fc-card fc-coupon" onClick={() => setSheet("coupon")}>
         <span className="fc-coupon__icon" aria-hidden="true">
@@ -573,7 +657,7 @@ function CartBody({ cart, lines }) {
       )}
 
       {/* ---------------- sheets ---------------- */}
-      <NoteSheet open={sheet === "note"} value={note} onClose={() => setSheet(null)} onSave={(v) => { setNote(v.trim()); setSheet(null) }} />
+      <NoteSheet mart={mart} open={sheet === "note"} value={note} onClose={() => setSheet(null)} onSave={(v) => { setNote(v.trim()); setSheet(null) }} />
 
       <BottomSheet open={sheet === "coupon"} onClose={() => setSheet(null)} title="Apply Coupon">
         <CouponSheetBody
@@ -631,7 +715,7 @@ function CartBody({ cart, lines }) {
         <div className="fc-payopts" role="radiogroup" aria-label="Payment method">
           {[
             ["razorpay", CreditCard, "Online Payment (UPI, Cards, NetBanking)", "Pay securely via Razorpay payment gateway", null],
-            ["cash", Banknote, "Cash on Delivery (COD)", "Pay in cash when your food is delivered", null],
+            ["cash", Banknote, "Cash on Delivery (COD)", "Pay in cash when your order is delivered", null],
             [
               "wallet",
               Wallet,
@@ -898,13 +982,13 @@ function Row({ label, value, good }) {
   )
 }
 
-function NoteSheet({ open, value, onClose, onSave }) {
+function NoteSheet({ mart, open, value, onClose, onSave }) {
   const [text, setText] = useState(value)
   useEffect(() => {
     if (open) setText(value)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <BottomSheet open={open} onClose={onClose} title="Cooking requests">
+    <BottomSheet open={open} onClose={onClose} title={mart ? "Note for the store" : "Cooking requests"}>
       <textarea
         className="fc-textarea"
         rows={3}
@@ -912,8 +996,8 @@ function NoteSheet({ open, value, onClose, onSave }) {
         autoFocus
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="e.g. Make it less spicy, no onions..."
-        aria-label="Cooking request for the restaurant"
+        placeholder={mart ? "e.g. Ripe bananas, please" : "e.g. Make it less spicy, no onions..."}
+        aria-label={mart ? "Note for the store" : "Cooking request for the restaurant"}
       />
       <Button className="fc-sheet-btn" onClick={() => onSave(text)}>
         Save Request

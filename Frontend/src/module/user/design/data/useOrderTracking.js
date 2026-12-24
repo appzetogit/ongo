@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { io } from "socket.io-client"
-import apiClient, { orderAPI } from "@food/api"
+import { orderAPI } from "@food/api"
 import { getModuleToken } from "@/lib/utils/auth"
 
 /**
@@ -163,7 +163,7 @@ export function useOrderTracking(orderId) {
       if (busy) return
       busy = true
       try {
-        const r = bodyOf(await apiClient.get(`/food/orders/${encodeURIComponent(mongoId)}/route`, { contextModule: "user" }))
+        const r = bodyOf(await orderAPI.getOrderRoute(mongoId))
         const points = decodePolyline(String(r?.polyline || ""))
         if (alive) {
           setRoute((prev) =>

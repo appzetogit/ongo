@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { adminAPI, orderAPI, restaurantAPI, userAPI } from "@food/api"
+import apiClient, { adminAPI, orderAPI, restaurantAPI, userAPI } from "@food/api"
 import { resolveImageSrc } from "../components/media"
 
 /**
@@ -111,9 +111,14 @@ export function toOrderAddress(a, profile) {
   }
 }
 
-const buildQuote = ({ items, restaurantId, addressId, coupon, tip }) => ({
-  items,
-  restaurantId,
+// A Mart cart is priced as one group per store; a food cart is one restaurant.
+const calculate = (params) => {
+  const quote = buildQuote(params)
+  return params.groups ? orderAPI.calculateMartOrder(quote) : orderAPI.calculateOrder(quote)
+}
+
+const buildQuote = ({ items, restaurantId, groups, addressId, coupon, tip }) => ({
+  ...(groups ? { groups } : { items, restaurantId }),
   ...(addressId ? { deliveryAddressId: addressId } : {}),
   ...(coupon ? { couponCode: coupon } : {}),
   deliveryMode: "basic",
@@ -125,17 +130,17 @@ const buildQuote = ({ items, restaurantId, addressId, coupon, tip }) => ({
  * a short pause folds quick stepper taps into one request, and a response
  * that arrives after a newer request is dropped.
  */
-export function usePricing({ items, restaurantId, addressId, coupon, tip }) {
+export function usePricing({ items, restaurantId, groups = null, addressId, coupon, tip }) {
   const [state, setState] = useState({ status: "idle", pricing: null, priceChanges: [], error: null })
   const [nonce, setNonce] = useState(0)
   const seq = useRef(0)
-  const params = { items, restaurantId, addressId, coupon, tip }
+  const params = { items, restaurantId, groups, addressId, coupon, tip }
   const key = JSON.stringify(params)
   const latest = useRef(params)
   latest.current = params
 
   useEffect(() => {
-    if (!items.length || !restaurantId) {
+    if (!items.length || (groups ? !groups.length : !restaurantId)) {
       setState({ status: "idle", pricing: null, priceChanges: [], error: null })
       return undefined
     }
@@ -144,7 +149,7 @@ export function usePricing({ items, restaurantId, addressId, coupon, tip }) {
     const timer = setTimeout(async () => {
       try {
         const pricedCoupon = latest.current.coupon
-        const body = bodyOf(await orderAPI.calculateOrder(buildQuote(latest.current)))
+        const body = bodyOf(await calculate(latest.current))
         if (req !== seq.current) return
         const pricing = normalizePricing(body.pricing)
         setState({
@@ -164,7 +169,7 @@ export function usePricing({ items, restaurantId, addressId, coupon, tip }) {
 
   /** A one-off quote with changes (used to test a coupon before keeping it). */
   const quote = useCallback(async (overrides) => {
-    const body = bodyOf(await orderAPI.calculateOrder(buildQuote({ ...latest.current, ...overrides })))
+    const body = bodyOf(await calculate({ ...latest.current, ...overrides }))
     return normalizePricing(body.pricing)
   }, [])
 
@@ -176,12 +181,12 @@ const DEFAULT_TIPS = [10, 20, 30, 50]
 
 // zoneId: fees can differ per delivery zone, so the tip presets and the
 // free-delivery target follow the area the order is going to.
-export function useFeeSettings(zoneId = null) {
+export function useFeeSettings(zoneId = null, mart = false) {
   const [fees, setFees] = useState({ freeDeliveryThreshold: 0, tipPresets: DEFAULT_TIPS })
   useEffect(() => {
     let alive = true
-    adminAPI
-      .getPublicFeeSettings(zoneId ? { params: { zoneId } } : {})
+    const config = zoneId ? { params: { zoneId } } : {}
+    ;(mart ? apiClient.get("/quick/admin/fee-settings/public", config) : adminAPI.getPublicFeeSettings(config))
       .then((res) => {
         const body = bodyOf(res)
         const s = body.feeSettings ?? body
@@ -192,17 +197,18 @@ export function useFeeSettings(zoneId = null) {
     return () => {
       alive = false
     }
-  }, [zoneId])
+  }, [zoneId, mart])
   return fees
 }
 
-export function useOffers(restaurantId, zoneId = null) {
+/** Coupons for a restaurant; for Mart, `restaurantId` is the one store in the cart, or "" for several. */
+export function useOffers(restaurantId, zoneId = null, mart = false) {
   const [offers, setOffers] = useState({ status: "loading", list: [] })
   useEffect(() => {
-    if (!restaurantId) return undefined
+    if (!restaurantId && !mart) return undefined
     let alive = true
-    restaurantAPI
-      .getPublicOffers({ restaurantId, ...(zoneId ? { zoneId } : {}) })
+    const params = { ...(restaurantId ? { restaurantId } : {}), ...(zoneId ? { zoneId } : {}) }
+    ;(mart ? apiClient.get("/quick/restaurant/offers", { params, contextModule: "user" }) : restaurantAPI.getPublicOffers(params))
       .then((res) => {
         const body = bodyOf(res)
         const raw = Array.isArray(body.allOffers) ? body.allOffers : Array.isArray(body.offers) ? body.offers : []
@@ -225,7 +231,7 @@ export function useOffers(restaurantId, zoneId = null) {
     return () => {
       alive = false
     }
-  }, [restaurantId, zoneId])
+  }, [restaurantId, zoneId, mart])
   return offers
 }
 
