@@ -5,7 +5,7 @@ import { Button } from "@food/components/ui/button"
 import { Input } from "@food/components/ui/input"
 import { Label } from "@food/components/ui/label"
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@food/components/ui/card"
-import loginBg from "@food/assets/loginbanner.png"
+import RestaurantPartnerHero from "@food/components/restaurant/auth/RestaurantPartnerHero"
 import { restaurantAPI } from "@food/api"
 
 export default function RestaurantForgotPassword() {
@@ -197,25 +197,9 @@ export default function RestaurantForgotPassword() {
 
   return (
     <div className="h-screen w-full flex bg-white overflow-hidden">
-      {/* Left image section */}
-      <div className="hidden lg:flex lg:w-1/2 relative">
-        <img
-          src={loginBg}
-          alt="Restaurant background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 flex items-center text-white pointer-events-none">
-          <div className="bg-primary-orange/80 rounded-r-full py-10 xl:py-20 pl-10 xl:pl-14 pr-10 xl:pr-20 max-w-[70%] shadow-xl backdrop-blur-[1px]">
-            <h1 className="text-3xl xl:text-4xl font-extrabold mb-4 tracking-wide leading-tight">
-              RESET YOUR
-              <br />
-              PASSWORD
-            </h1>
-            <p className="text-base xl:text-lg opacity-95 max-w-xl">
-              Follow the steps to securely reset your restaurant panel password.
-            </p>
-          </div>
-        </div>
+      {/* Left panel, the same one as partner login */}
+      <div className="hidden h-full lg:block lg:w-1/2">
+        <RestaurantPartnerHero themeColor="#FA0272" />
       </div>
 
       {/* Right form section */}

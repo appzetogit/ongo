@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@food/components/ui/select"
-import loginBg from "@food/assets/loginbanner.png"
+import RestaurantPartnerHero from "@food/components/restaurant/auth/RestaurantPartnerHero"
 import { useCompanyName } from "@food/hooks/useCompanyName"
 
 const countryCodes = [
@@ -137,29 +137,9 @@ export default function RestaurantSignup() {
 
   return (
     <div className="h-screen w-full flex bg-white overflow-hidden">
-      {/* Left image section */}
-      <div className="hidden lg:flex lg:w-1/2 relative">
-        <img
-          src={loginBg}
-          alt="Restaurant background"
-          className="w-full h-full object-cover"
-        />
-        {/* Orange half-circle text block attached to the left with animation */}
-        <div className="absolute inset-0 flex items-center text-white pointer-events-none">
-          <div
-            className="bg-primary-orange/80 rounded-r-full py-10 xl:py-20 pl-10 xl:pl-14 pr-10 xl:pr-20 max-w-[70%] shadow-xl backdrop-blur-[1px]"
-            style={{ animation: "slideInLeft 0.8s ease-out both" }}
-          >
-            <h1 className="text-3xl xl:text-4xl font-extrabold mb-4 tracking-wide leading-tight">
-              JOIN AS
-              <br />
-              RESTAURANT PARTNER
-            </h1>
-            <p className="text-base xl:text-lg opacity-95 max-w-xl">
-              Register your restaurant and start serving customers.
-            </p>
-          </div>
-        </div>
+      {/* Left panel, the same one as partner login */}
+      <div className="hidden h-full lg:block lg:w-1/2">
+        <RestaurantPartnerHero themeColor="#FA0272" />
       </div>
 
       {/* Right form section */}
