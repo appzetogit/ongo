@@ -9,6 +9,7 @@ Verified against `Backend/src/modules/food/delivery/` and `Backend/src/modules/f
 - **Auth:** `Authorization: Bearer <accessToken>`, role must be `DELIVERY_PARTNER`
 - **Envelope:** `{ "success": true, "message": "…", "data": … }` / errors `{ "success": false, "message": "…" }`
 - **Static files:** `{HOST}/uploads/...`
+- **ID documents (Aadhaar, PAN, driving licence, and documents an admin adds to the form) are private.** The API returns them as full links that work for about an hour (`/api/v1/uploads/private/…?exp=…&sig=…`), only to the rider they belong to and to admins. Load the link exactly as given, never store or rebuild it, and fetch the profile again for a fresh one. A link received from the API can be sent back when saving; any other address for a document is refused with 400.
 
 ---
 

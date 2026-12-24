@@ -99,6 +99,7 @@ export const verifyRestaurantOtpController = async (req, res, next) => {
   try {
     const { phone, otp, fcmToken, platform, includeLinked } = validateRestaurantOtpVerifyDto(req.body);
     const result = await verifyRestaurantOtpAndLogin(phone, otp, fcmToken, platform, { includeLinked });
+    res.locals.documentOwner = { role: "RESTAURANT", userId: result?.user?._id };
     return sendResponse(res, 200, "Login successful", result);
   } catch (error) {
     next(error);
@@ -122,6 +123,7 @@ export const verifyDeliveryOtpController = async (req, res, next) => {
   try {
     const { phone, otp, fcmToken, platform } = validateDeliveryOtpVerifyDto(req.body);
     const result = await verifyDeliveryOtpAndLogin(phone, otp, fcmToken, platform);
+    res.locals.documentOwner = { role: "DELIVERY_PARTNER", userId: result?.user?._id };
     return sendResponse(res, 200, "Login successful", result);
   } catch (error) {
     next(error);

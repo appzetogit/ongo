@@ -1,5 +1,6 @@
 import { FoodRestaurant } from '../models/restaurant.model.js';
 import { uploadImageBuffer } from '../../../../services/cloudinary.service.js';
+import { documentRefFromClient, signDocumentUrl } from '../../../../services/privateDocuments.js';
 import { normalizeMediaUrlForStorage } from '../../../../services/storage.service.js';
 import { ValidationError, NotFoundError } from '../../../../core/auth/errors.js';
 import mongoose from 'mongoose';
@@ -658,7 +659,7 @@ export const uploadRestaurantAttachment = async (file, folderType = 'profile') =
     else folder += '/others';
 
     const url = await uploadImageBuffer(file.buffer, folder);
-    return { url };
+    return { url: signDocumentUrl(url) };
 };
 
 // Ongo charges commission only: no onboarding fee, so there is never a fee
@@ -770,9 +771,9 @@ export const registerRestaurant = async (payload, files) => {
 
     const images = {
         profileImage: preUploadedProfileImage || '',
-        panImage: preUploadedPanImage || '',
-        gstImage: preUploadedGstImage || '',
-        fssaiImage: preUploadedFssaiImage || ''
+        panImage: documentRefFromClient(preUploadedPanImage),
+        gstImage: documentRefFromClient(preUploadedGstImage),
+        fssaiImage: documentRefFromClient(preUploadedFssaiImage)
     };
 
     const uploadTasks = [];
@@ -1570,7 +1571,7 @@ export const updateRestaurantProfile = async (restaurantId, body = {}) => {
         update.nameOnPan = String(body.nameOnPan || '').trim();
     }
     if (body.panImage !== undefined) {
-        update.panImage = toUrl(body.panImage) || '';
+        update.panImage = normalizeMediaUrlForStorage(documentRefFromClient(body.panImage));
     }
     if (body.gstRegistered !== undefined) {
         if (typeof body.gstRegistered === 'boolean') {
@@ -1598,7 +1599,7 @@ export const updateRestaurantProfile = async (restaurantId, body = {}) => {
         update.gstAddress = String(body.gstAddress || '').trim();
     }
     if (body.gstImage !== undefined) {
-        update.gstImage = toUrl(body.gstImage) || '';
+        update.gstImage = normalizeMediaUrlForStorage(documentRefFromClient(body.gstImage));
     }
     if (body.fssaiNumber !== undefined) {
         update.fssaiNumber = String(body.fssaiNumber || '').trim();
@@ -1616,7 +1617,7 @@ export const updateRestaurantProfile = async (restaurantId, body = {}) => {
         }
     }
     if (body.fssaiImage !== undefined) {
-        update.fssaiImage = toUrl(body.fssaiImage) || '';
+        update.fssaiImage = normalizeMediaUrlForStorage(documentRefFromClient(body.fssaiImage));
     }
 
     if (!Object.keys(update).length) {

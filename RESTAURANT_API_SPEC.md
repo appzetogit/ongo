@@ -9,6 +9,7 @@ Verified against `Backend/src/modules/food/restaurant/` and `Backend/src/modules
 - **Auth:** `Authorization: Bearer <accessToken>`, role must be `RESTAURANT`
 - **Envelope:** `{ "success": true, "message": "…", "data": … }` / errors `{ "success": false, "message": "…" }`
 - **Static files:** `{HOST}/uploads/...`
+- **ID documents (PAN, GST, FSSAI) are private.** The API returns them as full links that work for about an hour (`/api/v1/uploads/private/…?exp=…&sig=…`), only to the restaurant they belong to and to admins. Load the link exactly as given, never store or rebuild it, and fetch the profile again for a fresh one. A link received from the API can be sent back when saving; any other address for a document is refused with 400.
 - **Caching:** the public read endpoints (`/restaurants`, `/restaurants/:id`, menu, timings, addons, categories) are server-cached 5–10 min. Writes from the dashboard invalidate them automatically — but a partner's own edit may take a beat to appear on the public route.
 
 ---

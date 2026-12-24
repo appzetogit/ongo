@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 // without ever being imported — that path threw a ReferenceError instead of a 404
 // whenever the partner was missing.
 import { NotFoundError, ValidationError } from '../../../../core/auth/errors.js';
+import { documentRefFromClient } from '../../../../services/privateDocuments.js';
 import { normalizeFoodImages } from './foodImages.util.js';
 import { FoodRestaurant } from '../../restaurant/models/restaurant.model.js';
 import { FoodRestaurantOutletTimings } from '../../restaurant/models/outletTimings.model.js';
@@ -3283,9 +3284,9 @@ export async function updateRestaurantById(id, body = {}) {
     // Images
     const getUrl = (v) => (v && typeof v === 'object' ? v.url : v);
     if (body.profileImage !== undefined) doc.profileImage = toStr(getUrl(body.profileImage)) || undefined;
-    if (body.panImage !== undefined) doc.panImage = toStr(getUrl(body.panImage)) || undefined;
-    if (body.gstImage !== undefined) doc.gstImage = toStr(getUrl(body.gstImage)) || undefined;
-    if (body.fssaiImage !== undefined) doc.fssaiImage = toStr(getUrl(body.fssaiImage)) || undefined;
+    if (body.panImage !== undefined) doc.panImage = documentRefFromClient(body.panImage) || undefined;
+    if (body.gstImage !== undefined) doc.gstImage = documentRefFromClient(body.gstImage) || undefined;
+    if (body.fssaiImage !== undefined) doc.fssaiImage = documentRefFromClient(body.fssaiImage) || undefined;
 
     const toUrlList = (value, max) => {
         const list = Array.isArray(value) ? value : [value];
@@ -4374,9 +4375,9 @@ export async function createRestaurantByAdmin(body) {
         accountType: toStr(body.accountType),
         menuImages: menuUrls,
         profileImage: toUrl(body.profileImage),
-        panImage: toUrl(body.panImage),
-        gstImage: toUrl(body.gstImage),
-        fssaiImage: toUrl(body.fssaiImage),
+        panImage: documentRefFromClient(body.panImage) || undefined,
+        gstImage: documentRefFromClient(body.gstImage) || undefined,
+        fssaiImage: documentRefFromClient(body.fssaiImage) || undefined,
         estimatedDeliveryTime: toStr(body.estimatedDeliveryTime),
         featuredDish: toStr(body.featuredDish),
         featuredPrice: typeof body.featuredPrice === 'number' ? body.featuredPrice : (parseFloat(body.featuredPrice) || undefined),
