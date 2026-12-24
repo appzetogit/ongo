@@ -16,6 +16,7 @@ import {
 import apiClient from "../../services/api"
 import { OngoLockup, OngoMark, MiniRider } from "./OngoMark"
 import { FoodArt, MartArt, StoreArt, StepPayArt, StepPinArt, StepTrackArt } from "./Illustrations"
+import "./brandFonts"
 import "./landing.css"
 
 /**

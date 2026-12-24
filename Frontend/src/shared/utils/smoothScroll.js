@@ -1,5 +1,3 @@
-import Lenis from 'lenis'
-
 const MOBILE_BREAKPOINT = 768
 
 function shouldReduceMotion() {
@@ -25,6 +23,24 @@ export function setupSmoothScroll({ disabled = false } = {}) {
   if (shouldReduceMotion()) return () => {}
   if (shouldUseNativeScroll()) return () => {}
 
+  // Fetched only here, so phones never download it.
+  let stop = null
+  let cancelled = false
+  import('lenis')
+    .then(({ default: Lenis }) => {
+      if (!cancelled) stop = startSmoothScroll(Lenis)
+    })
+    .catch(() => {
+      // Normal scrolling still works.
+    })
+
+  return () => {
+    cancelled = true
+    stop?.()
+  }
+}
+
+function startSmoothScroll(Lenis) {
   const isMobile = window.innerWidth <= MOBILE_BREAKPOINT
 
   const lenis = new Lenis({

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { PackageOpen, Search } from "lucide-react"
 import { AppBar, Button, EmptyState, ErrorState, IconButton, SmartImage } from "../index"
 import { SECTIONS, savingOf, useMartCart, useMartCatalog, useMartStatus } from "../data/martCatalog"
+import { usePageTitle } from "../shell/pageTitle"
 import { GridSkeleton, MART, MartFrame, ProductCard, StatusNotice, categoryPath } from "./martParts"
 
 const SORTS = {
@@ -43,6 +44,7 @@ export default function MartListing() {
     return by ? [...list].sort(by) : list
   }, [view, sort])
   const loading = catalog.status === "loading"
+  usePageTitle(view?.title || "Mart")
 
   return (
     <MartFrame cart={cart} className="mt-listing">

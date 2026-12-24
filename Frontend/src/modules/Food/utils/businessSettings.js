@@ -5,6 +5,7 @@
 
 import apiClient from "@food/api/axios";
 import { API_ENDPOINTS } from "@food/api/config";
+import { loadWebFont } from "@/shared/utils/webFont";
 import {
   getCachedBusinessSettings,
   isPublicAppConfigFresh,
@@ -434,7 +435,8 @@ const resolveFaviconByModule = (settings, moduleName = "user") => {
  * Update page title
  */
 export const updateTitle = (companyName) => {
-  if (companyName && typeof document !== 'undefined') {
+  // The customer pages name each page themselves (design/shell/pageTitle.js).
+  if (companyName && typeof document !== 'undefined' && !document.documentElement.dataset.ownTitle) {
     document.title = companyName;
   }
 };
@@ -485,6 +487,7 @@ export const applyModulePowerScanning = (moduleName = "user", settingsOverride =
   const { themeColor, fontFamily } = getModulePowerScanning(moduleName, settingsOverride);
   const fontStack = FONT_STACKS[fontFamily] || FONT_STACKS["Poppins"];
   const rgbTuple = hexToRgbTuple(themeColor);
+  loadWebFont(fontFamily);
 
   document.documentElement.style.setProperty("--module-theme-color", themeColor);
   document.documentElement.style.setProperty("--module-theme-rgb", rgbTuple);

@@ -34,7 +34,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Tiny helpers every chunk needs. Unnamed, Rollup may put them inside a big
+          // library chunk (it was the PDF one), and then every visitor downloads it.
+          if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'vendor-react'
           if (!id.includes('node_modules')) return
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react'
 
           if (id.includes('react-router')) return 'vendor-router'
           if (id.includes('@mui/') || id.includes('@emotion/')) return 'vendor-mui'
@@ -48,11 +52,26 @@ export default defineConfig({
           if (id.includes('firebase')) return 'vendor-firebase'
           if (id.includes('@react-google-maps') || id.includes('@googlemaps/')) return 'vendor-maps'
           if (id.includes('leaflet') || id.includes('react-leaflet')) return 'vendor-leaflet'
-          if (id.includes('recharts')) return 'vendor-charts'
-          if (id.includes('framer-motion') || id.includes('gsap') || id.includes('canvas-confetti') || id.includes('lenis')) {
-            return 'vendor-motion'
+          // Each library goes with the ones only it needs, so that vendor-core, which every
+          // page downloads, holds nothing that belongs to the admin and partner panels.
+          const pkg = id.replace(/\\/g, '/').split('/node_modules/').pop()
+          const from = (...names) => names.some((name) => pkg.startsWith(`${name}/`))
+          if (from('recharts', 'victory-vendor', 'es-toolkit', 'decimal.js-light') || pkg.startsWith('d3-')) return 'vendor-charts'
+          if (from('framer-motion', 'motion-dom', 'motion-utils')) return 'vendor-motion'
+          if (from('gsap', 'canvas-confetti')) return 'vendor-effects'
+          if (from('lenis')) return 'vendor-lenis'
+          if (
+            from('jspdf', 'jspdf-autotable', 'canvg', 'core-js', 'pako', 'fast-png', 'iobuffer', 'fflate', 'dompurify',
+              'rgbcolor', 'stackblur-canvas', 'svg-pathdata', 'raf')
+          ) {
+            return 'vendor-export-pdf'
           }
-          if (id.includes('jspdf') || id.includes('jspdf-autotable')) return 'vendor-export-pdf'
+          if (from('date-fns', '@date-fns', 'date-fns-jalali', 'react-day-picker', 'dayjs')) return 'vendor-dates'
+          // Used by the plain button and label, so nearly every page needs these small ones.
+          if (from('@radix-ui/react-slot', '@radix-ui/react-compose-refs', '@radix-ui/react-label', '@radix-ui/react-primitive')) return 'vendor-core'
+          if (from('@radix-ui', '@floating-ui', 'react-remove-scroll', 'react-remove-scroll-bar', 'react-style-singleton', 'aria-hidden')) return 'vendor-radix'
+          if (from('@popperjs')) return 'vendor-mui'
+          if (from('socket.io-client', 'socket.io-parser', 'engine.io-client', 'engine.io-parser')) return 'vendor-socket'
           if (id.includes('exceljs')) return 'vendor-export-excel'
           if (id.includes('html2canvas')) return 'vendor-export-canvas'
           return 'vendor-core'

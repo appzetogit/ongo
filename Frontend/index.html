@@ -2,13 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/ongo-logo.png" />
-    <link rel="apple-touch-icon" href="/ongo-logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,700..900&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/icon-64.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Let people pinch to zoom. iPhones allow it either way, and there the limit only stops the
+      // page jumping when a field is tapped; the partner apps' web views keep their fixed scale.
+      if (/iPhone|iPad|iPod|; wv|flutter|inappwebview/i.test(navigator.userAgent)) {
+        document.querySelector('meta[name="viewport"]').content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
+      }
+    </script>
+    <script>
+      // The landing page's own fonts; every other page uses only Poppins.
+      if (location.pathname === "/") {
+        var fonts = document.createElement("link");
+        fonts.id = "ongo-landing-fonts";
+        fonts.rel = "stylesheet";
+        fonts.href = "https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,700..900&family=Hind:wght@400;500;600;700&display=swap";
+        document.head.appendChild(fonts);
+      }
+    </script>
     <title>Ongo</title>
     <meta name="description" content="Ongo: food from restaurants near you, plus groceries and daily essentials, delivered and tracked to your door." />
     <meta name="theme-color" content="#C70203" />
@@ -25,7 +38,7 @@
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   </head>
   <body> 
     <div id="ongo-boot" role="status" aria-label="Loading Ongo">

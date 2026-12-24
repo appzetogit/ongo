@@ -1,14 +1,25 @@
 import { Outlet, useLocation } from "react-router-dom"
-import { useEffect, useState, createContext, useContext } from "react"
+import { useEffect, useState, createContext, useContext, lazy, Suspense } from "react"
 import { ProfileProvider } from "../context/ProfileContext"
 import LocationPrompt from "./LocationPrompt"
 import { CartProvider } from "../context/CartContext"
 import { OrdersProvider } from "../context/OrdersContext"
-import SearchOverlay from "./SearchOverlay"
-import LocationSelectorOverlay from "./LocationSelectorOverlay"
-import BottomNavigation from "./BottomNavigation"
-import DesktopNavbar from "./DesktopNavbar"
-import CartSummaryBar from "./CartSummaryBar"
+import { PageSkeleton } from "../design/components/skeleton"
+
+// Fetched on first use: the address picker alone is bigger than a whole page.
+const SearchOverlay = lazy(() => import("./SearchOverlay"))
+const LocationSelectorOverlay = lazy(() => import("./LocationSelectorOverlay"))
+// The classic layout's own bars. The new shell shares this file's providers but not these.
+const BottomNavigation = lazy(() => import("./BottomNavigation"))
+const DesktopNavbar = lazy(() => import("./DesktopNavbar"))
+const CartSummaryBar = lazy(() => import("./CartSummaryBar"))
+
+/** Mounts its children the first time `open` is true, and keeps them after that. */
+function OnceOpened({ open, children }) {
+  const [opened, setOpened] = useState(open)
+  if (open && !opened) setOpened(true)
+  return opened ? <Suspense fallback={null}>{children}</Suspense> : null
+}
 
 // Create SearchOverlay context with default value
 const SearchOverlayContext = createContext({
@@ -45,12 +56,14 @@ function SearchOverlayProvider({ children }) {
   return (
     <SearchOverlayContext.Provider value={{ isSearchOpen, searchValue, setSearchValue, openSearch, closeSearch }}>
       {children}
-      <SearchOverlay
-        isOpen={isSearchOpen}
-        onClose={closeSearch}
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
-      />
+      <OnceOpened open={isSearchOpen}>
+        <SearchOverlay
+          isOpen={isSearchOpen}
+          onClose={closeSearch}
+          searchValue={searchValue}
+          onSearchChange={setSearchValue}
+        />
+      </OnceOpened>
     </SearchOverlayContext.Provider>
   )
 }
@@ -92,10 +105,12 @@ function LocationSelectorProvider({ children }) {
   return (
     <LocationSelectorContext.Provider value={value}>
       {children}
-      <LocationSelectorOverlay
-        isOpen={isLocationSelectorOpen}
-        onClose={closeLocationSelector}
-      />
+      <OnceOpened open={isLocationSelectorOpen}>
+        <LocationSelectorOverlay
+          isOpen={isLocationSelectorOpen}
+          onClose={closeLocationSelector}
+        />
+      </OnceOpened>
     </LocationSelectorContext.Provider>
   )
 }
@@ -159,14 +174,16 @@ export default function UserLayout() {
     <div className="min-h-screen bg-[#f5f5f5] dark:bg-[#0a0a0a] transition-colors duration-200">
       <UserProviders>
                 {/* <Navbar /> */}
-                {showBottomNav && <DesktopNavbar />}
+                {showBottomNav && <Suspense fallback={null}><DesktopNavbar /></Suspense>}
                 <LocationPrompt />
-                <Outlet />
+                <Suspense fallback={<PageSkeleton />}>
+                  <Outlet />
+                </Suspense>
                 {showBottomNav && (
-                  <>
+                  <Suspense fallback={null}>
                     {showCartSummary && <CartSummaryBar />}
                     <BottomNavigation />
-                  </>
+                  </Suspense>
                 )}
       </UserProviders>
     </div>

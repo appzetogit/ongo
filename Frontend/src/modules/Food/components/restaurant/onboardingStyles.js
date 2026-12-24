@@ -1,3 +1,7 @@
+import { loadWebFont } from "@/shared/utils/webFont"
+
+loadWebFont("Inter")
+
 export const RESTAURANT_BRAND = "#FA0272"
 export const RESTAURANT_BRAND_RGB = "250,2,114"
 export const RESTAURANT_BRAND_HOVER = "#D90263"

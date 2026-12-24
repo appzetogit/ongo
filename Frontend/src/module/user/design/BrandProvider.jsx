@@ -106,6 +106,18 @@ export function BrandProvider({ mode = "food", className = "", style, children }
     return brandVars(palette.color, palette.button)
   }, [mode, paletteId, martSeed])
 
+  // The colour phones paint around the page (address bar, app switcher).
+  // index.html's value is the landing page's red, so put it back on the way out.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (!meta) return undefined
+    const before = meta.content
+    meta.content = isDark ? "#121212" : vars["--mv-brand"]
+    return () => {
+      meta.content = before
+    }
+  }, [isDark, vars])
+
   const value = useMemo(
     () => ({
       mode,

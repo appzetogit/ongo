@@ -20,6 +20,7 @@ import {
 } from "../index"
 import { toCartItem } from "../data/catalog"
 import { useCartActions } from "../data/useCartActions"
+import { usePageTitle } from "../shell/pageTitle"
 import { useRestaurantMenu } from "../data/useRestaurantMenu"
 import { useRestaurantFavorite } from "../data/useRestaurantFavorite"
 import { useVoiceSearch } from "../data/useVoiceSearch"
@@ -226,6 +227,7 @@ export default function FoodRestaurant() {
   const reduce = usePrefersReducedMotion()
   const menu = useRestaurantMenu(slug)
   const { restaurant, sections } = menu
+  usePageTitle(restaurant?.name || "Restaurant")
 
   const { vegMode } = useProfile()
   const { location } = useUserLocation()

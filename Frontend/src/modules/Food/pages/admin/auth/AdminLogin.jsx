@@ -5,6 +5,7 @@ import { setAuthData } from "@food/utils/auth"
 import { loadBusinessSettings } from "@food/utils/businessSettings"
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react"
 import { OngoLockup, OngoMark } from "../../../../../app/landing/OngoMark"
+import "../../../../../app/landing/brandFonts"
 import "../../../../../app/landing/landing.css"
 import "./admin-login.css"
 

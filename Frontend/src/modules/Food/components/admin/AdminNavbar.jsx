@@ -1,3 +1,4 @@
+import "@/app/landing/brandFonts"
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {

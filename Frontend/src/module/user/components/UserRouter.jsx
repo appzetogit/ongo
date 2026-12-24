@@ -52,77 +52,77 @@ import UserLayout from "./UserLayout"
 
 
 // Home & Discovery
-import Home from "../pages/Home"
-import Under250 from "../pages/Under250"
-import CategoryPage from "../pages/CategoryPage"
-import Restaurants from "../pages/restaurants/Restaurants"
-import RestaurantDetails from "../pages/restaurants/RestaurantDetails"
-import SearchResults from "../pages/SearchResults"
+const Home = lazyRoute(() => import("../pages/Home"))
+const Under250 = lazyRoute(() => import("../pages/Under250"))
+const CategoryPage = lazyRoute(() => import("../pages/CategoryPage"))
+const Restaurants = lazyRoute(() => import("../pages/restaurants/Restaurants"))
+const RestaurantDetails = lazyRoute(() => import("../pages/restaurants/RestaurantDetails"))
+const SearchResults = lazyRoute(() => import("../pages/SearchResults"))
 
 // Cart
-import Cart from "../pages/cart/Cart"
+const Cart = lazyRoute(() => import("../pages/cart/Cart"))
 
 // Orders
-import Orders from "../pages/orders/Orders"
-import OrderTracking from "../pages/orders/OrderTracking"
-import OrderInvoice from "../pages/orders/OrderInvoice"
-import UserOrderDetails from "../pages/orders/UserOrderDetails"
+const Orders = lazyRoute(() => import("../pages/orders/Orders"))
+const OrderTracking = lazyRoute(() => import("../pages/orders/OrderTracking"))
+const OrderInvoice = lazyRoute(() => import("../pages/orders/OrderInvoice"))
+const UserOrderDetails = lazyRoute(() => import("../pages/orders/UserOrderDetails"))
 
 // Offers
-import Offers from "../pages/Offers"
+const Offers = lazyRoute(() => import("../pages/Offers"))
 
 // Gourmet
-import Gourmet from "../pages/Gourmet"
+const Gourmet = lazyRoute(() => import("../pages/Gourmet"))
 
 // Top 10
-import Top10 from "../pages/Top10"
+const Top10 = lazyRoute(() => import("../pages/Top10"))
 
 // Collections
-import Collections from "../pages/Collections"
-import CollectionDetail from "../pages/CollectionDetail"
+const Collections = lazyRoute(() => import("../pages/Collections"))
+const CollectionDetail = lazyRoute(() => import("../pages/CollectionDetail"))
 
 // Gift Cards
-import GiftCards from "../pages/GiftCards"
-import GiftCardCheckout from "../pages/GiftCardCheckout"
+const GiftCards = lazyRoute(() => import("../pages/GiftCards"))
+const GiftCardCheckout = lazyRoute(() => import("../pages/GiftCardCheckout"))
 
 // Profile
-import Profile from "../pages/profile/Profile"
-import EditProfile from "../pages/profile/EditProfile"
-import Payments from "../pages/profile/Payments"
-import AddPayment from "../pages/profile/AddPayment"
-import EditPayment from "../pages/profile/EditPayment"
-import Favorites from "../pages/profile/Favorites"
-import Settings from "../pages/profile/Settings"
-import Coupons from "../pages/profile/Coupons"
-import RedeemGoldCoupon from "../pages/profile/RedeemGoldCoupon"
-import About from "../pages/profile/About"
-import Terms from "../pages/profile/Terms"
-import Privacy from "../pages/profile/Privacy"
-import Refund from "../pages/profile/Refund"
-import Shipping from "../pages/profile/Shipping"
-import Cancellation from "../pages/profile/Cancellation"
-import SendFeedback from "../pages/profile/SendFeedback"
-import ReportSafetyEmergency from "../pages/profile/ReportSafetyEmergency"
-import Accessibility from "../pages/profile/Accessibility"
-import Logout from "../pages/profile/Logout"
+const Profile = lazyRoute(() => import("../pages/profile/Profile"))
+const EditProfile = lazyRoute(() => import("../pages/profile/EditProfile"))
+const Payments = lazyRoute(() => import("../pages/profile/Payments"))
+const AddPayment = lazyRoute(() => import("../pages/profile/AddPayment"))
+const EditPayment = lazyRoute(() => import("../pages/profile/EditPayment"))
+const Favorites = lazyRoute(() => import("../pages/profile/Favorites"))
+const Settings = lazyRoute(() => import("../pages/profile/Settings"))
+const Coupons = lazyRoute(() => import("../pages/profile/Coupons"))
+const RedeemGoldCoupon = lazyRoute(() => import("../pages/profile/RedeemGoldCoupon"))
+const About = lazyRoute(() => import("../pages/profile/About"))
+const Terms = lazyRoute(() => import("../pages/profile/Terms"))
+const Privacy = lazyRoute(() => import("../pages/profile/Privacy"))
+const Refund = lazyRoute(() => import("../pages/profile/Refund"))
+const Shipping = lazyRoute(() => import("../pages/profile/Shipping"))
+const Cancellation = lazyRoute(() => import("../pages/profile/Cancellation"))
+const SendFeedback = lazyRoute(() => import("../pages/profile/SendFeedback"))
+const ReportSafetyEmergency = lazyRoute(() => import("../pages/profile/ReportSafetyEmergency"))
+const Accessibility = lazyRoute(() => import("../pages/profile/Accessibility"))
+const Logout = lazyRoute(() => import("../pages/profile/Logout"))
 
 // Auth
-import SignIn from "../pages/auth/SignIn"
-import OTP from "../pages/auth/OTP"
-import AuthCallback from "../pages/auth/AuthCallback"
+const SignIn = lazyRoute(() => import("../pages/auth/SignIn"))
+const OTP = lazyRoute(() => import("../pages/auth/OTP"))
+const AuthCallback = lazyRoute(() => import("../pages/auth/AuthCallback"))
 
 // Help
-import Help from "../pages/help/Help"
-import OrderHelp from "../pages/help/OrderHelp"
+const Help = lazyRoute(() => import("../pages/help/Help"))
+const OrderHelp = lazyRoute(() => import("../pages/help/OrderHelp"))
 
 // Notifications
-import Notifications from "../pages/Notifications"
+const Notifications = lazyRoute(() => import("../pages/Notifications"))
 
 // Wallet
-import Wallet from "../pages/Wallet"
+const Wallet = lazyRoute(() => import("../pages/Wallet"))
 
 // Complaints
-import SubmitComplaint from "../pages/complaints/SubmitComplaint"
+const SubmitComplaint = lazyRoute(() => import("../pages/complaints/SubmitComplaint"))
 
 const page = (Screen, props) => (
   <RouteSuspense fallback={<PageSkeleton />}>

@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import { Outlet, useNavigate } from "react-router-dom"
 import LocationPrompt from "../../components/LocationPrompt"
 import { UserProviders } from "../../components/UserLayout"
 import { useCart } from "../../context/CartContext"
 import { BrandProvider } from "../BrandProvider"
 import { BottomNav, ModeSwitchButton } from "../components/chrome"
+import { PageSkeleton } from "../components/skeleton"
 import { AppModeProvider, MOUNT, useAppMode } from "./AppModeProvider"
 import DesktopHeader from "./DesktopHeader"
 import { useMartEnabled } from "./featureFlags"
 import PageErrorBoundary from "./PageErrorBoundary"
+import { shellTitle, usePageTitle } from "./pageTitle"
 
 /**
  * The app-style shell (Phase 2). Opt in with ?shell=next.
@@ -108,6 +110,12 @@ function useTabScrollMemory(relPath, isTabRoot) {
   }, [relPath, isTabRoot])
 }
 
+/** Moves the keyboard past the header without adding "#mv-content" to the address. */
+function skipToContent(event) {
+  event.preventDefault()
+  document.getElementById("mv-content")?.focus()
+}
+
 function ShellFrame() {
   const navigate = useNavigate()
   const { mode, setMode, relPath } = useAppMode()
@@ -118,6 +126,9 @@ function ShellFrame() {
   const showBar = Boolean(tab) && tab.showsBar !== false
   const hidden = useHideOnScroll(relPath)
   useTabScrollMemory(relPath, Boolean(tab))
+  usePageTitle(shellTitle(relPath))
+  // Leaving for the partner or admin panel: titles are theirs again.
+  useEffect(() => () => delete document.documentElement.dataset.ownTitle, [])
 
   const destination = mode === "mart" ? "food" : "mart"
   // As in the app: the way into Mart disappears when Mart is switched off in
@@ -135,10 +146,17 @@ function ShellFrame() {
 
   return (
     <BrandProvider mode={mode}>
+      <a className="mv-skip" href="#mv-content" onClick={skipToContent}>
+        Skip to content
+      </a>
       <DesktopHeader mode={mode} itemCount={itemCount} showSwitch={martEnabled} onSwitch={switchModule} />
       <LocationPrompt />
       <PageErrorBoundary key={relPath}>
-        <Outlet />
+        <div id="mv-content" tabIndex={-1}>
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </PageErrorBoundary>
       {showBar && (
         <>

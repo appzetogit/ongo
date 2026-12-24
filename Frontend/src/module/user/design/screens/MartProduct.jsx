@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { Heart, PackageX, Search, Star, Store } from "lucide-react"
 import { AppBar, Button, EmptyState, ErrorState, IconButton, SkeletonBox, SmartImage } from "../index"
 import { useFavorites } from "../data/favorites"
+import { usePageTitle } from "../shell/pageTitle"
 import { savingOf, useMartCart, useMartCatalog, useMartStatus } from "../data/martCatalog"
 import { MART, MartFrame, MartStepper, Price, ProductRow, StatusNotice, categoryPath, rupees } from "./martParts"
 
@@ -18,6 +19,7 @@ export default function MartProduct() {
   useEffect(() => setShown(0), [id])
 
   const product = catalog.byId.get(id)
+  usePageTitle(product?.name || "Mart")
   const category = product && catalog.categories.find((c) => c.products.includes(product))
   const similar = useMemo(() => (category ? category.products.filter((p) => p !== product) : []), [category, product])
   const offer = product && cart.offerOf(product)
