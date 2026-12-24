@@ -90,7 +90,7 @@ export default function AddEmployee() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
               <UserPlus className="w-5 h-5 text-white" />
@@ -101,7 +101,7 @@ export default function AddEmployee() {
 
         <form onSubmit={handleSubmit}>
           {/* General Information */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
             <div className="flex items-center gap-3 mb-6">
               <User className="w-5 h-5 text-slate-600" />
               <h2 className="text-lg font-semibold text-slate-900">General Information</h2>
@@ -197,7 +197,7 @@ export default function AddEmployee() {
                   <label className="block text-sm font-semibold text-slate-700 mb-2">
                     Phone
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <div className="relative">
                       <select
                         value={formData.phoneCode}
@@ -250,7 +250,7 @@ export default function AddEmployee() {
           </div>
 
           {/* Account Info */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
             <div className="flex items-center gap-3 mb-6">
               <User className="w-5 h-5 text-slate-600" />
               <h2 className="text-lg font-semibold text-slate-900">Account Info</h2>
@@ -320,7 +320,7 @@ export default function AddEmployee() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-4 mb-6">
+          <div className="flex items-center justify-end gap-4 mb-6 flex-wrap">
             <button
               type="button"
               onClick={handleReset}

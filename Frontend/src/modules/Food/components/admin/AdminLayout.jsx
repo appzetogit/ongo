@@ -4,6 +4,7 @@ import AdminSidebar from "./AdminSidebar"
 import AdminNavbar from "./AdminNavbar"
 import AdminPageErrorBoundary from "./AdminPageErrorBoundary"
 import ViewOnlyGuard from "./ViewOnlyGuard"
+import { useTableCards } from "./tableCards"
 import { API_BASE_URL } from "@food/api/config"
 const debugLog = (...args) => {}
 const debugWarn = (...args) => {}
@@ -24,6 +25,7 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const mainContentRef = useRef(null);
+  useTableCards(mainContentRef);
 
   // Safely enforce light mode for the Admin panel to prevent User dark mode bleeding
   useEffect(() => {

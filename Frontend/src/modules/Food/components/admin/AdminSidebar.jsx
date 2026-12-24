@@ -918,7 +918,7 @@ export default function AdminSidebar({ isOpen = false, onClose, onCollapseChange
           "transform transition-all duration-300 ease-in-out",
           "lg:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
-          isCollapsed ? "w-20" : "w-80"
+          isCollapsed ? "w-20" : "w-80 max-w-[85vw]"
         )}
       >
         {/* Header with Logo and Brand */}

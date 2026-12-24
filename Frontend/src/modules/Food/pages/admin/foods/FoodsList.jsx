@@ -757,7 +757,7 @@ export default function FoodsList() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       {/* Header Section */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
             <div className="grid grid-cols-2 gap-0.5">
@@ -978,7 +978,7 @@ export default function FoodsList() {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center justify-center gap-2 flex-wrap">
                         <button
                           onClick={() => handleViewDetails(food)}
                           className="p-1.5 rounded text-blue-600 hover:bg-blue-50 transition-colors"
@@ -1027,7 +1027,7 @@ export default function FoodsList() {
               <span className="font-semibold text-slate-800">{totalFoods}</span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
@@ -1067,7 +1067,7 @@ export default function FoodsList() {
       </div>
 
       <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-        <DialogContent className="max-w-xl p-0 overflow-hidden">
+        <DialogContent className="max-w-xl p-0 overflow-x-hidden">
           <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-slate-50">
             <DialogTitle className="text-lg font-semibold text-slate-900">{noun.ItemOne} Details</DialogTitle>
           </DialogHeader>
@@ -1133,7 +1133,7 @@ export default function FoodsList() {
           }
         }}
       >
-        <DialogContent className="max-w-2xl p-0 overflow-hidden">
+        <DialogContent className="max-w-2xl p-0 overflow-x-hidden">
           <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-slate-50">
             <DialogTitle className="text-lg font-semibold text-slate-900">
               {foodFormMode === "edit" ? `Edit ${noun.ItemOne}` : `Add ${noun.ItemOne}`}
@@ -1449,7 +1449,7 @@ export default function FoodsList() {
       <Dialog open={isBulkUploadModalOpen} onOpenChange={(open) => {
         if (!isBulkUploading) setIsBulkUploadModalOpen(open)
       }}>
-        <DialogContent className="max-w-xl p-0 overflow-hidden">
+        <DialogContent className="max-w-xl p-0 overflow-x-hidden">
           <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-slate-50">
             <DialogTitle className="text-lg font-semibold text-slate-900">Bulk Menu Upload</DialogTitle>
           </DialogHeader>

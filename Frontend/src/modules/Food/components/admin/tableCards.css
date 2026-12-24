@@ -1,0 +1,110 @@
+/* Admin tables on phones: each row becomes a card, two values per line, with
+   the column heading above each value. tableCards.js supplies the headings. */
+@media (max-width: 639px) {
+  table[data-cards] {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  table[data-cards] > thead {
+    display: none;
+  }
+
+  /* Keep "select all" reachable where a table has one. */
+  table[data-cards] > thead:has(input[type="checkbox"], [role="checkbox"]) {
+    display: block;
+  }
+  table[data-cards] > thead:has(input[type="checkbox"], [role="checkbox"]) > tr {
+    display: block;
+  }
+  table[data-cards] > thead > tr > th:not(:has(input[type="checkbox"], [role="checkbox"])) {
+    display: none;
+  }
+  table[data-cards] > thead > tr > th:has(input[type="checkbox"], [role="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+  }
+  table[data-cards] > thead > tr > th:has(input[type="checkbox"], [role="checkbox"])::after {
+    content: "Select all";
+    font-size: 0.8125rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  table[data-cards] > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  table[data-cards] > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+    border-bottom: 8px solid #f1f5f9;
+  }
+  table[data-cards] > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  table[data-cards] > tbody > tr > td {
+    display: block;
+    position: static;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: transparent;
+  }
+  table[data-cards] > tbody > tr > td.hidden,
+  table[data-cards] > tbody > tr > td[data-serial] {
+    display: none;
+  }
+  table[data-cards] > tbody > tr > td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1rem;
+    color: #64748b;
+  }
+  table[data-cards] > tbody > tr > td:not([data-label])::before {
+    content: none;
+  }
+
+  /* Buttons, "nothing found" rows and expanded rows take the full width. */
+  table[data-cards] > tbody > tr > td[colspan]:not([colspan="1"]),
+  table[data-cards] > tbody > tr > td[data-wide] {
+    grid-column: 1 / -1;
+  }
+  table[data-cards] > tbody > tr > td .justify-center,
+  table[data-cards] > tbody > tr > td .justify-end {
+    justify-content: flex-start;
+  }
+  table[data-cards] > tbody > tr > td > div {
+    max-width: 100%;
+    min-width: 0;
+  }
+  table[data-cards] > tbody > tr > td .whitespace-nowrap {
+    white-space: normal;
+  }
+  table[data-cards] > tbody > tr > td[colspan]:not([colspan="1"]) .justify-center {
+    justify-content: center;
+  }
+}
+
+/* Comfortable tap size for the buttons inside a card. */
+@media (max-width: 639px) {
+  table[data-cards] > tbody > tr > td button:not([role="switch"], [role="checkbox"]) {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+}

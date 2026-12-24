@@ -25,23 +25,14 @@ function BottomNavOrders() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  const basePath = pathname.startsWith("/restaurant")
-    ? "/restaurant"
-    : pathname.startsWith("/restaurant")
-      ? "/restaurant"
-      : "/restaurant"
-
-  const tabs = useMemo(() => getOrdersTabs(basePath), [basePath])
-
-  const isInternalPage = pathname.includes("/create-offers")
-  if (isInternalPage) {
-    return null
-  }
+  const tabs = useMemo(() => getOrdersTabs(), [])
 
   const activeTab = useMemo(() => {
     const match = findActiveTab(tabs, pathname)
     return match?.id || "orders"
   }, [tabs, pathname])
+
+  if (pathname.includes("/create-offers")) return null
 
   const handleTabClick = (tab) => {
     if (tab.route && tab.route !== pathname) {
@@ -53,7 +44,7 @@ function BottomNavOrders() {
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-[60] px-3 pb-[max(0.55rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto w-full max-w-md">
         <div className="relative overflow-hidden rounded-full bg-gray-900/96 backdrop-blur-xl py-1.5 px-2 shadow-[0_24px_60px_rgba(0,0,0,0.35)] border border-white/10">
-          <div className="relative flex items-center justify-around gap-1">
+          <nav aria-label="Main" className="relative flex items-center justify-around gap-1">
             {tabs.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
@@ -71,27 +62,23 @@ function BottomNavOrders() {
                     <motion.div
                       layoutId="bottomNavActive"
                       className="absolute inset-x-1 inset-y-1 rounded-full"
-                      style={{ backgroundColor: "rgba(var(--module-theme-rgb, 37,99,235), 0.16)" }}
+                      style={{ backgroundColor: "var(--module-theme-color, #2563EB)" }}
                       initial={false}
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     />
                   )}
                   <Icon
-                    className={`relative z-10 h-[18px] w-[18px] transition-all duration-300 ${isActive ? "scale-110" : "text-white/40"
-                      }`}
-                    style={isActive ? { color: "var(--module-theme-color, #2563EB)" } : undefined}
+                    className={`relative z-10 h-[18px] w-[18px] transition-all duration-300 ${isActive ? "scale-110 text-white" : "text-white/70"}`}
                   />
                   <span
-                    className={`relative z-10 whitespace-nowrap text-[9px] font-bold tracking-tight transition-colors duration-300 ${isActive ? "" : "text-white/40"
-                      }`}
-                    style={isActive ? { color: "var(--module-theme-color, #2563EB)" } : undefined}
+                    className={`relative z-10 whitespace-nowrap text-[11px] font-semibold transition-colors duration-300 ${isActive ? "text-white" : "text-white/70"}`}
                   >
                     {tab.label}
                   </span>
                 </motion.button>
               )
             })}
-          </div>
+          </nav>
         </div>
       </div>
     </div>

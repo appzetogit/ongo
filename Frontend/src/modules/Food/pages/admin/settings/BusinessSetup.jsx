@@ -1053,7 +1053,7 @@ export default function BusinessSetup() {
               <p className="text-[11px] text-slate-500">
                 Changes will only be applied after clicking the <span className="font-semibold">Save Information</span> button.
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={handleReset}

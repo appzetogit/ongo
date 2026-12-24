@@ -101,7 +101,7 @@ export default function DisbursementReportDeliverymen() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Page Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-slate-700 flex items-center justify-center">
               <Truck className="w-5 h-5 text-white" />
@@ -113,7 +113,7 @@ export default function DisbursementReportDeliverymen() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {/* Pending Disbursements */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 relative">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 relative">
             <div className="absolute top-4 right-4">
               <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
                 <Info className="w-3 h-3 text-white" />
@@ -129,7 +129,7 @@ export default function DisbursementReportDeliverymen() {
           </div>
 
           {/* Completed Disbursements */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 relative">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 relative">
             <div className="absolute top-4 right-4">
               <div className="w-5 h-5 rounded-full bg-orange-500 flex items-center justify-center">
                 <Info className="w-3 h-3 text-white" />
@@ -145,7 +145,7 @@ export default function DisbursementReportDeliverymen() {
           </div>
 
           {/* Canceled Transactions */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 relative">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 relative">
             <div className="absolute top-4 right-4">
               <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center">
                 <Info className="w-3 h-3 text-white" />
@@ -162,7 +162,7 @@ export default function DisbursementReportDeliverymen() {
         </div>
 
         {/* Search Data Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <h3 className="text-sm font-semibold text-slate-700 mb-4">Search Data</h3>
           <div className="flex flex-col lg:flex-row lg:items-end gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
@@ -318,11 +318,11 @@ export default function DisbursementReportDeliverymen() {
         </div>
 
         {/* Total Disbursements Table Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <h2 className="text-xl font-bold text-slate-900">Total Disbursements {totalDisbursements}</h2>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[200px]">
                 <input
                   type="text"

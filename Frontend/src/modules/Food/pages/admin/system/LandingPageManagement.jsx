@@ -1398,7 +1398,7 @@ export default function LandingPageManagement() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Page Title */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center">
               <Layout className="w-5 h-5 text-white" />
@@ -1451,7 +1451,7 @@ export default function LandingPageManagement() {
         {activeTab === 'top-banners' && (
           <>
             {/* Upload Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Upload New Top Banner(s) (800x680 pixels)</h2>
               <div
                 className="border-2 border-dashed border-blue-300 rounded-lg p-8 text-center bg-blue-50/30 cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50/50"
@@ -1511,7 +1511,7 @@ export default function LandingPageManagement() {
             </div>
 
             {/* Banners List */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Top Banner List ({topBanners.length})</h2>
               {topBannersLoading ? (
                 <div className="flex items-center justify-center py-12">
@@ -1539,7 +1539,7 @@ export default function LandingPageManagement() {
                       </div>
                       <div className="p-4 bg-white">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 flex-wrap">
                             <button onClick={() => handleTopBannerOrderChange(banner._id, 'up')} disabled={index === 0} className="p-1.5 rounded hover:bg-slate-100 disabled:opacity-50">
                               <ArrowUp className="w-4 h-4 text-slate-600" />
                             </button>
@@ -1598,7 +1598,7 @@ export default function LandingPageManagement() {
         {activeTab === 'banners' && (
           <>
             {/* Upload Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Upload New Banner(s)</h2>
               <div
                 className="border-2 border-dashed border-blue-300 rounded-lg p-8 text-center bg-blue-50/30 cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50/50"
@@ -1658,7 +1658,7 @@ export default function LandingPageManagement() {
             </div>
 
             {/* Banners List */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Banner List ({banners.length})</h2>
               {bannersLoading ? (
                 <div className="flex items-center justify-center py-12">
@@ -1686,7 +1686,7 @@ export default function LandingPageManagement() {
                       </div>
                       <div className="p-4 bg-white">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 flex-wrap">
                             <button onClick={() => handleBannerOrderChange(banner._id, 'up')} disabled={index === 0} className="p-1.5 rounded hover:bg-slate-100 disabled:opacity-50">
                               <ArrowUp className="w-4 h-4 text-slate-600" />
                             </button>
@@ -1744,7 +1744,7 @@ export default function LandingPageManagement() {
         {activeTab === 'under-250' && (
           <>
             {/* Upload Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Upload New Banner(s)</h2>
               <div
                 className="border-2 border-dashed border-blue-300 rounded-lg p-8 text-center bg-blue-50/30 cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50/50"
@@ -1804,7 +1804,7 @@ export default function LandingPageManagement() {
             </div>
 
             {/* Banners List */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Banner List ({under250Banners.length})</h2>
               {under250BannersLoading ? (
                 <div className="flex items-center justify-center py-12">
@@ -1831,8 +1831,8 @@ export default function LandingPageManagement() {
                         </div>
                       </div>
                       <div className="p-4 bg-white">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1 flex-wrap">
                             <button onClick={() => handleUnder250BannerOrderChange(banner._id, 'up')} disabled={index === 0} className="p-1.5 rounded hover:bg-slate-100 disabled:opacity-50">
                               <ArrowUp className="w-4 h-4 text-slate-600" />
                             </button>
@@ -1860,7 +1860,7 @@ export default function LandingPageManagement() {
         {activeTab === 'dining' && (
           <>
             {/* Upload Section */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Upload New Dining Banner(s)</h2>
               <div
                 className="border-2 border-dashed border-blue-300 rounded-lg p-8 text-center bg-blue-50/30 cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50/50"
@@ -1920,7 +1920,7 @@ export default function LandingPageManagement() {
             </div>
 
             {/* Banners List */}
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <h2 className="text-lg font-bold text-slate-900 mb-4">Banner List ({diningBanners.length})</h2>
               {diningBannersLoading ? (
                 <div className="flex items-center justify-center py-12">
@@ -1947,8 +1947,8 @@ export default function LandingPageManagement() {
                         </div>
                       </div>
                       <div className="p-4 bg-white">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1 flex-wrap">
                             <button onClick={() => handleDiningBannerOrderChange(banner._id, 'up')} disabled={index === 0} className="p-1.5 rounded hover:bg-slate-100 disabled:opacity-50">
                               <ArrowUp className="w-4 h-4 text-slate-600" />
                             </button>
@@ -1975,7 +1975,7 @@ export default function LandingPageManagement() {
         {/* Explore More Tab */}
         {activeTab === 'explore-more' && (
           <>
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h2 className="text-lg font-bold text-slate-900">Landing Settings</h2>
                 <Button
@@ -2094,7 +2094,7 @@ export default function LandingPageManagement() {
 
             {/* Icons Tab Content */}
             {exploreMoreSubTab === 'icons' && (
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
                 <h2 className="text-lg font-bold text-slate-900 mb-6">Manage Explore More Icons</h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -2159,7 +2159,7 @@ export default function LandingPageManagement() {
             {/* Gourmet Tab Content */}
             {exploreMoreSubTab === 'gourmet' && (
               <>
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
                   <h2 className="text-lg font-bold text-slate-900 mb-4">{vt("Add Seller to Gourmet")}</h2>
                   <div className="space-y-4">
                     <div>
@@ -2191,7 +2191,7 @@ export default function LandingPageManagement() {
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
                   <h2 className="text-lg font-bold text-slate-900 mb-4">{vt("Gourmet Sellers (")}{gourmetRestaurants.length})</h2>
                   {gourmetLoading ? (
                     <div className="flex items-center justify-center py-12">
@@ -2235,8 +2235,8 @@ export default function LandingPageManagement() {
                               <div className="p-2">
                                 <h3 className="font-semibold text-slate-900 mb-0.5 text-sm line-clamp-1">{item.restaurant?.name || 'N/A'}</h3>
                                 <p className="text-[10px] text-slate-500 mb-2">Rating: {item.restaurant?.rating || 0}?</p>
-                                <div className="flex items-center justify-between gap-1">
-                                  <div className="flex items-center gap-0.5">
+                                <div className="flex items-center justify-between gap-1 flex-wrap">
+                                  <div className="flex items-center gap-0.5 flex-wrap">
                                     <button onClick={() => handleGourmetOrderChange(item._id, 'up')} disabled={index === 0} className="p-1 rounded hover:bg-slate-100 disabled:opacity-50">
                                       <ArrowUp className="w-3 h-3 text-slate-600" />
                                     </button>
@@ -2398,11 +2398,11 @@ export default function LandingPageManagement() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-between gap-3 px-6 py-4 bg-slate-50 border-t border-slate-200">
+              <div className="flex items-center justify-between gap-3 px-6 py-4 bg-slate-50 border-t border-slate-200 flex-wrap">
                 <div className="text-sm text-slate-600">
                   {filteredRestaurantsForModal.length} {vt("seller")}{filteredRestaurantsForModal.length !== 1 ? 's' : ''} available
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                   <Button
                     variant="outline"
                     onClick={() => {

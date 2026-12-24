@@ -142,7 +142,7 @@ export default function PageNavbar({
           }
         }
       } catch (error) {
-        debugError('Error loading logo:', error)
+        console.error('Error loading logo:', error)
       }
     }
 

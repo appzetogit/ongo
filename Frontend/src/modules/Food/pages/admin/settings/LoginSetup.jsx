@@ -165,7 +165,7 @@ export default function LoginSetup() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-4xl mx-auto">
         {/* Page Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
               <Monitor className="w-5 h-5 text-white" />
@@ -440,7 +440,7 @@ export default function LoginSetup() {
                         {visibleColumns.loginUrl && (
                           <td className="px-6 py-4">
                             {editingId === panel.id ? (
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <input
                                   type="text"
                                   value={editUrl}
@@ -486,7 +486,7 @@ export default function LoginSetup() {
                         )}
                         {visibleColumns.actions && (
                           <td className="px-6 py-4 whitespace-nowrap text-center">
-                            <div className="flex items-center justify-center gap-2">
+                            <div className="flex items-center justify-center gap-2 flex-wrap">
                               {editingId !== panel.id && (
                                 <>
                                   <button
@@ -572,7 +572,7 @@ export default function LoginSetup() {
                   ))}
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 flex-wrap">
                 <button
                   onClick={resetColumns}
                   className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"

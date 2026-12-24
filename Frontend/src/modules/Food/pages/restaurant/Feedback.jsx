@@ -669,7 +669,7 @@ export default function Feedback() {
         {isFilterOpen && (
           <>
             <motion.div className="fixed inset-0 bg-black/40 z-[65]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsFilterOpen(false)} />
-            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[70] p-4 space-y-4 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[70] p-4 space-y-4 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))] md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-gray-900">Review Filters</h3>
                 <button onClick={() => setIsFilterOpen(false)} className="p-1 rounded-md hover:bg-gray-100"><X className="w-4 h-4" /></button>
@@ -739,7 +739,7 @@ export default function Feedback() {
         {isComplaintsFilterOpen && (
           <>
             <motion.div className="fixed inset-0 bg-black/40 z-[65]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsComplaintsFilterOpen(false)} />
-            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[70] p-4 space-y-4 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[70] p-4 space-y-4 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))] md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-gray-900">Complaints Filters</h3>
                 <button onClick={() => setIsComplaintsFilterOpen(false)} className="p-1 rounded-md hover:bg-gray-100"><X className="w-4 h-4" /></button>
@@ -806,7 +806,7 @@ export default function Feedback() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[70] p-4 space-y-3 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))]"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl z-[70] p-4 space-y-3 max-h-[calc(100vh-5.5rem)] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))] md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
             >
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-gray-900">Select Date Range</h3>

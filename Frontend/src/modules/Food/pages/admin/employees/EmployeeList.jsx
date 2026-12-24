@@ -203,7 +203,7 @@ export default function EmployeeList() {
       </form>
 
       <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
           <div className="relative w-full max-w-sm">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="border rounded-lg pl-9 pr-3 py-2 w-full" placeholder="Search sub admins" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -224,7 +224,7 @@ export default function EmployeeList() {
                     {item.isActive ? "" : " · disabled"}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Link to={`/admin/store/employee-role?id=${item._id}`} className="inline-flex items-center gap-1 px-3 py-2 border rounded-lg text-sm">
                     <Shield className="w-4 h-4" /> Access
                   </Link>

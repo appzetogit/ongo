@@ -290,7 +290,7 @@ export default function JoinUsPageSetup() {
                   )}
 
                   {/* Is Required and Delete */}
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-3">
                     <div className="flex items-center gap-2">
                       <input
                         type="checkbox"

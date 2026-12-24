@@ -42,7 +42,7 @@ export default function Chattings() {
                 </div>
 
                 {/* Tabs */}
-                <div className="flex items-center gap-2 border-b border-slate-200">
+                <div className="flex items-center gap-2 border-b border-slate-200 flex-wrap">
                   <button
                     onClick={() => setActiveTab("customer")}
                     className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
@@ -161,7 +161,7 @@ export default function Chattings() {
 
                   {/* Message Input */}
                   <div className="p-6 border-t border-slate-200">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
                       <input
                         type="text"
                         placeholder="Type a message..."

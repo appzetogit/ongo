@@ -67,7 +67,7 @@ export default function ZoneSetup() {
               <p className="text-sm text-slate-600">Manage delivery zones for restaurants</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => navigate("/admin/store/zone-setup/delivery-boy-view")}
               className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
@@ -141,7 +141,7 @@ export default function ZoneSetup() {
                     <h3 className="text-lg font-semibold text-slate-900 mb-1">{zone.name || "Unnamed Zone"}</h3>
                     <p className="text-sm text-slate-600">{zone.serviceLocation || "N/A"}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <button
                       onClick={() => navigate(`/admin/store/zone-setup/view/${zone._id || zone.id}`)}
                       className="p-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"

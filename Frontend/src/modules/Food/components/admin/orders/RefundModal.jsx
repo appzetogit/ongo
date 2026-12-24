@@ -115,7 +115,7 @@ export default function RefundModal({ isOpen, onOpenChange, order, onConfirm, is
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 flex-wrap">
           <Button
             variant="outline"
             onClick={handleClose}

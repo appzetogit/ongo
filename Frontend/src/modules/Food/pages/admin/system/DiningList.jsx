@@ -212,7 +212,7 @@ export default function DiningList() {
     return (
         <div className="h-full overflow-y-auto bg-slate-50 p-4 lg:p-6">
             <div className="max-w-7xl mx-auto">
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                         <div className="flex items-center gap-3">
                             <h1 className="text-2xl font-bold text-slate-900">Dining List</h1>
@@ -221,7 +221,7 @@ export default function DiningList() {
                     <p className="text-slate-500">{vt("Manage sellers available for dining.")}</p>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
                     {loading ? (
                         <div className="flex items-center justify-center py-20">
                             <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
@@ -468,7 +468,7 @@ export default function DiningList() {
                             </div>
                         </div>
 
-                        <div className="px-6 py-4 bg-slate-50 flex items-center justify-end gap-3">
+                        <div className="px-6 py-4 bg-slate-50 flex items-center justify-end gap-3 flex-wrap">
                             <button
                                 onClick={() => setIsEditModalOpen(false)}
                                 className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 rounded-lg transition-colors"

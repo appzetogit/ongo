@@ -391,7 +391,7 @@ export default function DeliveryBoyCommission() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-3">
               <IndianRupee className="w-5 h-5 text-slate-600" />
@@ -403,7 +403,7 @@ export default function DeliveryBoyCommission() {
               </div>
             </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={handleAdd}
                 className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -542,7 +542,7 @@ export default function DeliveryBoyCommission() {
                       )}
                       {visibleColumns.actions && (
                         <td className="px-6 py-4 whitespace-nowrap text-center">
-                          <div className="flex items-center justify-center gap-2">
+                          <div className="flex items-center justify-center gap-2 flex-wrap">
                             <button
                               onClick={() => handleEdit(commission)}
                               className="p-1.5 rounded text-blue-600 hover:bg-blue-50 transition-colors"
@@ -782,7 +782,7 @@ export default function DeliveryBoyCommission() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 flex-wrap">
               <button
                 onClick={resetColumns}
                 className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"

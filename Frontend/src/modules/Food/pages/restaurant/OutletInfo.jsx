@@ -1139,7 +1139,7 @@ export default function OutletInfo() {
         <div className="px-4 pt-4 pb-4 bg-white md:px-0 md:bg-transparent md:pt-4">
           <div className="flex items-start gap-4 md:rounded-2xl md:border md:border-slate-200 md:bg-white md:p-4 md:shadow-sm">
             <div className="flex flex-col gap-2 w-full">
-              <button onClick={() => navigate("/restaurant/ratings-reviews")} className="flex items-center gap-2 text-left w-full">
+              <button onClick={() => navigate("/restaurant/feedback")} className="flex items-center gap-2 text-left w-full">
                 <div
                   className="px-2.5 py-1.5 rounded flex items-center gap-1 shrink-0"
                   style={{

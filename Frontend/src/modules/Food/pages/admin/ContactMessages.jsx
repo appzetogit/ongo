@@ -136,7 +136,7 @@ export default function ContactMessages() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-slate-900">User Feedback</h1>
@@ -294,7 +294,7 @@ export default function ContactMessages() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between flex-wrap gap-3">
             <div className="text-sm text-slate-600">
               Page {currentPage} of {totalPages}
             </div>

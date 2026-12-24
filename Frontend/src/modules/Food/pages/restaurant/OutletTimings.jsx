@@ -259,7 +259,7 @@ export default function OutletTimings() {
 
           {/* Desktop table layout */}
           <div className="hidden md:block rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="grid grid-cols-[140px_100px_1fr_1fr] gap-4 px-6 py-3 border-b border-slate-100 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="grid grid-cols-[90px_72px_1fr_1fr] lg:grid-cols-[140px_100px_1fr_1fr] gap-4 px-4 lg:px-6 py-3 border-b border-slate-100 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <span>Day</span>
               <span>Status</span>
               <span>Opening</span>
@@ -270,7 +270,7 @@ export default function OutletTimings() {
               return (
                 <div
                   key={`desktop-${day}`}
-                  className="grid grid-cols-[140px_100px_1fr_1fr] gap-4 px-6 py-5 border-b border-slate-100 items-start last:border-b-0"
+                  className="grid grid-cols-[90px_72px_1fr_1fr] lg:grid-cols-[140px_100px_1fr_1fr] gap-4 px-4 lg:px-6 py-5 border-b border-slate-100 items-start last:border-b-0"
                 >
                   <span className="text-sm font-semibold text-gray-900 pt-2">{day}</span>
                   <div className="flex flex-col gap-1.5 pt-1">

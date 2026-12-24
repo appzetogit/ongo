@@ -30,7 +30,7 @@ export default function SubscribedMailList() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3 mb-6">
             <Mail className="w-5 h-5 text-blue-600" />
             <h1 className="text-2xl font-bold text-slate-900">Subscribed Mail List</h1>
@@ -92,7 +92,7 @@ export default function SubscribedMailList() {
         </div>
 
         {/* Mail List Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 relative">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 relative">
           {/* Settings Icon */}
           <button className="absolute top-6 right-6 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors">
             <Settings className="w-5 h-5 text-slate-600" />
@@ -106,7 +106,7 @@ export default function SubscribedMailList() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[200px]">
                 <input
                   type="text"

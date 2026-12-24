@@ -264,7 +264,7 @@ export default function SupportTickets() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-2">
             <MessageSquare className="w-6 h-6 text-slate-600" />
             <div>
@@ -333,7 +333,7 @@ export default function SupportTickets() {
           ) : null}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col lg:flex-row gap-4 mb-6">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -414,7 +414,7 @@ export default function SupportTickets() {
                 </span>
               ) : null}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 disabled={page <= 1 || loading}
@@ -528,7 +528,7 @@ export default function SupportTickets() {
                       ) : null}
                     </div>
 
-                    <div className="flex flex-row lg:flex-col gap-2 shrink-0">
+                    <div className="flex flex-row flex-wrap gap-2 lg:shrink-0 lg:flex-col lg:flex-nowrap">
                       <select
                         value={ticket.status}
                         onChange={(e) => handleStatusChange(ticket._id, e.target.value)}
@@ -717,7 +717,7 @@ export default function SupportTickets() {
       </Dialog>
 
       <Dialog open={isResponseOpen} onOpenChange={setIsResponseOpen}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] overflow-hidden border border-slate-200 bg-white p-0 shadow-2xl">
+        <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] overflow-x-hidden border border-slate-200 bg-white p-0 shadow-2xl">
           <DialogHeader className="border-b border-slate-200 px-6 py-5 pr-14 text-left">
             <DialogTitle className="text-xl font-semibold text-slate-900">Respond to Ticket</DialogTitle>
             {selectedTicket ? (

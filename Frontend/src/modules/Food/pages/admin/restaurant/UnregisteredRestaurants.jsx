@@ -279,7 +279,7 @@ export default function UnregisteredRestaurants() {
                         </span>
                       </td>
                       <td className="px-6 py-5 whitespace-nowrap text-center">
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-2 flex-wrap">
                           <button
                             onClick={() => {
                               setSelectedForView(request);
@@ -327,7 +327,7 @@ export default function UnregisteredRestaurants() {
                 Are you sure you want to permanently delete the lead inquiries for <strong className="text-slate-800">{selectedForDelete.restaurantName}</strong> ({selectedForDelete.ownerName})?
               </p>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <button
                   onClick={() => {
                     setShowDeleteDialog(false);

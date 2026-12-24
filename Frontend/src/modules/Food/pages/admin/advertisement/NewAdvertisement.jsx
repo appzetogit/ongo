@@ -38,7 +38,7 @@ export default function NewAdvertisement() {
     { key: "en", label: "English(EN)" },
     { key: "bn", label: "Bengali - বাংলা(BN)" },
     { key: "ar", label: "Arabic - العربية (AR)" },
-    { key: "es", label: "Spanish - espa�ol(ES)" },
+    { key: "es", label: "Spanish - espa�ol(ES)" },
   ]
 
   const handleInputChange = (field, value) => {
@@ -199,11 +199,11 @@ export default function NewAdvertisement() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Form Section */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <h1 className="text-2xl font-bold text-slate-900 mb-6">Create Advertisement</h1>
 
               {/* Language Tabs */}
-              <div className="flex items-center gap-2 border-b border-slate-200 mb-6">
+              <div className="flex items-center gap-2 border-b border-slate-200 mb-6 flex-wrap">
                 {languageTabs.map((tab) => (
                   <button
                     key={tab.key}
@@ -265,7 +265,7 @@ export default function NewAdvertisement() {
                         }`}
                       >
                         <option value="">{vt("Select Seller")}</option>
-                        <option value="cafe-monarch">Caf� Monarch</option>
+                        <option value="cafe-monarch">Caf� Monarch</option>
                         <option value="hungry-puppets">Hungry Puppets</option>
                       </select>
                       {formErrors.restaurant && (
@@ -329,7 +329,7 @@ export default function NewAdvertisement() {
                     <label className="block text-sm font-semibold text-slate-700 mb-3">
                       Show Review & Ratings
                     </label>
-                    <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-6 flex-wrap">
                       <label className="flex items-center gap-2 cursor-pointer">
                         <input
                           type="checkbox"
@@ -453,7 +453,7 @@ export default function NewAdvertisement() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-end gap-4 flex-wrap">
                     {formErrors.submit && (
                       <p className="text-sm text-red-500 mr-auto">{formErrors.submit}</p>
                     )}
@@ -490,7 +490,7 @@ export default function NewAdvertisement() {
 
           {/* Advertisement Preview */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sticky top-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 sticky top-6">
               <h2 className="text-lg font-semibold text-slate-900 mb-4">Advertisement Preview</h2>
               <div className="border-2 border-slate-200 rounded-lg overflow-hidden">
                 <div className="relative bg-gradient-to-br from-slate-50 to-slate-100" style={{ aspectRatio: "2/1" }}>

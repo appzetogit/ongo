@@ -99,7 +99,7 @@ export default function ShippingPolicy() {
 
         {/* Text Area */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-          <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
             <div className="text-sm text-slate-600">
               Use headings like <span className="font-mono">#</span>, <span className="font-mono">##</span> and bold like <span className="font-mono">**text**</span>.
             </div>

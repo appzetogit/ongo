@@ -347,9 +347,9 @@ export default function WhatsAppMessages() {
           </div>
 
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-3">
               <span className="text-sm font-semibold text-slate-700">Template values</span>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap">
                 <button type="button" title="Remove the last value" disabled={values.length === 0}
                   onClick={() => setValues((v) => v.slice(0, -1))}
                   className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40">

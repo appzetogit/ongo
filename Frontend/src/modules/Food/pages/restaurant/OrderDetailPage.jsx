@@ -402,7 +402,7 @@ export default function OrderDetailPage({
       
       {/* Fixed Bottom Action */}
       {!isSidebar && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-50 flex gap-3">
+        <div className="fixed bottom-0 left-0 right-0 md:left-[72px] lg:left-64 p-4 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-50 flex gap-3">
           <button 
             type="button"
             onClick={handleClose}

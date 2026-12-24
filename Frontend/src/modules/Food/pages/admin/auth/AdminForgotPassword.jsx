@@ -395,7 +395,7 @@ export default function AdminForgotPassword() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center justify-between text-sm flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(1)}

@@ -214,7 +214,7 @@ export default function FeedbackExperienceReport() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen overflow-x-hidden">
       <div className="w-full max-w-full">
         {/* Page Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-purple-600 flex items-center justify-center">
               <MessageSquare className="w-5 h-5 text-white" />
@@ -224,7 +224,7 @@ export default function FeedbackExperienceReport() {
         </div>
 
         {/* Filter Options Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <button
             onClick={() => setIsFilterOpen(!isFilterOpen)}
             className="flex items-center justify-between w-full mb-4"
@@ -328,7 +328,7 @@ export default function FeedbackExperienceReport() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3">
+              <div className="flex items-center justify-end gap-3 flex-wrap">
                 <button
                   onClick={handleReset}
                   className="px-6 py-2.5 text-sm font-medium rounded-lg border border-blue-500 text-blue-600 bg-white hover:bg-blue-50 transition-all flex items-center gap-2"
@@ -358,7 +358,7 @@ export default function FeedbackExperienceReport() {
         {/* Summary Cards */}
         {statistics && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-600 mb-1">Total Feedback</p>
@@ -370,7 +370,7 @@ export default function FeedbackExperienceReport() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-600 mb-1">Average Rating</p>
@@ -384,7 +384,7 @@ export default function FeedbackExperienceReport() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-600 mb-1">Min Rating</p>
@@ -396,7 +396,7 @@ export default function FeedbackExperienceReport() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-600 mb-1">Max Rating</p>
@@ -411,7 +411,7 @@ export default function FeedbackExperienceReport() {
         )}
 
         {/* Search and Export Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -443,7 +443,7 @@ export default function FeedbackExperienceReport() {
         </div>
 
         {/* Feedback Table Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <h2 className="text-xl font-bold text-slate-900">Feedback Experiences</h2>
             <p className="text-sm text-slate-600">Total: {filteredFeedback.length}</p>
@@ -513,7 +513,7 @@ export default function FeedbackExperienceReport() {
                           </span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <button
                               onClick={() => handleViewDetails(feedback)}
                               className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors"

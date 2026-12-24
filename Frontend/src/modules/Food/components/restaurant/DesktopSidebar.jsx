@@ -17,7 +17,6 @@ import {
   Star,
   Edit,
   Building2,
-  IndianRupee,
   Info,
   Compass,
   Wallet,
@@ -81,7 +80,6 @@ const sections = [
   {
     title: "FINANCE",
     items: [
-      { name: "Payout", path: `${BASE}/hub-finance`, icon: IndianRupee, exact: true },
       { name: "Invoices", path: `${BASE}/hub-finance?tab=invoices`, icon: Receipt },
       { name: "Bank details", path: `${BASE}/update-bank-details`, icon: Building2 },
     ],
@@ -220,17 +218,18 @@ export default function DesktopSidebar() {
   }
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 bg-white border-r border-gray-100 shadow-[2px_0_10px_rgba(0,0,0,0.02)] z-50">
-      <div className="p-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center shrink-0 overflow-hidden">
+    <aside className="hidden md:flex flex-col w-[72px] lg:w-64 h-screen fixed left-0 top-0 bg-white border-r border-gray-100 shadow-[2px_0_10px_rgba(0,0,0,0.02)] z-50">
+      {/* Tablets get an icon rail; the labels appear from lg up. */}
+      <div className="px-3 py-5 lg:p-5">
+        <div className="flex items-center justify-center gap-3 lg:justify-start">
+          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--module-theme-rgb,37,99,235),0.1)] flex items-center justify-center shrink-0 overflow-hidden">
             {logoUrl ? (
               <img src={logoUrl} alt="Logo" className="w-full h-full object-cover rounded-xl" />
             ) : (
-              <Store className="w-5 h-5 text-green-600" />
+              <Store className="w-5 h-5 text-[color:var(--module-theme-color,#2563EB)]" />
             )}
           </div>
-          <div className="flex flex-col min-w-0">
+          <div className="hidden flex-col min-w-0 lg:flex">
             <span className="font-bold text-gray-900 text-sm truncate">{restaurantName}</span>
             <span className="text-xs text-gray-500 truncate">Seller panel</span>
           </div>
@@ -239,12 +238,12 @@ export default function DesktopSidebar() {
 
       <div
         ref={navScrollRef}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 pb-4 space-y-6 custom-scrollbar"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-4 space-y-3 lg:px-4 lg:space-y-6 scrollbar-hide"
         style={{ overscrollBehavior: "contain" }}
       >
         {sections.map((section) => (
           <div key={section.title}>
-            <h3 className="text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-wider px-2">
+            <h3 className="hidden lg:block text-[11px] font-bold text-gray-400 mb-2 uppercase tracking-wider px-2">
               {section.title}
             </h3>
             <ul className="space-y-1">
@@ -255,17 +254,19 @@ export default function DesktopSidebar() {
                   <li key={`${section.title}-${item.name}`}>
                     <NavLink
                       to={item.path}
-                      className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                      title={item.name}
+                      aria-label={item.name}
+                      className={`flex items-center justify-center lg:justify-between px-3 py-3 lg:py-2.5 rounded-xl transition-all duration-200 ${
                         isActive
-                          ? "bg-green-50 text-green-700"
+                          ? "bg-[rgba(var(--module-theme-rgb,37,99,235),0.1)] text-[color:var(--module-theme-color,#2563EB)]"
                           : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <item.icon
-                          className={`w-4 h-4 shrink-0 ${isActive ? "text-green-600" : "text-gray-400"}`}
+                          className={`w-5 h-5 lg:w-4 lg:h-4 shrink-0 ${isActive ? "text-[color:var(--module-theme-color,#2563EB)]" : "text-gray-400"}`}
                         />
-                        <span className={`text-sm truncate ${isActive ? "font-semibold" : "font-medium"}`}>
+                        <span className={`hidden text-sm truncate lg:inline ${isActive ? "font-semibold" : "font-medium"}`}>
                           {item.name}
                         </span>
                       </div>
@@ -278,20 +279,22 @@ export default function DesktopSidebar() {
         ))}
       </div>
 
-      <div className="p-4 bg-white border-t border-gray-100">
+      <div className="p-3 lg:p-4 bg-white border-t border-gray-100">
         <button
           type="button"
           onClick={() => navigate(`${BASE}/outlet-info`)}
-          className="flex w-full items-center gap-3 rounded-xl bg-gray-50 p-2 mb-3 text-left transition-colors hover:bg-gray-100"
+          aria-label="My profile"
+          title="My profile"
+          className="flex w-full items-center justify-center gap-3 rounded-xl bg-gray-50 lg:justify-start p-2 mb-3 text-left transition-colors hover:bg-gray-100"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-600 text-sm font-bold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--module-theme-color,#2563EB)] text-sm font-bold text-white">
             {ownerImage ? (
               <img src={ownerImage} alt={ownerName} className="h-full w-full object-cover" />
             ) : (
               ownerName.charAt(0).toUpperCase()
             )}
           </div>
-          <div className="min-w-0 flex flex-col">
+          <div className="hidden min-w-0 flex-col lg:flex">
             <span className="truncate text-sm font-semibold text-gray-900">{ownerName}</span>
             <span className="truncate text-xs text-gray-500">My profile</span>
           </div>
@@ -299,10 +302,12 @@ export default function DesktopSidebar() {
         <button
           type="button"
           onClick={onLogout}
+          aria-label="Logout"
+          title="Logout"
           className="w-full flex items-center justify-center gap-2 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          Logout
+          <span className="hidden lg:inline">Logout</span>
         </button>
       </div>
     </aside>

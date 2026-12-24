@@ -556,7 +556,7 @@ export default function RegularOrderReport() {
               Total Orders <span className="text-blue-600">{statusCounts.total}</span>
             </h2>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[180px]">
                 <input
                   type="text"
@@ -707,7 +707,7 @@ export default function RegularOrderReport() {
           </div>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between mt-3">
+          <div className="flex items-center justify-between mt-3 flex-wrap gap-3">
             <p className="text-[10px] text-slate-500">
               Showing{" "}
               <span className="font-semibold text-slate-700">
@@ -717,7 +717,7 @@ export default function RegularOrderReport() {
               of <span className="font-semibold text-slate-700">{filteredOrders.length}</span> orders
             </p>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap">
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}

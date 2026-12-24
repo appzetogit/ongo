@@ -194,12 +194,12 @@ export default function TaxReport() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen overflow-x-hidden">
       <div className="w-full max-w-full">
         {/* Page Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <h1 className="text-2xl font-bold text-slate-900">Generate Tax Report</h1>
         </div>
 
         {/* Admin Tax Report Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <h2 className="text-lg font-semibold text-slate-900 mb-2">Admin Tax Report</h2>
           <p className="text-sm text-slate-600 mb-6">
             To generate you tax report please select & input following field and submit for the result.
@@ -299,7 +299,7 @@ export default function TaxReport() {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-3 flex-wrap">
             <button
               onClick={handleReset}
               className="px-6 py-2.5 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"
@@ -318,7 +318,7 @@ export default function TaxReport() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           {/* Total Earnings Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 mb-1">Total Earnings</p>
@@ -331,7 +331,7 @@ export default function TaxReport() {
           </div>
 
           {/* Total Tax Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 mb-1">Total Tax</p>
@@ -345,11 +345,11 @@ export default function TaxReport() {
         </div>
 
         {/* Tax Report List Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <h2 className="text-xl font-bold text-slate-900">Tax Report List ({reports.length})</h2>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-2 transition-all">
@@ -482,7 +482,7 @@ export default function TaxReport() {
 
       {/* View Details Dialog */}
       <Dialog open={!!selectedReport} onOpenChange={(open) => { if (!open) setSelectedReport(null); }}>
-        <DialogContent className="max-w-2xl bg-white p-0 overflow-hidden">
+        <DialogContent className="max-w-2xl bg-white p-0 overflow-x-hidden">
           <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100">
             <DialogTitle className="flex items-center justify-between">
               <span className="flex items-center gap-2">

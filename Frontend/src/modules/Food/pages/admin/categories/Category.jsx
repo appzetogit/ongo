@@ -403,7 +403,7 @@ export default function Category() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 p-1">
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 p-1 flex-wrap">
               <button
                 type="button"
                 onClick={() => setShowPendingOnly(false)}
@@ -585,7 +585,7 @@ export default function Category() {
                               </button>
                             )}
                           </div>
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-end gap-1 flex-wrap">
                             <button
                               onClick={() => handleEdit(category)}
                               className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
@@ -740,7 +740,7 @@ export default function Category() {
                         </label>
                       </div>
 
-                      <div className="flex items-center gap-3 border-t bg-white px-6 py-4">
+                      <div className="flex items-center gap-3 border-t bg-white px-6 py-4 flex-wrap">
                         <button
                           type="button"
                           onClick={resetModal}

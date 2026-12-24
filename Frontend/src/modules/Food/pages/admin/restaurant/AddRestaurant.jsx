@@ -1390,7 +1390,7 @@ export default function AddRestaurant() {
 
       <section className="bg-white p-4 sm:p-6 rounded-md space-y-4">
         <h2 className="text-lg font-semibold text-black">GST details</h2>
-        <div className="flex gap-4 items-center text-sm">
+        <div className="flex gap-4 items-center text-sm flex-wrap">
           <span className="text-gray-700">GST registered?</span>
           <button
             type="button"
@@ -1508,7 +1508,7 @@ export default function AddRestaurant() {
       )}
 
       <footer className="px-4 sm:px-6 py-3 bg-white">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center flex-wrap gap-3">
           <Button
             variant="ghost"
             disabled={step === 1 || isSubmitting}

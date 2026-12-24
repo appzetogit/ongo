@@ -271,14 +271,14 @@ export default function UserCarts() {
         </div>
       </div>
 
-      <div className="mb-3 flex items-center justify-between text-xs text-slate-600">
+      <div className="mb-3 flex items-center justify-between text-xs text-slate-600 flex-wrap gap-3">
         <span>
           {total > 0
             ? `Showing ${showingFrom}-${showingTo} of ${total} active carts`
             : "No active carts found"}
         </span>
         {totalPages > 1 && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((p) => Math.max(1, p - 1))}>
               Previous
             </Button>

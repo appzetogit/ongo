@@ -231,7 +231,7 @@ export default function RestaurantWithdraws() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <Building className="w-5 h-5 text-blue-600" />
             <h1 className="text-2xl font-bold text-slate-900">{vt("Seller Withdraw Transaction")}</h1>
@@ -239,13 +239,13 @@ export default function RestaurantWithdraws() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex gap-2 border-b border-slate-200">
             {["All", "Pending", "Approved", "Rejected"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${activeTab === tab
+                className={`px-3 py-2.5 sm:px-4 text-sm font-medium transition-colors border-b-2 ${activeTab === tab
                     ? "border-blue-600 text-blue-600"
                     : "border-transparent text-slate-600 hover:text-slate-900"
                   }`}
@@ -257,7 +257,7 @@ export default function RestaurantWithdraws() {
         </div>
 
         {/* Table Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">Withdraw Request Table</h2>
@@ -266,7 +266,7 @@ export default function RestaurantWithdraws() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[200px]">
                 <input
                   type="text"
@@ -368,7 +368,7 @@ export default function RestaurantWithdraws() {
                           </span>
                         </td>}
                         {visibleColumns.actions && <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-2">
+                          <div className="flex items-center justify-center gap-2 flex-wrap">
                             <button
                               onClick={() => handleViewWithdraw(withdraw)}
                               className="p-2 rounded-lg bg-orange-50 hover:bg-orange-100 transition-colors"

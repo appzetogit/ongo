@@ -76,12 +76,12 @@ export default function RestaurantVATReport() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen overflow-x-hidden">
       <div className="w-full max-w-full">
         {/* Page Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <h1 className="text-2xl font-bold text-slate-900">{vt("Seller Tax Report")}</h1>
         </div>
 
         {/* Filter Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex flex-col lg:flex-row lg:items-end gap-4">
             <div className="flex flex-wrap gap-4 flex-1">
               <div className="relative flex-1 min-w-[200px]">
@@ -117,7 +117,7 @@ export default function RestaurantVATReport() {
                   className="w-full px-4 py-2.5 pr-8 text-sm rounded-lg border border-slate-300 bg-white text-slate-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="All Restaurants">{vt("All Sellers")}</option>
-                  <option value="Café Monarch">Café Monarch</option>
+                  <option value="Cafï¿½ Monarch">Cafï¿½ Monarch</option>
                   <option value="Hungry Puppets">Hungry Puppets</option>
                   <option value="Cheesy Restaurant">Cheesy Restaurant</option>
                   <option value="Cheese Burger">Cheese Burger</option>
@@ -188,7 +188,7 @@ export default function RestaurantVATReport() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {/* Total Orders Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <p className="text-sm font-bold text-slate-900 mb-1">Total Orders</p>
@@ -203,7 +203,7 @@ export default function RestaurantVATReport() {
           </div>
 
           {/* Total Order Amount Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <p className="text-sm font-bold text-slate-900 mb-1">Total Order Amount</p>
@@ -218,7 +218,7 @@ export default function RestaurantVATReport() {
           </div>
 
           {/* Total Tax Amount Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <p className="text-sm font-bold text-slate-900 mb-1">Total Tax Amount</p>
@@ -234,11 +234,11 @@ export default function RestaurantVATReport() {
         </div>
 
         {/* All Restaurant Taxes Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <h2 className="text-xl font-bold text-slate-900">{vt("All Seller Taxes")}</h2>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[200px]">
                 <input
                   type="text"

@@ -547,7 +547,7 @@ export default function EditRestaurant() {
                 </div>
                 <div>
                   <Label>Pure Veg</Label>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
                       onClick={() => setDetailsForm((p) => ({ ...p, pureVegRestaurant: true }))}

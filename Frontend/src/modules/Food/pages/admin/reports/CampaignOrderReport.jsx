@@ -158,7 +158,7 @@ export default function CampaignOrderReport() {
                 >
                   <option value="All restaurants">{vt("All sellers")}</option>
                   <option value="Hungry Puppets">Hungry Puppets</option>
-                  <option value="Café Monarch">Café Monarch</option>
+                  <option value="Cafï¿½ Monarch">Cafï¿½ Monarch</option>
                 </select>
                 <ChevronDown className="absolute right-2 bottom-2.5 w-4 h-4 text-slate-500 pointer-events-none" />
               </div>
@@ -348,7 +348,7 @@ export default function CampaignOrderReport() {
               Total Orders {filteredOrders.length}
             </h2>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[220px]">
                 <input
                   type="text"
@@ -463,7 +463,7 @@ export default function CampaignOrderReport() {
                       </span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-1.5">
+                      <div className="flex items-center justify-center gap-1.5 flex-wrap">
                         <button className="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors">
                           <Eye className="w-3.5 h-3.5" />
                         </button>

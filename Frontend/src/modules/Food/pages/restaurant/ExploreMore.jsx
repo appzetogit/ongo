@@ -1154,7 +1154,7 @@ export default function ExploreMore() {
                 damping: 30,
                 stiffness: 300
               }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-0 shadow-2xl z-50 max-h-[90vh] overflow-y-auto"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-0 shadow-2xl z-50 max-h-[90vh] overflow-y-auto md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
@@ -1317,7 +1317,7 @@ export default function ExploreMore() {
                 damping: 30,
                 stiffness: 300
               }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
@@ -1373,7 +1373,7 @@ export default function ExploreMore() {
                 damping: 30,
                 stiffness: 300
               }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
@@ -1575,7 +1575,7 @@ export default function ExploreMore() {
                 damping: 30,
                 stiffness: 300
               }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}

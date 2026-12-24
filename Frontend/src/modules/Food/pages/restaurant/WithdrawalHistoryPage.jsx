@@ -316,7 +316,7 @@ export default function WithdrawalHistoryPage() {
             Loading withdrawal history...
           </div>
         ) : (
-          <div className="md:grid md:grid-cols-[minmax(0,1fr)_280px] md:gap-6 md:items-start">
+          <div className="md:space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-6 xl:space-y-0 xl:items-start">
             <div className="rounded-2xl border border-[#d6dce4] bg-white/80 p-3 md:p-5 md:shadow-[0_18px_40px_-34px_rgba(20,24,32,0.35)]">
               {filteredRequests.length === 0 ? (
                 <EmptyState tab={withdrawalHistoryTab} />

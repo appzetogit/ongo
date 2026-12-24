@@ -633,7 +633,7 @@ export default function FeeSettings() {
                     </>
                   )}
                   <td className="px-4 py-3 text-center border-b border-slate-100">
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-2 flex-wrap">
                       {isEditing ? (
                         <>
                           <button onClick={handleSaveEditRange} className="p-1.5 text-green-600 hover:bg-green-100 rounded" title="Save">
@@ -765,7 +765,7 @@ export default function FeeSettings() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       {/* Header: title, zone, save. */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
@@ -832,7 +832,7 @@ export default function FeeSettings() {
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             {/* 1. Customer delivery fee */}
             {section(
               'What customers pay for delivery',

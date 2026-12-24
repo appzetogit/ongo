@@ -146,7 +146,7 @@ export default function FilterPanel({
           )}
         </div>
 
-        <div className="sticky bottom-0 bg-slate-50 border-t border-slate-200 px-6 py-4 flex items-center justify-end gap-3 rounded-b-xl">
+        <div className="sticky bottom-0 bg-slate-50 border-t border-slate-200 px-6 py-4 flex items-center justify-end gap-3 rounded-b-xl flex-wrap">
           <button
             type="button"
             onClick={onReset}

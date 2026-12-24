@@ -248,7 +248,7 @@ export default function NewRefundRequests() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-center">
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-2 flex-wrap">
                           <button 
                             onClick={() => handleViewOrder(order)}
                             className="p-1.5 rounded text-orange-600 hover:bg-orange-50 transition-colors"

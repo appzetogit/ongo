@@ -129,7 +129,7 @@ export default function CashLimitSettlement() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <Receipt className="w-5 h-5 text-emerald-600" />
             <h1 className="text-2xl font-bold text-slate-900">Cash limit settlement</h1>
@@ -139,7 +139,7 @@ export default function CashLimitSettlement() {
           </p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">Transactions</h2>
@@ -147,7 +147,7 @@ export default function CashLimitSettlement() {
                 {total}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {/* Claims waiting on someone are what this page is for, so they
                   are the view it opens in. */}
               {[
@@ -274,7 +274,7 @@ export default function CashLimitSettlement() {
           )}
 
           {pages > 1 && (
-            <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200 flex-wrap gap-3">
               <p className="text-sm text-slate-600">
                 Page {page} of {pages} · {total} total
               </p>
@@ -385,7 +385,7 @@ export default function CashLimitSettlement() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-6 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-6 py-4 flex-wrap">
               <button
                 type="button"
                 onClick={() => decide("reject")}

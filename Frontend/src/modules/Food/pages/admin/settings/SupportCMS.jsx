@@ -176,7 +176,7 @@ export default function SupportCMS({ contactPage = false }) {
 
         {/* Text Area */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-          <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
             <div className="text-sm text-slate-600">
               Editing Support Content
             </div>

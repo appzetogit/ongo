@@ -418,7 +418,7 @@ export default function TransactionReport() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <h2 className="text-base font-bold text-slate-900">Order Transactions {filteredTransactions.length}</h2>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[180px]">
                 <input
                   type="text"

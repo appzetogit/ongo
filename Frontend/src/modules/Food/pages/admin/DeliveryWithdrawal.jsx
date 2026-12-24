@@ -161,7 +161,7 @@ export default function DeliveryWithdrawal() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3">
             <Wallet className="w-5 h-5 text-emerald-600" />
             <h1 className="text-2xl font-bold text-slate-900">Delivery Withdrawal</h1>
@@ -171,13 +171,13 @@ export default function DeliveryWithdrawal() {
           </p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex gap-2 border-b border-slate-200">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${
+                className={`px-3 py-2.5 sm:px-4 text-sm font-medium transition-colors border-b-2 ${
                   activeTab === tab.key
                     ? "border-emerald-600 text-emerald-600"
                     : "border-transparent text-slate-600 hover:text-slate-900"
@@ -189,7 +189,7 @@ export default function DeliveryWithdrawal() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">Withdrawal Requests</h2>
@@ -255,7 +255,7 @@ export default function DeliveryWithdrawal() {
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-2">
+                          <div className="flex items-center justify-center gap-2 flex-wrap">
                             <button
                               onClick={() => handleView(req)}
                               className="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 transition-colors"

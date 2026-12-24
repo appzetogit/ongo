@@ -185,7 +185,7 @@ export default function DeliverySupportTickets() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">
             <MessageSquare className="w-6 h-6 text-slate-600" />
@@ -279,7 +279,7 @@ export default function DeliverySupportTickets() {
                     key={ticket._id}
                     className="bg-white rounded-lg p-3 shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between flex-wrap gap-3">
                       <div className="flex items-center gap-3 flex-1 min-w-0">
                         {getStatusIcon(ticket.status)}
                         <div className="flex-1 min-w-0">
@@ -306,7 +306,7 @@ export default function DeliverySupportTickets() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
                         <button
                           onClick={() => handleViewTicket(ticket)}
                           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -498,7 +498,7 @@ export default function DeliverySupportTickets() {
 
       {/* Respond Dialog */}
       <Dialog open={isResponseOpen} onOpenChange={setIsResponseOpen}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] overflow-hidden border border-slate-200 bg-white p-0 shadow-2xl">
+        <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] overflow-x-hidden border border-slate-200 bg-white p-0 shadow-2xl">
           <DialogHeader className="border-b border-slate-200 px-6 py-5 pr-14">
             <DialogTitle className="text-xl font-semibold text-slate-900">
               Respond to Ticket

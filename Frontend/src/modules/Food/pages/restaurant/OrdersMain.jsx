@@ -1781,10 +1781,10 @@ export default function OrdersMain() {
 
   const handleSelectOrder = (order) => {
     setSelectedOrder(order);
-    // Bottom sheet is mobile-only; desktop uses the right detail pane
+    // Phones and tablets use the bottom sheet; laptops use the right detail pane
     const isDesktop =
       typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 768px)").matches;
+      window.matchMedia("(min-width: 1024px)").matches;
     setIsSheetOpen(!isDesktop);
   };
 
@@ -1889,7 +1889,7 @@ export default function OrdersMain() {
       </div>
 
       {/* Desktop Header */}
-      <div className="hidden md:flex items-center justify-between px-6 pt-5 pb-3 bg-white">
+      <div className="hidden md:flex items-center justify-between gap-4 px-6 pt-5 pb-3 bg-white">
         <div>
           <h1 className="text-xl font-bold text-gray-900 tracking-tight">Live orders</h1>
           <p className="text-xs text-gray-500 mt-0.5">Manage incoming and active orders</p>
@@ -1929,7 +1929,7 @@ export default function OrdersMain() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search orders, menu..."
-              className="pl-11 pr-4 py-2.5 bg-white border border-gray-100 rounded-full text-sm w-80 focus:outline-none focus:border-gray-300 shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-shadow"
+              className="pl-11 pr-4 py-2.5 bg-white border border-gray-100 rounded-full text-sm w-56 lg:w-64 xl:w-80 focus:outline-none focus:border-gray-300 shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-shadow"
             />
           </div>
         </div>
@@ -2001,7 +2001,7 @@ export default function OrdersMain() {
         {/* Left Column - Scrollable Content */}
         <div
           ref={contentRef}
-          className="flex-1 min-w-0 min-h-0 overflow-y-auto content-scroll md:pr-1"
+          className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden content-scroll md:pr-1"
           style={{ overscrollBehavior: "contain" }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -2168,7 +2168,7 @@ export default function OrdersMain() {
         </div>
 
         {/* Desktop Details Pane */}
-        <div className="hidden md:flex flex-col bg-white rounded-2xl border border-gray-100/80 shadow-sm overflow-hidden w-[380px] lg:w-[420px] shrink-0 h-full">
+        <div className="hidden lg:flex flex-col bg-white rounded-2xl border border-gray-100/80 shadow-sm overflow-hidden w-[340px] xl:w-[420px] shrink-0 h-full">
           {selectedOrder ? (
             <div className="flex-1 overflow-y-auto p-4 md:p-5 flex flex-col">
               <div className="flex items-start justify-between gap-2 mb-3">
@@ -2525,7 +2525,7 @@ export default function OrdersMain() {
       <AnimatePresence>
         {isSheetOpen && selectedOrder && (
           <motion.div
-            className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center md:hidden"
+            className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

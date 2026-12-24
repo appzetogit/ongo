@@ -102,7 +102,7 @@ function ColorField({ label, value, onChange }) {
   return (
     <div>
       <label className="block text-xs font-semibold text-slate-700 mb-1.5">{label}</label>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <input
           type="color"
           value={value || "#FFFFFF"}
@@ -168,7 +168,7 @@ function ImageField({ label, value, onChange, folder }) {
   return (
     <div>
       <label className="block text-xs font-semibold text-slate-700 mb-1.5">{label}</label>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
           {value ? (
             <img src={value} alt="" className="h-full w-full object-cover" />
@@ -182,7 +182,7 @@ function ImageField({ label, value, onChange, folder }) {
             onChange={(e) => onChange(e.target.value)}
             className="h-9 w-full rounded-md border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -236,9 +236,9 @@ function TilesEditor({ tiles, categories, onChange }) {
 
       {tiles.map((tile, index) => (
         <div key={index} className="rounded-lg border border-slate-200 p-3 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <span className="text-xs font-semibold text-slate-500">Tile {index + 1}</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap">
               <button
                 type="button"
                 aria-label="Move up"

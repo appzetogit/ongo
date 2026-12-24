@@ -188,7 +188,7 @@ export default function AddonsList() {
 
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen space-y-6">
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">{vt("Seller add-ons")}</h1>
@@ -330,7 +330,7 @@ export default function AddonsList() {
       </div>
 
       <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-        <DialogContent className="max-w-xl p-0 overflow-hidden">
+        <DialogContent className="max-w-xl p-0 overflow-x-hidden">
           <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-slate-50">
             <DialogTitle className="text-lg font-semibold text-slate-900">Add-on Details</DialogTitle>
           </DialogHeader>
@@ -379,7 +379,7 @@ export default function AddonsList() {
       </Dialog>
 
       <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
-        <DialogContent className="max-w-md p-0 overflow-hidden">
+        <DialogContent className="max-w-md p-0 overflow-x-hidden">
           <DialogHeader className="px-6 py-4 border-b border-slate-200 bg-slate-50">
             <DialogTitle className="text-lg font-semibold text-slate-900">Edit Add-on</DialogTitle>
           </DialogHeader>
@@ -472,7 +472,7 @@ export default function AddonsList() {
       </Dialog>
 
       <Dialog open={Boolean(pendingDelete)} onOpenChange={(open) => !open && setPendingDelete(null)}>
-        <DialogContent className="max-w-md w-full rounded-xl p-0 overflow-hidden shadow-xl">
+        <DialogContent className="max-w-md w-full rounded-xl p-0 overflow-x-hidden shadow-xl">
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
             <DialogTitle className="text-lg font-semibold text-slate-900">Delete add-on?</DialogTitle>
             <button

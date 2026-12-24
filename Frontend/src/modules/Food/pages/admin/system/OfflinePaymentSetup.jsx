@@ -308,7 +308,7 @@ export default function OfflinePaymentSetup() {
                       )}
                       {visibleColumns.actions && (
                         <td className="px-3 py-2.5 whitespace-nowrap text-center">
-                          <div className="flex items-center justify-center gap-2">
+                          <div className="flex items-center justify-center gap-2 flex-wrap">
                             <button
                               type="button"
                               className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
@@ -347,7 +347,7 @@ export default function OfflinePaymentSetup() {
               Are you sure you want to delete "{selectedMethod?.name}"? This action cannot be undone.
             </p>
           </div>
-          <div className="px-6 pb-6 flex items-center justify-end gap-3">
+          <div className="px-6 pb-6 flex items-center justify-end gap-3 flex-wrap">
             <button
               onClick={() => setIsDeleteOpen(false)}
               className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"
@@ -399,7 +399,7 @@ export default function OfflinePaymentSetup() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 flex-wrap">
               <button
                 onClick={resetColumns}
                 className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"

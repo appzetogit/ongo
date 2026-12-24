@@ -28,7 +28,7 @@ export default function Cashback() {
     { key: "en", label: "English(EN)" },
     { key: "bn", label: "Bengali - বাংলা (BN)" },
     { key: "ar", label: "Arabic - العربية (AR)" },
-    { key: "es", label: "Spanish - espa�ol(ES)" },
+    { key: "es", label: "Spanish - espa�ol(ES)" },
   ]
 
   const filteredCashbacks = useMemo(() => {
@@ -92,7 +92,7 @@ export default function Cashback() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Create Cashback Offer Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-lg bg-orange-500 flex items-center justify-center">
               <RefreshCw className="w-5 h-5 text-white" />
@@ -101,7 +101,7 @@ export default function Cashback() {
           </div>
 
           {/* Language Tabs */}
-          <div className="flex items-center gap-2 border-b border-slate-200 mb-6">
+          <div className="flex items-center gap-2 border-b border-slate-200 mb-6 flex-wrap">
             {languageTabs.map((tab) => (
               <button
                 key={tab.key}
@@ -241,7 +241,7 @@ export default function Cashback() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-4 mt-6">
+            <div className="flex items-center justify-end gap-4 mt-6 flex-wrap">
               <button
                 type="button"
                 onClick={handleReset}
@@ -260,7 +260,7 @@ export default function Cashback() {
         </div>
 
         {/* Cashback List Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">Cashback List</h2>
@@ -269,7 +269,7 @@ export default function Cashback() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <select
                 value={cashbackType}
                 onChange={(e) => setCashbackType(e.target.value)}
@@ -344,7 +344,7 @@ export default function Cashback() {
                       </button>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center justify-center gap-2 flex-wrap">
                         <button
                           className="p-1.5 rounded text-blue-600 hover:bg-blue-50 transition-colors"
                           title="Edit"

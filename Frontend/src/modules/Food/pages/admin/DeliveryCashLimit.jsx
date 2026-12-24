@@ -164,7 +164,7 @@ export default function DeliveryCashLimit() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-5xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-2">
             <IndianRupee className="w-5 h-5 text-slate-700" />
             <h1 className="text-2xl font-bold text-slate-900">Delivery Cash Limit</h1>

@@ -150,7 +150,7 @@ export default function DeliveryEmergencyHelp() {
     return (
       <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-slate-600" />
             </div>
@@ -163,7 +163,7 @@ export default function DeliveryEmergencyHelp() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">
             <Phone className="w-6 h-6 text-slate-600" />

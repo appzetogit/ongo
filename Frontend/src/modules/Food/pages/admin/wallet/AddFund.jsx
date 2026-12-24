@@ -33,7 +33,7 @@ export default function AddFund() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-3xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 relative">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 relative">
           {/* Settings Icon */}
           <button className="absolute top-6 right-6 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors">
             <Settings className="w-5 h-5 text-slate-600" />
@@ -90,7 +90,7 @@ export default function AddFund() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-4">
+              <div className="flex items-center justify-end gap-4 flex-wrap">
                 <button
                   type="button"
                   onClick={handleReset}

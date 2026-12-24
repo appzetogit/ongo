@@ -1333,7 +1333,7 @@ export default function RestaurantsList() {
     <div className="h-full overflow-y-auto bg-slate-50 p-4 lg:p-6">
       <div className="max-w-7xl mx-auto">
         {/* Page Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-slate-900">{noun.Many} List</h1>
@@ -1345,7 +1345,7 @@ export default function RestaurantsList() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           {/* Total Restaurants */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 mb-1">Total {noun.many}</p>
@@ -1358,7 +1358,7 @@ export default function RestaurantsList() {
           </div>
 
           {/* Active Restaurants */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 mb-1">Active {noun.many}</p>
@@ -1371,7 +1371,7 @@ export default function RestaurantsList() {
           </div>
 
           {/* Inactive Restaurants */}
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 mb-1">Inactive {noun.many}</p>
@@ -1385,7 +1385,7 @@ export default function RestaurantsList() {
         </div>
 
         {/* Restaurants List Section */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">{noun.Many} List</h2>
@@ -1394,7 +1394,7 @@ export default function RestaurantsList() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <button
                 onClick={() => navigate("/admin/store/sellers/add")}
                 className="px-4 py-2.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 transition-all"
@@ -1635,7 +1635,7 @@ export default function RestaurantsList() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-center">
-                          <div className="flex items-center justify-center gap-2">
+                          <div className="flex items-center justify-center gap-2 flex-wrap">
                             <button
                               onClick={() => handleViewDetails(restaurant)}
                               className="p-1.5 rounded text-blue-600 hover:bg-blue-50 transition-colors"
@@ -1675,7 +1675,7 @@ export default function RestaurantsList() {
               <p className="text-sm text-slate-600">
                 Page {page} of {totalPages}
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   disabled={page <= 1}
@@ -1711,12 +1711,12 @@ export default function RestaurantsList() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white/80 backdrop-blur-md sticky top-0 z-10">
+            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white/80 backdrop-blur-md sticky top-0 z-10 flex-wrap gap-3">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">{vt("Seller Details")}</h2>
                 <p className="text-sm text-slate-500 mt-1">Detailed overview and information</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {!isEditingDetails ? (
                   <button
                     onClick={handleStartEditDetails}
@@ -1800,7 +1800,7 @@ export default function RestaurantsList() {
                     </div>
                     <div>
                       <label className="block text-xs text-slate-500 mb-1">Pure Veg</label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <button
                           type="button"
                           onClick={() => setDetailsForm((prev) => ({ ...prev, pureVegRestaurant: true }))}
@@ -2934,7 +2934,7 @@ export default function RestaurantsList() {
                 }
               </p>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <button
                   onClick={cancelBanRestaurant}
                   disabled={banning}
@@ -2986,7 +2986,7 @@ export default function RestaurantsList() {
                 Are you sure you want to delete this {noun.one}? This action cannot be undone and will permanently remove all {noun.one} data, including orders, menu items, and settings.
               </p>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <button
                   onClick={cancelDeleteRestaurant}
                   disabled={deleting}

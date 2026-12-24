@@ -28,7 +28,7 @@ export default function RestaurantsBulkImport() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-emerald-50 rounded-lg">
             <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
@@ -43,7 +43,7 @@ export default function RestaurantsBulkImport() {
       </div>
 
       {/* Step 1 */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex items-start gap-6">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-4">
@@ -65,7 +65,7 @@ export default function RestaurantsBulkImport() {
       </div>
 
       {/* Step 2 */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex items-start gap-6">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-4">
@@ -106,7 +106,7 @@ export default function RestaurantsBulkImport() {
       </div>
 
       {/* Step 3 */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex items-start gap-6">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-4">
@@ -129,7 +129,7 @@ export default function RestaurantsBulkImport() {
       </div>
 
       {/* Excel File Upload Section */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
         <h2 className="text-xl font-bold text-slate-900 mb-6">Excel File Upload</h2>
         
         {/* File Upload Area */}
@@ -174,7 +174,7 @@ export default function RestaurantsBulkImport() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end gap-3 flex-wrap">
           <button
             onClick={handleReset}
             className="px-6 py-2.5 text-sm font-medium rounded-lg bg-slate-600 text-white hover:bg-slate-700 transition-all flex items-center gap-2"

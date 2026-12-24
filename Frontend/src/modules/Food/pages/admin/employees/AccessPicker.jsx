@@ -42,7 +42,7 @@ export default function AccessPicker({ value = {}, onChange }) {
           return (
             <fieldset key={group} className="border border-slate-200 rounded-lg">
               <legend className="sr-only">{group}</legend>
-              <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-200 rounded-t-lg">
+              <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-200 rounded-t-lg flex-wrap gap-3">
                 <span className="text-sm font-semibold text-slate-800">{group}</span>
                 <div className="flex gap-4 text-xs text-slate-600">
                   <label className="inline-flex items-center gap-1 cursor-pointer">

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from "react"
-import { Routes, Route, Outlet } from "react-router-dom"
+import { Routes, Route, Navigate, Outlet } from "react-router-dom"
 import ProtectedRoute from "@food/components/ProtectedRoute"
 import AuthRedirect from "@food/components/AuthRedirect"
 import Loader from "@food/components/Loader"
@@ -22,29 +22,19 @@ const AddCouponPage = lazy(() => import("@food/pages/restaurant/AddCouponPage"))
 const EditCouponPage = lazy(() => import("@food/pages/restaurant/EditCouponPage"))
 const MenuCategoriesPage = lazy(() => import("@food/pages/restaurant/MenuCategoriesPage"))
 const DeliverySettings = lazy(() => import("@food/pages/restaurant/DeliverySettings"))
-const RushHour = lazy(() => import("@food/pages/restaurant/RushHour"))
 const OutletTimings = lazy(() => import("@food/pages/restaurant/OutletTimings"))
-const DaySlots = lazy(() => import("@food/pages/restaurant/DaySlots"))
 const OutletInfo = lazy(() => import("@food/pages/restaurant/OutletInfo"))
-const RatingsReviews = lazy(() => import("@food/pages/restaurant/RatingsReviews"))
 const EditOwner = lazy(() => import("@food/pages/restaurant/EditOwner"))
 const EditCuisines = lazy(() => import("@food/pages/restaurant/EditCuisines"))
 const EditRestaurantAddress = lazy(() => import("@food/pages/restaurant/EditRestaurantAddress"))
 const Inventory = lazy(() => import("@food/pages/restaurant/Inventory"))
 const Feedback = lazy(() => import("@food/pages/restaurant/Feedback"))
 const ShareFeedback = lazy(() => import("@food/pages/restaurant/ShareFeedback"))
-const DishRatings = lazy(() => import("@food/pages/restaurant/DishRatings"))
 const RestaurantSupport = lazy(() => import("@food/pages/restaurant/RestaurantSupport"))
-const FssaiDetails = lazy(() => import("@food/pages/restaurant/FssaiDetails"))
-const FssaiUpdate = lazy(() => import("@food/pages/restaurant/FssaiUpdate"))
-const Hyperpure = lazy(() => import("@food/pages/restaurant/Hyperpure"))
 const ItemDetailsPage = lazy(() => import("@food/pages/restaurant/ItemDetailsPage"))
 const HubFinance = lazy(() => import("@food/pages/restaurant/HubFinance"))
 const FinanceDetailsPage = lazy(() => import("@food/pages/restaurant/FinanceDetailsPage"))
 const WithdrawalHistoryPage = lazy(() => import("@food/pages/restaurant/WithdrawalHistoryPage"))
-const PhoneNumbersPage = lazy(() => import("@food/pages/restaurant/PhoneNumbersPage"))
-const DownloadReport = lazy(() => import("@food/pages/restaurant/DownloadReport"))
-const ManageOutlets = lazy(() => import("@food/pages/restaurant/ManageOutlets"))
 const UpdateBankDetails = lazy(() => import("@food/pages/restaurant/UpdateBankDetails"))
 const ZoneSetup = lazy(() => import("@food/pages/restaurant/ZoneSetup"))
 const DiningReservations = lazy(() => import("@food/pages/restaurant/DiningReservations"))
@@ -114,32 +104,32 @@ export default function RestaurantRouter() {
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><AddCouponPage /></ProtectedRoute>} path="coupon/new" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><EditCouponPage /></ProtectedRoute>} path="coupon/:id/edit" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><DeliverySettings /></ProtectedRoute>} path="delivery-settings" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><RushHour /></ProtectedRoute>} path="rush-hour" />
+          <Route path="rush-hour" element={<Navigate to="/restaurant/delivery-settings" replace />} />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><MenuCategoriesPage /></ProtectedRoute>} path="menu-categories" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><RestaurantStatus /></ProtectedRoute>} path="status" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><ExploreMore /></ProtectedRoute>} path="explore" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><OutletTimings /></ProtectedRoute>} path="outlet-timings" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><DaySlots /></ProtectedRoute>} path="outlet-timings/:day" />
+          <Route path="outlet-timings/:day" element={<Navigate to="/restaurant/outlet-timings" replace />} />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><OutletInfo /></ProtectedRoute>} path="outlet-info" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><RatingsReviews /></ProtectedRoute>} path="ratings-reviews" />
+          <Route path="ratings-reviews" element={<Navigate to="/restaurant/feedback" replace />} />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><EditOwner /></ProtectedRoute>} path="edit-owner" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><EditCuisines /></ProtectedRoute>} path="edit-cuisines" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><EditRestaurantAddress /></ProtectedRoute>} path="edit-address" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><Inventory /></ProtectedRoute>} path="inventory" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><Feedback /></ProtectedRoute>} path="feedback" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><ShareFeedback /></ProtectedRoute>} path="share-feedback" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><DishRatings /></ProtectedRoute>} path="dish-ratings" />
+          <Route path="dish-ratings" element={<Navigate to="/restaurant/feedback" replace />} />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><RestaurantSupport /></ProtectedRoute>} path="help-centre/support" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><FssaiDetails /></ProtectedRoute>} path="fssai" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><FssaiUpdate /></ProtectedRoute>} path="fssai/update" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><Hyperpure /></ProtectedRoute>} path="hyperpure" />
+          <Route path="fssai" element={<Navigate to="/restaurant/outlet-info" replace />} />
+          <Route path="fssai/update" element={<Navigate to="/restaurant/outlet-info" replace />} />
+          <Route path="hyperpure" element={<Navigate to="/restaurant/explore" replace />} />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><ItemDetailsPage /></ProtectedRoute>} path="hub-menu/item/:id" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><HubFinance /></ProtectedRoute>} path="hub-finance" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><WithdrawalHistoryPage /></ProtectedRoute>} path="withdrawal-history" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><FinanceDetailsPage /></ProtectedRoute>} path="finance-details" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><PhoneNumbersPage /></ProtectedRoute>} path="phone" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><DownloadReport /></ProtectedRoute>} path="download-report" />
-          <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><ManageOutlets /></ProtectedRoute>} path="manage-outlets" />
+          <Route path="phone" element={<Navigate to="/restaurant/outlet-info" replace />} />
+          <Route path="download-report" element={<Navigate to="/restaurant/hub-finance" replace />} />
+          <Route path="manage-outlets" element={<Navigate to="/restaurant/outlet-info" replace />} />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><UpdateBankDetails /></ProtectedRoute>} path="update-bank-details" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><DiningReservations /></ProtectedRoute>} path="reservations" />
           <Route element={<ProtectedRoute requiredRole="restaurant" loginPath="/restaurant/login"><ZoneSetup /></ProtectedRoute>} path="zone-setup" />

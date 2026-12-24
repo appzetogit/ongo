@@ -1920,7 +1920,7 @@ export default function Inventory() {
 
       {/* Tabs */}
       <div className="bg-[#f3f5f8] px-4 md:px-0 md:bg-white md:border-b md:border-slate-200 pt-4 pb-4 md:py-0 shrink-0">
-        <div className="md:px-6 md:py-4 flex md:items-center md:justify-between md:gap-6">
+        <div className="md:px-6 md:py-4 flex md:flex-wrap md:items-center md:justify-between md:gap-x-6 md:gap-y-3">
         <div ref={tabBarRef} className="grid grid-cols-2 gap-3 md:inline-flex md:bg-slate-100 md:rounded-xl md:p-1 md:grid-cols-none md:gap-1 w-full md:w-auto">
           <motion.button
             onClick={() => setActiveTab("all-items")}
@@ -2011,7 +2011,7 @@ export default function Inventory() {
         </div>
 
         {/* Desktop toolbar */}
-        <div className="hidden md:flex flex-1 items-center gap-3 min-w-0">
+        <div className="hidden md:flex flex-1 items-center gap-3 min-w-[440px]">
           <div className="flex-1 relative min-w-0">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
@@ -2043,7 +2043,7 @@ export default function Inventory() {
               else navigate("/restaurant/hub-menu/item/new")
             }}
             className="h-11 px-5 text-white rounded-xl font-semibold transition-colors flex items-center gap-2 shrink-0 hover:opacity-90"
-            style={{ backgroundColor: "var(--module-theme-color, #16a34a)" }}
+            style={{ backgroundColor: "var(--module-theme-color, #2563EB)" }}
           >
             <Plus className="w-4 h-4" />
             {activeTab === "add-ons" ? "Add add-on" : "Add item"}
@@ -2162,20 +2162,20 @@ export default function Inventory() {
 
 
         {/* Desktop layout — categories & items scroll independently */}
-        <div className="hidden md:flex flex-1 min-h-0 px-6 py-6 gap-6">
+        <div className="hidden md:flex md:flex-col lg:flex-row flex-1 min-h-0 px-6 py-6 gap-4 lg:gap-6">
             {activeTab !== "add-ons" && (
-              <aside className="w-[240px] shrink-0 h-full min-h-0 flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-100 shrink-0">
+              <aside className="w-full lg:w-[200px] xl:w-[240px] shrink-0 lg:h-full min-h-0 flex flex-col bg-white rounded-xl border border-slate-200 overflow-hidden">
+                  <div className="hidden lg:block px-4 py-3 border-b border-slate-100 shrink-0">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Categories</h3>
                   </div>
                   <div
-                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+                    className="flex min-h-0 flex-1 overflow-x-auto overscroll-contain scrollbar-hide lg:block lg:overflow-y-auto"
                     onWheel={(e) => e.stopPropagation()}
                   >
                     <button
                       type="button"
                       onClick={() => setActiveDesktopCategory("all")}
-                      className={`w-full px-4 py-3 text-left text-sm transition-colors ${activeDesktopCategory === "all" ? "bg-slate-900 text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}
+                      className={`shrink-0 lg:w-full px-4 py-3 text-left text-sm transition-colors ${activeDesktopCategory === "all" ? "bg-slate-900 text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}
                     >
                       All items
                     </button>
@@ -2184,7 +2184,7 @@ export default function Inventory() {
                         type="button"
                         key={cat.id}
                         onClick={() => setActiveDesktopCategory(cat.id)}
-                        className={`w-full px-4 py-3 text-left text-sm transition-colors border-t border-slate-100 flex items-center justify-between gap-2 ${activeDesktopCategory === cat.id ? "bg-slate-900 text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}
+                        className={`shrink-0 lg:w-full px-4 py-3 text-left text-sm transition-colors border-l lg:border-l-0 lg:border-t border-slate-100 flex items-center justify-between gap-2 ${activeDesktopCategory === cat.id ? "bg-slate-900 text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}
                       >
                         <span className="truncate">{cat.name}</span>
                         <span className={`text-xs font-bold ${activeDesktopCategory === cat.id ? "text-white/80" : "text-slate-400"}`}>
@@ -2252,7 +2252,7 @@ export default function Inventory() {
                             onClick={handleSaveAddon}
                             disabled={savingAddon}
                             className="px-4 py-2 rounded-lg text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                            style={{ backgroundColor: "var(--module-theme-color, #16a34a)" }}
+                            style={{ backgroundColor: "var(--module-theme-color, #2563EB)" }}
                           >
                             {savingAddon ? "Saving..." : "Save add-on"}
                           </button>
@@ -2328,7 +2328,7 @@ export default function Inventory() {
                             <span className="text-xs font-medium text-slate-500">{category.items?.length || 0} items</span>
                           </div>
                         )}
-                        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
                           <table className="w-full text-sm">
                             <thead className="bg-slate-50 border-b border-slate-200">
                               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -2934,7 +2934,7 @@ export default function Inventory() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
@@ -3018,7 +3018,7 @@ export default function Inventory() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom)+6rem)]"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl shadow-2xl z-50 max-h-[90vh] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom)+6rem)] md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
@@ -3207,7 +3207,7 @@ export default function Inventory() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-2xl rounded-t-[32px] shadow-[0_-12px_40px_rgba(0,0,0,0.1)] z-[71] max-h-[70vh] overflow-hidden pb-safe"
+              className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-2xl rounded-t-[32px] shadow-[0_-12px_40px_rgba(0,0,0,0.1)] z-[71] max-h-[70vh] overflow-hidden pb-safe md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-12 h-1 bg-gray-300 rounded-full mx-auto mt-3 mb-1" />
@@ -3400,7 +3400,7 @@ export default function Inventory() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: "100%", opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-[42px] shadow-2xl z-[81] max-h-[92vh] flex flex-col overflow-hidden"
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-[42px] shadow-2xl z-[81] max-h-[92vh] flex flex-col overflow-hidden md:mx-auto md:max-w-lg md:bottom-6 md:rounded-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mt-4 shrink-0" />

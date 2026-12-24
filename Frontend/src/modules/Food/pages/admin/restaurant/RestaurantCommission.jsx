@@ -344,7 +344,7 @@ export default function RestaurantCommission() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold text-slate-900">{vt("Seller Commission")}</h1>
@@ -475,7 +475,7 @@ export default function RestaurantCommission() {
                         )}
                         {visibleColumns.actions && (
                           <td className="px-6 py-4 whitespace-nowrap text-center">
-                            <div className="flex items-center justify-center gap-2">
+                            <div className="flex items-center justify-center gap-2 flex-wrap">
                               <button
                                 onClick={() => handleEdit(commission)}
                                 className="p-1.5 rounded text-blue-600 hover:bg-blue-50 transition-colors"

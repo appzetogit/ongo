@@ -21,7 +21,7 @@ const formatBonusAmount = (transaction) => {
   
   // Clean the bonus string - remove superscript characters
   let cleaned = transaction.bonus.toString()
-    .replace(/¹/g, '') // Remove superscript 1
+    .replace(/ï¿½/g, '') // Remove superscript 1
     .replace(/[\u2070-\u207F\u2080-\u208F]/g, '') // Remove all superscript characters
     .trim()
   
@@ -294,7 +294,7 @@ export default function DeliverymanBonus() {
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Bonus Form */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6 relative">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6 relative">
           <button 
             onClick={() => setIsSettingsOpen(true)}
             className="absolute top-6 right-6 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors"
@@ -368,7 +368,7 @@ export default function DeliverymanBonus() {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-4 mt-6">
+            <div className="flex items-center justify-end gap-4 mt-6 flex-wrap">
               <button
                 type="button"
                 onClick={handleReset}
@@ -390,7 +390,7 @@ export default function DeliverymanBonus() {
         </div>
 
         {/* Transactions List */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold text-slate-900">Transactions</h2>
@@ -399,7 +399,7 @@ export default function DeliverymanBonus() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <div className="relative flex-1 sm:flex-initial min-w-[250px]">
                 <input
                   type="text"
@@ -567,7 +567,7 @@ export default function DeliverymanBonus() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 flex-wrap">
               <button
                 onClick={resetColumns}
                 className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"

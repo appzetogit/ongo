@@ -164,7 +164,7 @@ export default function AdsList() {
   return (
     <div className="p-4 lg:p-6 bg-slate-50 min-h-screen">
       {/* Header */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
@@ -187,7 +187,7 @@ export default function AdsList() {
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <select
             value={adsType}
             onChange={(e) => setAdsType(e.target.value)}
@@ -265,7 +265,7 @@ export default function AdsList() {
 
       {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="overflow-x-hidden">
+        <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -456,7 +456,7 @@ export default function AdsList() {
                 <option value="3">3</option>
               </select>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 flex-wrap">
               <button
                 onClick={handleResetFilters}
                 className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"
@@ -540,7 +540,7 @@ export default function AdsList() {
               Are you sure you want to delete this advertisement? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <div className="px-6 pb-6 flex items-center justify-end gap-3">
+          <div className="px-6 pb-6 flex items-center justify-end gap-3 flex-wrap">
             <button
               onClick={() => setIsDeleteOpen(false)}
               className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-all"

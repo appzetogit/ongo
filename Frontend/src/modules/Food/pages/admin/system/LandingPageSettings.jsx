@@ -83,7 +83,7 @@ export default function LandingPageSettings({ type = "admin" }) {
     { id: "en", label: "English(EN)" },
     { id: "bn", label: "Bengali - বাংলা(BN)" },
     { id: "ar", label: "Arabic - العربية (AR)" },
-    { id: "es", label: "Spanish - espa�ol(ES)" },
+    { id: "es", label: "Spanish - espa�ol(ES)" },
   ];
 
   const handleImageUpload = (e, setter, field) => {
@@ -305,7 +305,7 @@ export default function LandingPageSettings({ type = "admin" }) {
                         Redirect Link
                         <Info className="w-3 h-3 text-slate-400" />
                       </label>
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0 flex-wrap">
                         <input
                           type="text"
                           value={adminHeaderContent.redirectLink}
@@ -975,7 +975,7 @@ export default function LandingPageSettings({ type = "admin" }) {
                     Primary Background Color
                     <Info className="w-3 h-3 text-slate-400" />
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <input
                       type="color"
                       defaultValue="#ffffff"
@@ -993,7 +993,7 @@ export default function LandingPageSettings({ type = "admin" }) {
                     Secondary Background Color
                     <Info className="w-3 h-3 text-slate-400" />
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <input
                       type="color"
                       defaultValue="#f8f9fa"
@@ -1011,7 +1011,7 @@ export default function LandingPageSettings({ type = "admin" }) {
                     Accent Color
                     <Info className="w-3 h-3 text-slate-400" />
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <input
                       type="color"
                       defaultValue="#006fbd"
@@ -1064,7 +1064,7 @@ export default function LandingPageSettings({ type = "admin" }) {
         {/* Main Navigation Tabs */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-2 mb-3 max-w-full overflow-hidden">
           <div className="overflow-x-auto w-full hide-scrollbar">
-            <div className="flex items-center gap-1.5" style={{ width: 'max-content' }}>
+            <div className="flex items-center gap-1.5 flex-wrap" style={{ width: 'max-content' }}>
             {reactTabs.map((tab) => {
               const isActive = tab === reactActiveTab;
               return (
@@ -1099,7 +1099,7 @@ export default function LandingPageSettings({ type = "admin" }) {
 
               {/* Language Tabs */}
               <div className="overflow-x-auto w-full border-b border-slate-200 pb-2 mb-4 hide-scrollbar">
-                <div className="flex items-center gap-2 sm:gap-3" style={{ width: 'max-content' }}>
+                <div className="flex items-center gap-2 sm:gap-3 flex-wrap" style={{ width: 'max-content' }}>
                   {languages.map((lang) => {
                     const isActive = lang.id === reactActiveLanguage;
                     return (
@@ -1225,7 +1225,7 @@ export default function LandingPageSettings({ type = "admin" }) {
 
               {/* Language Tabs */}
               <div className="overflow-x-auto w-full border-b border-slate-200 pb-2 mb-4 hide-scrollbar">
-                <div className="flex items-center gap-2 sm:gap-3" style={{ width: 'max-content' }}>
+                <div className="flex items-center gap-2 sm:gap-3 flex-wrap" style={{ width: 'max-content' }}>
                   {languages.map((lang) => {
                     const isActive = lang.id === reactActiveLanguage;
                     return (
