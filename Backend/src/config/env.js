@@ -113,6 +113,9 @@ export const config = {
     // Uploads (local VPS storage — served by nginx, not Node)
     uploadStorageRoot: process.env.UPLOAD_STORAGE_ROOT
         || (process.env.NODE_ENV === 'production' ? '/var/www/uploads' : 'uploads'),
+    /** ID documents. Must stay outside uploadStorageRoot, which nginx serves to anyone. */
+    privateUploadStorageRoot: process.env.PRIVATE_UPLOAD_STORAGE_ROOT
+        || (process.env.NODE_ENV === 'production' ? '/var/www/private-uploads' : 'private-uploads'),
     uploadBaseUrl: sanitizeUploadBaseUrl(process.env.UPLOAD_BASE_URL)
         || (process.env.NODE_ENV === 'production' ? '/uploads' : '/uploads'),
     /**

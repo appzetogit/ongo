@@ -1,5 +1,5 @@
 import express from 'express';
-import { uploadImage } from '../controllers/upload.controller.js';
+import { getPrivateDocument, uploadImage } from '../controllers/upload.controller.js';
 import { imageUpload, uploadRateLimiter } from '../middleware/upload.middleware.js';
 
 const router = express.Router();
@@ -12,5 +12,8 @@ router.post(
     imageUpload.single('file'),
     uploadImage
 );
+
+// GET /v1/uploads/private/<folder>/<file>?exp=&sig= (links are made by the API)
+router.get('/private/*', getPrivateDocument);
 
 export default router;

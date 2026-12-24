@@ -11,6 +11,7 @@ import errorHandler from './middleware/errorHandler.js';
 import { apiRateLimiter } from './middleware/rateLimit.js';
 import { responseTimeLogger } from './middleware/responseTimeLogger.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
+import { protectPrivateDocuments } from './middleware/privateDocuments.js';
 import { healthCheck } from './config/health.js';
 import { config } from './config/env.js';
 
@@ -70,6 +71,9 @@ app.use('/api', apiRateLimiter);
 
 // Optional: log API response time (method, path, status, duration) - no sensitive data
 app.use('/api', responseTimeLogger);
+
+// ID documents leave the API only as short-lived links, and only to their owner or an admin
+app.use('/api', protectPrivateDocuments);
 
 // API Routes
 app.use('/api', routes);

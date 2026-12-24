@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { config } from '../config/env.js';
 import { ValidationError } from '../core/auth/errors.js';
 import { logger } from '../utils/logger.js';
+import { isPrivateDocumentPath } from './privateDocuments.js';
 
 const ALLOWED_MIME_TYPES = new Set([
     'image/jpeg',
@@ -88,13 +89,36 @@ export const normalizeMediaUrlForStorage = (url) => {
     return trimmed;
 };
 
-const getAbsolutePath = (relativePath) => {
-    const root = path.resolve(config.uploadStorageRoot);
+const resolveWithin = (storageRoot, relativePath) => {
+    const root = path.resolve(storageRoot);
     const absolute = path.resolve(root, relativePath);
     if (!absolute.startsWith(`${root}${path.sep}`) && absolute !== root) {
         throw new ValidationError('Invalid file path');
     }
     return absolute;
+};
+
+/** ID documents live in their own root, which the web server does not serve. */
+const getAbsolutePath = (relativePath) => resolveWithin(
+    isPrivateDocumentPath(relativePath) ? config.privateUploadStorageRoot : config.uploadStorageRoot,
+    relativePath
+);
+
+/**
+ * Contents of a private document, or null when there is none. The public root
+ * is a fallback for documents saved before they were made private and not yet
+ * moved by scripts/move-private-documents.mjs.
+ */
+export const readPrivateDocument = async (relativePath) => {
+    if (!isPrivateDocumentPath(relativePath)) return null;
+    for (const root of [config.privateUploadStorageRoot, config.uploadStorageRoot]) {
+        try {
+            return await fs.readFile(resolveWithin(root, relativePath));
+        } catch (error) {
+            if (!['ENOENT', 'EISDIR', 'ENOTDIR'].includes(error?.code)) throw error;
+        }
+    }
+    return null;
 };
 
 const getWebpQuality = () => {
@@ -200,6 +224,13 @@ const uploadToImagekit = async (buffer, relativePath, mimeType) => {
 
 /** Writes to ImageKit when configured, otherwise (or if that fails) to the VPS folder. */
 const storeBuffer = async (buffer, safeFolder, relativePath, mimeType) => {
+    if (isPrivateDocumentPath(relativePath)) {
+        // Never ImageKit: its links are public.
+        const absolute = getAbsolutePath(relativePath);
+        await fs.mkdir(path.dirname(absolute), { recursive: true, mode: 0o700 });
+        await fs.writeFile(absolute, buffer, { mode: 0o600 });
+        return buildPublicUrl(relativePath);
+    }
     const imagekitUrl = await uploadToImagekit(buffer, relativePath, mimeType);
     if (imagekitUrl) return imagekitUrl;
     await ensureUploadStorageReady(safeFolder);
