@@ -329,3 +329,7 @@
 .fr-sheet-foot { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
 .fr-sheet-foot .mv-btn { flex: 1; }
 .fr-sheet-actions { display: grid; gap: 10px; margin-top: 16px; }
+
+/* Side columns: laptop and up only (../shell/desktop.css). */
+.fr-cats,
+.fr-cart { display: none; }

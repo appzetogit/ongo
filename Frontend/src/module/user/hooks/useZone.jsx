@@ -7,7 +7,7 @@ import { zoneAPI } from '@/lib/api'
  */
 export function useZone(location) {
   const [zoneId, setZoneId] = useState(null)
-  const [zoneStatus, setZoneStatus] = useState('loading') // 'loading' | 'IN_SERVICE' | 'OUT_OF_SERVICE'
+  const [zoneStatus, setZoneStatus] = useState('loading') // 'loading' | 'NO_LOCATION' | 'IN_SERVICE' | 'OUT_OF_SERVICE'
   const [zone, setZone] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -16,7 +16,7 @@ export function useZone(location) {
   // Detect zone when location is available
   const detectZone = useCallback(async (lat, lng) => {
     if (!lat || !lng) {
-      setZoneStatus('OUT_OF_SERVICE')
+      setZoneStatus('NO_LOCATION')
       setZoneId(null)
       setZone(null)
       return
@@ -98,7 +98,9 @@ export function useZone(location) {
         setZone(cachedZone ? JSON.parse(cachedZone) : null)
         setZoneStatus('IN_SERVICE')
       } else {
-        setZoneStatus('OUT_OF_SERVICE')
+        // Not chosen yet is not the same as outside our area: the customer can
+        // fill a cart, and checkout asks for an address and checks its zone.
+        setZoneStatus('NO_LOCATION')
         setZoneId(null)
         setZone(null)
       }

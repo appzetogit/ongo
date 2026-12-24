@@ -71,7 +71,12 @@ const STAGES = [
 ]
 const PAID_VIA = { cash: "Cash on Delivery", razorpay: "UPI / Card", razorpay_qr: "Pay on delivery (QR)", wallet: "ONGO Wallet", card: "Card" }
 const CANCEL_WINDOW_MS = 60 * 1000
-const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`
+// Paise only when there are some, so the total matches what was charged.
+const rupees = (n) => {
+  const value = Number(n) || 0
+  const digits = Number.isInteger(value) ? 0 : 2
+  return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
 const timeOf = (iso) => {
   const d = iso ? new Date(iso) : null
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : ""
@@ -220,103 +225,107 @@ export default function FoodTracking() {
       </header>
 
       <main className="ft-body">
-        {/* ---------------- map ---------------- */}
-        {showMap && (
-          <>
-            {expanded && <div className="ft-mapbackdrop" onClick={() => setExpanded(false)} aria-hidden="true" />}
-            <section className={expanded ? "ft-map ft-map--full" : "ft-map"} aria-label="Delivery map" role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}>
-              {expanded && (
-                <div className="ft-map__title">
-                  <span className="ft-map__titleicon" aria-hidden="true">
-                    <Bike />
-                  </span>
-                  <span className="ft-map__titletext">
-                    <b>{t.hasRider ? labelOf(status) : "Tracking your order"}</b>
-                    <small>{etaLabel(order) || (t.connected ? "Live tracking active" : "Updating…")}</small>
-                  </span>
-                  <IconButton label="Close map" onClick={() => setExpanded(false)}>
-                    <X />
-                  </IconButton>
-                </div>
-              )}
-              <Suspense fallback={<div className="ft-mapview" />}>
-                <TrackingMap restaurant={restaurantPos} customer={customerPos} rider={t.riderPos} route={t.route} expanded={expanded} />
-              </Suspense>
-              {!expanded && (
-                <>
-                  {t.hasRider && !t.riderPos && (
-                    <span className="ft-pill ft-pill--left">
-                      <Loader2 className="ft-spin" aria-hidden="true" />
-                      Locating your rider
+        <div className="ft-col">
+          {/* ---------------- map ---------------- */}
+          {showMap && (
+            <>
+              {expanded && <div className="ft-mapbackdrop" onClick={() => setExpanded(false)} aria-hidden="true" />}
+              <section className={expanded ? "ft-map ft-map--full" : "ft-map"} aria-label="Delivery map" role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}>
+                {expanded && (
+                  <div className="ft-map__title">
+                    <span className="ft-map__titleicon" aria-hidden="true">
+                      <Bike />
                     </span>
-                  )}
-                  <button type="button" className="ft-pill ft-pill--right" onClick={() => setExpanded(true)}>
-                    <Maximize2 aria-hidden="true" />
-                    Expand Map
-                  </button>
-                </>
-              )}
-              {expanded && t.hasRider && (
-                <div className="ft-map__rider">
-                  <Bike aria-hidden="true" />
-                  <span>
-                    <b>{t.partner?.name || t.partner?.fullName || "Delivery Partner"}</b>
-                    <small>{labelOf(status)}</small>
-                  </span>
-                </div>
-              )}
+                    <span className="ft-map__titletext">
+                      <b>{t.hasRider ? labelOf(status) : "Tracking your order"}</b>
+                      <small>{etaLabel(order) || (t.connected ? "Live tracking active" : "Updating…")}</small>
+                    </span>
+                    <IconButton label="Close map" onClick={() => setExpanded(false)}>
+                      <X />
+                    </IconButton>
+                  </div>
+                )}
+                <Suspense fallback={<div className="ft-mapview" />}>
+                  <TrackingMap restaurant={restaurantPos} customer={customerPos} rider={t.riderPos} route={t.route} expanded={expanded} />
+                </Suspense>
+                {!expanded && (
+                  <>
+                    {t.hasRider && !t.riderPos && (
+                      <span className="ft-pill ft-pill--left">
+                        <Loader2 className="ft-spin" aria-hidden="true" />
+                        Locating your rider
+                      </span>
+                    )}
+                    <button type="button" className="ft-pill ft-pill--right" onClick={() => setExpanded(true)}>
+                      <Maximize2 aria-hidden="true" />
+                      Expand Map
+                    </button>
+                  </>
+                )}
+                {expanded && t.hasRider && (
+                  <div className="ft-map__rider">
+                    <Bike aria-hidden="true" />
+                    <span>
+                      <b>{t.partner?.name || t.partner?.fullName || "Delivery Partner"}</b>
+                      <small>{labelOf(status)}</small>
+                    </span>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {/* ---------------- delivery code ---------------- */}
+          {t.otp && (
+            <section className="ft-card ft-otp" aria-label="Delivery code">
+              <div>
+                <small>DELIVERY OTP</small>
+                <p>Share this code with your delivery partner</p>
+              </div>
+              <b className="ft-otp__code">{t.otp}</b>
             </section>
-          </>
-        )}
+          )}
 
-        {/* ---------------- delivery code ---------------- */}
-        {t.otp && (
-          <section className="ft-card ft-otp" aria-label="Delivery code">
-            <div>
-              <small>DELIVERY OTP</small>
-              <p>Share this code with your delivery partner</p>
-            </div>
-            <b className="ft-otp__code">{t.otp}</b>
-          </section>
-        )}
+          {/* ---------------- ended states ---------------- */}
+          {cancelled && <CancelledCard order={order} status={status} onReorder={reorder} onHome={() => navigate("/food/user")} />}
+          {delivered && <DeliveredCard order={order} mongoId={t.mongoId} partner={t.partner} onRated={t.refresh} onReorder={reorder} />}
 
-        {/* ---------------- ended states ---------------- */}
-        {cancelled && <CancelledCard order={order} status={status} onReorder={reorder} onHome={() => navigate("/food/user")} />}
-        {delivered && <DeliveredCard order={order} mongoId={t.mongoId} partner={t.partner} onRated={t.refresh} onReorder={reorder} />}
+          {/* ---------------- rider ---------------- */}
+          {t.hasRider && t.partner && <RiderCard partner={t.partner} status={status} />}
 
-        {/* ---------------- rider ---------------- */}
-        {t.hasRider && t.partner && <RiderCard partner={t.partner} status={status} />}
+          {!cancelled && (
+            <section className="ft-card ft-safety">
+              <ShieldCheck aria-hidden="true" />
+              <p>Your order is protected with ONGO delivery safety.</p>
+            </section>
+          )}
 
-        {!cancelled && (
-          <section className="ft-card ft-safety">
-            <ShieldCheck aria-hidden="true" />
-            <p>Your order is protected with ONGO delivery safety.</p>
-          </section>
-        )}
+        </div>
+        <div className="ft-col">
+          {/* ---------------- delivery details ---------------- */}
+          <DeliveryDetails order={order} />
 
-        {/* ---------------- delivery details ---------------- */}
-        <DeliveryDetails order={order} />
+          {/* ---------------- summary ---------------- */}
+          <OrderSummary order={order} displayId={t.displayId} />
 
-        {/* ---------------- summary ---------------- */}
-        <OrderSummary order={order} displayId={t.displayId} />
+          {/* ---------------- timeline ---------------- */}
+          {!cancelled && <Timeline order={order} status={status} />}
 
-        {/* ---------------- timeline ---------------- */}
-        {!cancelled && <Timeline order={order} status={status} />}
+          {/* ---------------- cancel window ---------------- */}
+          {status === "created" && <CancelWindow createdAt={order.createdAt} onCancel={() => setCancelOpen(true)} onExpire={t.refresh} />}
 
-        {/* ---------------- cancel window ---------------- */}
-        {status === "created" && <CancelWindow createdAt={order.createdAt} onCancel={() => setCancelOpen(true)} onExpire={t.refresh} />}
-
-        <button type="button" className="ft-help" onClick={() => navigate(`/food/user/help/orders/${encodeURIComponent(t.displayId)}`)}>
-          <Headset aria-hidden="true" />
-          Need help with this order?
-        </button>
-
-        {!t.connected && t.active && (
-          <button type="button" className="ft-refresh" onClick={t.refresh}>
-            <RefreshCw aria-hidden="true" />
-            Refresh status
+          <button type="button" className="ft-help" onClick={() => navigate(`/food/user/help/orders/${encodeURIComponent(t.displayId)}`)}>
+            <Headset aria-hidden="true" />
+            Need help with this order?
           </button>
-        )}
+
+          {!t.connected && t.active && (
+            <button type="button" className="ft-refresh" onClick={t.refresh}>
+              <RefreshCw aria-hidden="true" />
+              Refresh status
+            </button>
+          )}
+        </div>
       </main>
 
       <CancelSheet
@@ -410,6 +419,7 @@ function DeliveryDetails({ order }) {
 function OrderSummary({ order, displayId }) {
   const items = order.items || []
   const method = order.payment?.method
+  const dueAtDoor = (method === "cash" || method === "razorpay_qr") && order.payment?.status !== "paid" && order.orderStatus !== "delivered"
   return (
     <section className="ft-card" aria-labelledby="ft-sum-h">
       <div className="ft-card__head">
@@ -436,10 +446,10 @@ function OrderSummary({ order, displayId }) {
         })}
       </ul>
       <div className="ft-total">
-        <span>Total paid</span>
+        <span>{dueAtDoor ? "To pay on delivery" : "Total paid"}</span>
         <b>{rupees(order.pricing?.total)}</b>
       </div>
-      {method && <p className="ft-paidvia">Paid via {PAID_VIA[method] || method}</p>}
+      {method && !dueAtDoor && <p className="ft-paidvia">Paid via {PAID_VIA[method] || method}</p>}
     </section>
   )
 }
@@ -542,6 +552,7 @@ function CancelSheet({ open, onClose, mongoId, onDone }) {
 function CancelledCard({ order, status, onReorder, onHome }) {
   const pay = order.payment || {}
   const refunded = pay.method === "razorpay" && (pay.status === "paid" || pay.status === "refunded")
+  const refundFailed = refunded && pay.refund?.status === "failed"
   return (
     <section className="ft-card ft-ended ft-ended--cancelled" role="status">
       <XCircle aria-hidden="true" />
@@ -549,7 +560,9 @@ function CancelledCard({ order, status, onReorder, onHome }) {
       <p>{order.cancellationReason || (status === "cancelled_by_restaurant" ? "The restaurant was unable to accept this order." : "This order has been cancelled.")}</p>
       {refunded && (
         <p className="ft-ended__note">
-          Your refund of {rupees(order.pricing?.total)} has been initiated and will be credited to your account within 3–5 working days.
+          {refundFailed
+            ? `We couldn't start your refund of ${rupees(order.pricing?.total)} automatically. Please contact support to get it.`
+            : `Your refund of ${rupees(order.pricing?.total)} has been initiated and will be credited to your account within 3–5 working days.`}
         </p>
       )}
       <div className="ft-ended__actions">

@@ -41,7 +41,7 @@ import { useZone } from "../../hooks/useZone"
 import { useLocationSelector } from "../../components/UserLayout"
 import { initRazorpayPayment } from "@/lib/utils/razorpay"
 import { orderAPI } from "@food/api"
-import { BottomSheet, Button, IconButton, SmartImage, toast } from "../index"
+import { BottomSheet, Button, IconButton, SmartImage, toast, useIsLaptop } from "../index"
 import { restaurantPath, toCartItem } from "../data/catalog"
 import { useCartActions } from "../data/useCartActions"
 import { useRestaurantMenu } from "../data/useRestaurantMenu"
@@ -70,7 +70,8 @@ import "./cart.css"
  * Top to bottom: restaurant header; items with steppers and chips (add items,
  * cooking request, cutlery); "Complete your meal with"; free-delivery progress;
  * coupons; tip; bill (collapsed); delivery address; cancellation policy; and a
- * footer with the payment method and the Proceed button.
+ * footer with the payment method and the Proceed button. From laptop up the
+ * order is on the left and everything about paying stays in view on the right.
  *
  * Where the app has gaps, this follows the backend instead: the tip and the
  * cooking request are sent with the order, choosing an address re-prices the
@@ -181,7 +182,8 @@ function CartBody({ cart, lines }) {
   const [note, setNote] = useState("")
   const [sendCutlery, setSendCutlery] = useState(true)
   const [payment, setPayment] = useState("razorpay")
-  const [billOpen, setBillOpen] = useState(false)
+  const laptop = useIsLaptop()
+  const [billOpen, setBillOpen] = useState(laptop)
   const [sheet, setSheet] = useState(null) // note | coupon | address | payment | tipInfo
   const [sheetDish, setSheetDish] = useState(null)
   const [placing, setPlacing] = useState(false)
@@ -214,12 +216,14 @@ function CartBody({ cart, lines }) {
   const subtotal = pricing ? pricing.subtotal : localSubtotal
 
   // A coupon the server stopped honouring (cart changed below its minimum) is dropped.
+  // Only a bill that was asked about this coupon counts: right after applying one,
+  // the bill on screen is still the old one without it.
   useEffect(() => {
-    if (coupon && pricing && !pricing.couponApplied) {
+    if (coupon && pricing && bill.pricedCoupon === coupon && !pricing.couponApplied) {
       setCoupon(null)
       toast.error(`${coupon} no longer applies to this order.`)
     }
-  }, [coupon, pricing])
+  }, [coupon, pricing, bill.pricedCoupon])
 
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate("/food/user"))
   const openRestaurant = () => navigate(restaurantPath({ slug: "", id: restaurantId }))
@@ -380,6 +384,148 @@ function CartBody({ cart, lines }) {
   const threshold = fees.freeDeliveryThreshold
   const itemsCount = lines.reduce((n, l) => n + Number(l.quantity || 1), 0)
 
+  const itemsCard = (
+    <>
+      <section className="fc-card fc-items" aria-label={`${itemsCount} item${itemsCount === 1 ? "" : "s"} in your cart`}>
+        {lines.map((line) => {
+          const qty = Number(line.quantity || 1)
+          const showVariant = line.variantName && !String(line.name).includes(line.variantName)
+          return (
+            <div key={line.id} className="fc-line">
+              <button type="button" className="fc-line__img" onClick={openRestaurant} aria-label={`Open ${restaurantName || "the restaurant"}`}>
+                {line.image ? <SmartImage src={line.image} alt="" category="food" /> : <Utensils aria-hidden="true" />}
+              </button>
+              <div className="fc-line__text">
+                <span className="fc-line__name">{line.name}</span>
+                {showVariant && <span className="fc-line__meta">Variant: {line.variantName}</span>}
+              </div>
+              <div className="fc-stepper" role="group" aria-label={`${line.name} quantity`}>
+                <button type="button" onClick={() => cart.change(line.id, qty - 1)} aria-label={qty === 1 ? `Remove ${line.name}` : `Remove one ${line.name}`}>
+                  −
+                </button>
+                <output aria-live="polite">{qty}</output>
+                <button type="button" onClick={() => cart.change(line.id, qty + 1)} aria-label={`Add one more ${line.name}`}>
+                  +
+                </button>
+              </div>
+              <span className="fc-line__total">{rupees(Number(line.price || 0) * qty)}</span>
+            </div>
+          )
+        })}
+        <div className="fc-chips">
+          <button type="button" className="fc-chip" onClick={openRestaurant}>
+            <Plus aria-hidden="true" />
+            Add Items
+          </button>
+          <button type="button" className="fc-chip" aria-pressed={Boolean(note.trim())} onClick={() => setSheet("note")}>
+            <PenLine aria-hidden="true" />
+            <span className="fc-chip__label">{note.trim() ? `Request: ${note.trim()}` : "Cooking requests"}</span>
+          </button>
+          <button type="button" className="fc-chip" aria-pressed={!sendCutlery} onClick={() => setSendCutlery((v) => !v)}>
+            <Ban aria-hidden="true" />
+            {sendCutlery ? "Don't send cutlery" : "No cutlery"}
+          </button>
+        </div>
+      </section>
+
+      {bill.priceChanges.length > 0 && (
+        <p className="fc-notice" role="status">
+          {bill.priceChanges.length} price{bill.priceChanges.length === 1 ? " has" : "s have"} changed since you added {bill.priceChanges.length === 1 ? "it" : "them"}. The bill below is current.
+        </p>
+      )}
+
+      <MealRail
+        menu={menu}
+        vegMode={vegMode}
+        onOpen={(dish) => setSheetDish(dish)}
+        onAdd={(dish) => (dish.variants.length ? setSheetDish(dish) : cart.add(toCartItem(dish)))}
+      />
+    </>
+  )
+  const savings = (
+    <>
+      {threshold > 0 && <FreeDeliveryBar threshold={threshold} spent={subtotal} />}
+
+      <button type="button" className="fc-card fc-coupon" onClick={() => setSheet("coupon")}>
+        <span className="fc-coupon__icon" aria-hidden="true">
+          <Tag />
+        </span>
+        {pricing?.couponApplied && coupon ? (
+          <span className="fc-coupon__text fc-coupon__text--on">
+            {coupon} applied · You saved {money(pricing.discount)}
+          </span>
+        ) : (
+          <span className="fc-coupon__text">Payment offers &amp; more</span>
+        )}
+        <ChevronRight aria-hidden="true" />
+      </button>
+    </>
+  )
+  const tipCard = (
+    <TipCard presets={fees.tipPresets} tip={tip} onTip={(t) => setTip((cur) => (cur === t ? 0 : t))} onInfo={() => setSheet("tipInfo")} />
+  )
+  const billCard = (
+    <BillCard bill={bill} pricing={pricing} tip={tip} coupon={coupon} open={billOpen} onToggle={() => setBillOpen((v) => !v)} />
+  )
+  const addressCard = (
+    <section className="fc-card fc-address" aria-labelledby="fc-addr-h">
+      <div className="fc-address__head">
+        <MapPin aria-hidden="true" />
+        <h2 id="fc-addr-h">Delivery Address</h2>
+        <button type="button" onClick={() => (addresses.length ? setSheet("address") : addNewAddress())}>
+          {addresses.length ? "CHANGE" : "+ ADD"}
+        </button>
+      </div>
+      <button type="button" className="fc-address__box" onClick={() => (addresses.length ? setSheet("address") : addNewAddress())}>
+        <span className="fc-address__pin" aria-hidden="true">
+          <MapPin />
+        </span>
+        <span className="fc-address__text">
+          <b>{address ? address.label || "Delivery Address" : addresses.length ? "Delivery Address" : "No address added yet"}</b>
+          <small>
+            {address
+              ? formatAddress(address)
+              : addresses.length
+                ? "Select a delivery address"
+                : "Add a delivery address to see the delivery fee and place your order"}
+          </small>
+        </span>
+        <ChevronRight aria-hidden="true" />
+      </button>
+    </section>
+  )
+  const policy = (
+    <p className="fc-policy">
+      <b>Cancellation policy:</b>
+      Please double-check your order and address details. Orders are non-refundable once placed.
+    </p>
+  )
+  const payBar = (
+    <footer className="fc-foot">
+      <button type="button" className="fc-paymethod" onClick={() => setSheet("payment")}>
+        <span className="fc-paymethod__icon" aria-hidden="true">
+          <method.icon />
+        </span>
+        <span className="fc-paymethod__label">
+          {payment === "wallet" && walletBalance != null ? `ONGO Wallet (${rupees(walletBalance)})` : method.label}
+        </span>
+        <span className="fc-paymethod__change">Change</span>
+      </button>
+      <button type="button" className="fc-cta" onClick={proceed} disabled={placing || !pricing}>
+        {placing ? (
+          <Loader2 className="fc-spin" aria-label="Placing your order" />
+        ) : (
+          <>
+            <span>
+              {method.cta} {pricing ? `(${money(pricing.total)})` : ""}
+            </span>
+            <ArrowRight aria-hidden="true" />
+          </>
+        )}
+      </button>
+    </footer>
+  )
+
   return (
     <div className="fc">
       <header className="fc-head">
@@ -398,145 +544,33 @@ function CartBody({ cart, lines }) {
         )}
       </header>
 
-      <main className="fc-body">
-        {/* ---------------- items ---------------- */}
-        <section className="fc-card fc-items" aria-label={`${itemsCount} item${itemsCount === 1 ? "" : "s"} in your cart`}>
-          {lines.map((line) => {
-            const qty = Number(line.quantity || 1)
-            const showVariant = line.variantName && !String(line.name).includes(line.variantName)
-            return (
-              <div key={line.id} className="fc-line">
-                <button type="button" className="fc-line__img" onClick={openRestaurant} aria-label={`Open ${restaurantName || "the restaurant"}`}>
-                  {line.image ? <SmartImage src={line.image} alt="" category="food" /> : <Utensils aria-hidden="true" />}
-                </button>
-                <div className="fc-line__text">
-                  <span className="fc-line__name">{line.name}</span>
-                  {showVariant && <span className="fc-line__meta">Variant: {line.variantName}</span>}
-                </div>
-                <div className="fc-stepper" role="group" aria-label={`${line.name} quantity`}>
-                  <button type="button" onClick={() => cart.change(line.id, qty - 1)} aria-label={qty === 1 ? `Remove ${line.name}` : `Remove one ${line.name}`}>
-                    −
-                  </button>
-                  <output aria-live="polite">{qty}</output>
-                  <button type="button" onClick={() => cart.change(line.id, qty + 1)} aria-label={`Add one more ${line.name}`}>
-                    +
-                  </button>
-                </div>
-                <span className="fc-line__total">{rupees(Number(line.price || 0) * qty)}</span>
-              </div>
-            )
-          })}
-          <div className="fc-chips">
-            <button type="button" className="fc-chip" onClick={openRestaurant}>
-              <Plus aria-hidden="true" />
-              Add Items
-            </button>
-            <button type="button" className="fc-chip" aria-pressed={Boolean(note.trim())} onClick={() => setSheet("note")}>
-              <PenLine aria-hidden="true" />
-              <span className="fc-chip__label">{note.trim() ? `Request: ${note.trim()}` : "Cooking requests"}</span>
-            </button>
-            <button type="button" className="fc-chip" aria-pressed={!sendCutlery} onClick={() => setSendCutlery((v) => !v)}>
-              <Ban aria-hidden="true" />
-              {sendCutlery ? "Don't send cutlery" : "No cutlery"}
-            </button>
+      {laptop ? (
+        <main className="fc-body fc-body--split">
+          <div className="fc-col">
+            {itemsCard}
+            {addressCard}
+            {tipCard}
+            {policy}
           </div>
-        </section>
-
-        {bill.priceChanges.length > 0 && (
-          <p className="fc-notice" role="status">
-            {bill.priceChanges.length} price{bill.priceChanges.length === 1 ? " has" : "s have"} changed since you added {bill.priceChanges.length === 1 ? "it" : "them"}. The bill below is current.
-          </p>
-        )}
-
-        {/* ---------------- complete your meal ---------------- */}
-        <MealRail
-          menu={menu}
-          vegMode={vegMode}
-          onOpen={(dish) => setSheetDish(dish)}
-          onAdd={(dish) => (dish.variants.length ? setSheetDish(dish) : cart.add(toCartItem(dish)))}
-        />
-
-        {/* ---------------- free delivery ---------------- */}
-        {threshold > 0 && <FreeDeliveryBar threshold={threshold} spent={subtotal} />}
-
-        {/* ---------------- coupon ---------------- */}
-        <button type="button" className="fc-card fc-coupon" onClick={() => setSheet("coupon")}>
-          <span className="fc-coupon__icon" aria-hidden="true">
-            <Tag />
-          </span>
-          {pricing?.couponApplied && coupon ? (
-            <span className="fc-coupon__text fc-coupon__text--on">
-              {coupon} applied · You saved {money(pricing.discount)}
-            </span>
-          ) : (
-            <span className="fc-coupon__text">Payment offers &amp; more</span>
-          )}
-          <ChevronRight aria-hidden="true" />
-        </button>
-
-        {/* ---------------- tip ---------------- */}
-        <TipCard presets={fees.tipPresets} tip={tip} onTip={(t) => setTip((cur) => (cur === t ? 0 : t))} onInfo={() => setSheet("tipInfo")} />
-
-        {/* ---------------- bill ---------------- */}
-        <BillCard bill={bill} pricing={pricing} tip={tip} coupon={coupon} open={billOpen} onToggle={() => setBillOpen((v) => !v)} />
-
-        {/* ---------------- address ---------------- */}
-        <section className="fc-card fc-address" aria-labelledby="fc-addr-h">
-          <div className="fc-address__head">
-            <MapPin aria-hidden="true" />
-            <h2 id="fc-addr-h">Delivery Address</h2>
-            <button type="button" onClick={() => (addresses.length ? setSheet("address") : addNewAddress())}>
-              {addresses.length ? "CHANGE" : "+ ADD"}
-            </button>
+          <div className="fc-col fc-col--pay">
+            {savings}
+            {billCard}
+            {payBar}
           </div>
-          <button type="button" className="fc-address__box" onClick={() => (addresses.length ? setSheet("address") : addNewAddress())}>
-            <span className="fc-address__pin" aria-hidden="true">
-              <MapPin />
-            </span>
-            <span className="fc-address__text">
-              <b>{address ? address.label || "Delivery Address" : addresses.length ? "Delivery Address" : "No address added yet"}</b>
-              <small>
-                {address
-                  ? formatAddress(address)
-                  : addresses.length
-                    ? "Select a delivery address"
-                    : "Add a delivery address to see the delivery fee and place your order"}
-              </small>
-            </span>
-            <ChevronRight aria-hidden="true" />
-          </button>
-        </section>
-
-        <p className="fc-policy">
-          <b>Cancellation policy:</b>
-          Please double-check your order and address details. Orders are non-refundable once placed.
-        </p>
-      </main>
-
-      {/* ---------------- footer ---------------- */}
-      <footer className="fc-foot">
-        <button type="button" className="fc-paymethod" onClick={() => setSheet("payment")}>
-          <span className="fc-paymethod__icon" aria-hidden="true">
-            <method.icon />
-          </span>
-          <span className="fc-paymethod__label">
-            {payment === "wallet" && walletBalance != null ? `ONGO Wallet (${rupees(walletBalance)})` : method.label}
-          </span>
-          <span className="fc-paymethod__change">Change</span>
-        </button>
-        <button type="button" className="fc-cta" onClick={proceed} disabled={placing || !pricing}>
-          {placing ? (
-            <Loader2 className="fc-spin" aria-label="Placing your order" />
-          ) : (
-            <>
-              <span>
-                {method.cta} {pricing ? `(${money(pricing.total)})` : ""}
-              </span>
-              <ArrowRight aria-hidden="true" />
-            </>
-          )}
-        </button>
-      </footer>
+        </main>
+      ) : (
+        <>
+          <main className="fc-body">
+            {itemsCard}
+            {savings}
+            {tipCard}
+            {billCard}
+            {addressCard}
+            {policy}
+          </main>
+          {payBar}
+        </>
+      )}
 
       {/* ---------------- sheets ---------------- */}
       <NoteSheet open={sheet === "note"} value={note} onClose={() => setSheet(null)} onSave={(v) => { setNote(v.trim()); setSheet(null) }} />

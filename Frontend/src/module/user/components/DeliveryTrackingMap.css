@@ -224,8 +224,8 @@
 /* Hide Google Maps footer elements (Keyboard shortcuts, Map data, Terms) */
 .gm-style-cc,
 .gm-style-cc a,
-a[href*="keyboard"],
-a[href*="terms"],
+.gm-style a[href*="keyboard"],
+.gm-style a[href*="terms"],
 .gm-style-mtc,
 .gm-style-mtc div {
   display: none !important;
@@ -234,7 +234,7 @@ a[href*="terms"],
 /* Hide Google logo and attribution */
 .gm-style-cc,
 .gm-style-cc div,
-a[href*="google.com/maps"],
+.gm-style a[href*="google.com/maps"],
 .gm-bundled-control,
 .gm-bundled-control-on-top {
   display: none !important;

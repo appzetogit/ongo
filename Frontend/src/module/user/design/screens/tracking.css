@@ -32,7 +32,9 @@
 .ft-head__bike svg { width: 36px; height: 36px; animation: ft-ride 1.4s ease-in-out infinite; }
 @keyframes ft-ride { 50% { transform: translateX(6px); } }
 
-.ft-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 16px 16px 32px; }
+.ft-body,
+.ft-col { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; }
+.ft-body { padding: 16px 16px 32px; }
 
 /* ---------- shared card ---------- */
 .ft-card { padding: 16px; border-radius: 18px; background: #fff; color: var(--mv-text); box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }

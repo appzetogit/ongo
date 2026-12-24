@@ -30,6 +30,6 @@ export function useDeliveryZone() {
     lng,
     zoneId: isOutOfService ? null : zoneId,
     isOutOfService,
-    zoneReady: noLocation || Boolean(zoneId) || zoneStatus === "OUT_OF_SERVICE" || waitOver,
+    zoneReady: noLocation || Boolean(zoneId) || zoneStatus === "OUT_OF_SERVICE" || zoneStatus === "NO_LOCATION" || waitOver,
   }
 }

@@ -78,7 +78,7 @@ export const initRazorpayPayment = async (options) => {
       },
       notes: options.notes || {},
       theme: {
-        color: '#E23744'
+        color: '#8B5CF6'
       },
       // Razorpay config to control UI behaviour
       config: options.upiApp ? {

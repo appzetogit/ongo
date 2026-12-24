@@ -1,0 +1,83 @@
+/* Sign in and OTP. Phones: picture on top. Tablet and up: picture beside the form. */
+.au {
+  --au-brand: var(--mv-brand, #8b5cf6);
+  --au-text: var(--mv-text, #1e1e1e);
+  --au-text-2: var(--mv-text-2, #666);
+  --au-border: color-mix(in srgb, var(--mv-text, #1e1e1e) 22%, transparent);
+  --au-surface: var(--mv-surface, #fff);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--au-surface);
+  color: var(--au-text);
+}
+.au-art { height: 30svh; min-height: 180px; background: #6d28d9; }
+.au-art img { width: 100%; height: 100%; object-fit: cover; }
+.au-panel { position: relative; flex: 1; margin-top: -24px; padding: 28px 20px 32px; border-radius: 24px 24px 0 0; background: var(--au-surface); }
+.au-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; max-width: 420px; margin: 0 auto; }
+.au-form form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.au-title { display: grid; gap: 6px; }
+.au-title h1 { font: 800 24px/1.25 var(--mv-font, inherit); text-wrap: balance; }
+.au-title p { color: var(--au-text-2); font: 400 14px/1.45 var(--mv-font, inherit); overflow-wrap: anywhere; }
+.au-title b { color: var(--au-text); font-weight: 700; }
+
+.au-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.au-field label { font: 600 13px/1.2 var(--mv-font, inherit); }
+.au-phone { display: flex; gap: 8px; }
+.au-field input,
+.au-otp input,
+.au .au-code {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  border: 1.5px solid var(--au-border);
+  border-radius: 14px;
+  background: var(--au-surface);
+  color: var(--au-text);
+  font: 500 16px/1.2 var(--mv-font, inherit); /* 16px stops iPhones zooming in on focus */
+}
+.au-field input { padding: 0 16px; }
+.au .au-code { flex: none; width: 104px; padding: 0 12px; box-shadow: none; }
+.au input:focus-visible,
+.au .au-code:focus-visible { border-color: var(--au-brand); outline: 2px solid var(--au-brand); outline-offset: 1px; box-shadow: none; }
+.au input[aria-invalid="true"] { border-color: #dc2626; }
+.au-error { display: flex; align-items: center; gap: 6px; color: #dc2626; font: 500 13px/1.35 var(--mv-font, inherit); }
+.au-error svg { flex: none; width: 15px; height: 15px; }
+
+.au-submit { display: grid; place-items: center; height: 52px; border: 0; border-radius: 26px; background: var(--au-brand); color: #fff; font: 700 16px/1 var(--mv-font, inherit); cursor: pointer; }
+.au-submit:disabled { opacity: 0.65; cursor: wait; }
+.au button:focus-visible,
+.au a:focus-visible { outline: 2px solid var(--au-brand); outline-offset: 2px; }
+
+.au-or { display: flex; align-items: center; gap: 12px; color: var(--au-text-2); font: 400 13px/1 var(--mv-font, inherit); }
+.au-or::before,
+.au-or::after { content: ""; flex: 1; height: 1px; background: var(--au-border); }
+.au-alts { display: grid; gap: 10px; }
+.au-alts button { display: flex; align-items: center; justify-content: center; gap: 10px; height: 48px; border: 1.5px solid var(--au-border); border-radius: 24px; background: var(--au-surface); color: var(--au-text); font: 600 14px/1 var(--mv-font, inherit); cursor: pointer; }
+.au-alts svg { width: 20px; height: 20px; }
+.au-legal { color: var(--au-text-2); font: 400 12px/1.5 var(--mv-font, inherit); text-align: center; }
+.au-legal a { color: var(--au-text); text-decoration: underline; }
+
+.au-back { display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--au-brand); font: 700 14px/1 var(--mv-font, inherit); cursor: pointer; }
+.au-back svg { width: 18px; height: 18px; }
+.au-otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.au-otp input { height: 56px; padding: 0; font-size: 22px; font-weight: 700; text-align: center; }
+.au-resend { min-height: 24px; color: var(--au-text-2); font: 400 14px/24px var(--mv-font, inherit); }
+.au-resend button { padding: 0; border: 0; background: none; color: var(--au-brand); font: inherit; font-weight: 700; cursor: pointer; }
+
+@media (hover: hover) {
+  .au-submit:not(:disabled):hover { filter: brightness(0.94); }
+  .au-alts button:hover { border-color: var(--au-brand); }
+}
+
+@media (min-width: 768px) {
+  .au { flex-direction: row; }
+  .au-art { position: sticky; top: 0; flex: 1; height: 100svh; }
+  .au-panel { display: grid; align-items: center; margin: 0; padding: 40px 32px; border-radius: 0; }
+  .au-otp { gap: 10px; }
+}
+/* The 69px top bar shows from here up. */
+@media (min-width: 1024px) {
+  .au { min-height: calc(100svh - 69px); }
+  .au-art { height: calc(100svh - 69px); }
+}

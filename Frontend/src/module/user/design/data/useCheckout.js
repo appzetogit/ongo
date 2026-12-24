@@ -143,12 +143,14 @@ export function usePricing({ items, restaurantId, addressId, coupon, tip }) {
     setState((s) => ({ ...s, status: "loading", error: null }))
     const timer = setTimeout(async () => {
       try {
+        const pricedCoupon = latest.current.coupon
         const body = bodyOf(await orderAPI.calculateOrder(buildQuote(latest.current)))
         if (req !== seq.current) return
         const pricing = normalizePricing(body.pricing)
         setState({
           status: pricing ? "ready" : "error",
           pricing,
+          pricedCoupon,
           priceChanges: Array.isArray(body.priceChanges) ? body.priceChanges : [],
           error: pricing ? null : "Could not calculate your bill.",
         })

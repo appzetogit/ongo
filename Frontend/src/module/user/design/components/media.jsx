@@ -13,19 +13,23 @@ export function resolveImageSrc(src) {
   return ""
 }
 
-export function usePrefersReducedMotion() {
-  const [reduce, setReduce] = useState(
-    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  )
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => Boolean(typeof window !== "undefined" && window.matchMedia?.(query).matches))
   useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    const mq = window.matchMedia?.(query)
     if (!mq) return undefined
-    const onChange = (e) => setReduce(e.matches)
+    const onChange = (e) => setMatches(e.matches)
+    onChange(mq)
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
-  }, [])
-  return reduce
+  }, [query])
+  return matches
 }
+
+export const usePrefersReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce)")
+
+/** Laptop and up, for the few screens whose content order (not just its look) changes. */
+export const useIsLaptop = () => useMediaQuery("(min-width: 1024px)")
 
 /**
  * SmartImage: grey block while loading, fade in over 200ms, and a brand-tinted

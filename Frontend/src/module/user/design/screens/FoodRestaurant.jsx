@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Clock, Heart, Mic, Minus, Plus, Search, Share2, Star, UtensilsCrossed, X } from "lucide-react"
+import { ArrowLeft, Clock, Heart, Mic, Minus, Plus, Search, Share2, ShoppingBag, Star, UtensilsCrossed, X } from "lucide-react"
 import { useProfile } from "../../context/ProfileContext"
 import { useLocation as useUserLocation } from "../../hooks/useLocation"
 import { useZone } from "../../hooks/useZone"
@@ -235,6 +235,65 @@ export function DishSheet({ dish, onClose, onConfirm }) {
   )
 }
 
+/** Laptop and up: the cart stays beside the menu instead of in a bar over it. */
+function CartPanel({ cart, onCheckout }) {
+  const lines = cart.cart || []
+  if (!lines.length) {
+    return (
+      <aside className="fr-cart fr-cart--empty" aria-label="Your cart">
+        <ShoppingBag aria-hidden="true" />
+        <h2>Your cart is empty</h2>
+        <p>Add a dish and it shows up here.</p>
+      </aside>
+    )
+  }
+  const count = cart.itemCount || 0
+  const from = lines[0].restaurantId === "hibermart-id" ? "Ongo Mart" : lines[0].restaurant
+  return (
+    <aside className="fr-cart" aria-label="Your cart">
+      <div className="fr-cart__head">
+        <h2>Your cart</h2>
+        <span>
+          {count} item{count === 1 ? "" : "s"}
+        </span>
+        {from && <p>From {from}</p>}
+      </div>
+      <ul className="fr-cart__lines">
+        {lines.map((line) => {
+          const qty = Number(line.quantity || 1)
+          const size = line.variantName && !String(line.name).includes(line.variantName) ? line.variantName : null
+          return (
+            <li key={line.id}>
+              <span className="fr-cart__name">
+                {line.name}
+                {size && <small>{size}</small>}
+              </span>
+              <span className="fr-cart__qty" role="group" aria-label={`${line.name} quantity`}>
+                <button type="button" onClick={() => cart.change(line.id, qty - 1)} aria-label={qty === 1 ? `Remove ${line.name}` : `Remove one ${line.name}`}>
+                  <Minus aria-hidden="true" />
+                </button>
+                <output aria-live="polite">{qty}</output>
+                <button type="button" onClick={() => cart.change(line.id, qty + 1)} aria-label={`Add one more ${line.name}`}>
+                  <Plus aria-hidden="true" />
+                </button>
+              </span>
+              <span className="fr-cart__price">{rupees(Number(line.price || 0) * qty)}</span>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="fr-cart__foot">
+        <div className="fr-cart__total">
+          <span>Subtotal</span>
+          <b>{rupees(cart.total || 0)}</b>
+        </div>
+        <p>Delivery fee and taxes are shown at checkout.</p>
+        <Button onClick={onCheckout}>Go to checkout</Button>
+      </div>
+    </aside>
+  )
+}
+
 export default function FoodRestaurant() {
   const { slug } = useParams()
   const navigate = useNavigate()
@@ -442,95 +501,109 @@ export default function FoodRestaurant() {
         </div>
       </div>
 
-      <div className="fr-sticky">
-        <div className="fr-search" role="search">
-          <Search aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search for dishes in ${restaurant?.name || "this restaurant"}`}
-            aria-label="Search this menu"
-          />
-          {query && (
-            <IconButton label="Clear search" onClick={() => setQuery("")}>
-              <X />
-            </IconButton>
-          )}
-          {voice.supported && (
-            <IconButton label="Search by voice" className="fr-search__mic" aria-pressed={voice.listening} onClick={voice.start}>
-              <Mic />
-            </IconButton>
-          )}
-        </div>
-        {sections.length > 1 && (
-          <div className="fr-chips" role="toolbar" aria-label="Menu sections">
-            {visibleSections.map((s) => (
-              <button key={s.id} type="button" className="fr-chip" aria-current={s.id === activeSection} onClick={() => scrollToSection(s.id)}>
-                {s.name}
+      <div className="fr-layout">
+        {/* Laptop and up: sections on the left, menu, cart on the right. */}
+        <nav className="fr-cats" aria-label="Menu sections">
+          {visibleSections.map((s) => (
+            <button key={s.id} type="button" aria-current={s.id === activeSection} onClick={() => scrollToSection(s.id)}>
+              <span>{s.name}</span>
+              <small>{s.items.length}</small>
+            </button>
+          ))}
+        </nav>
+        <div className="fr-main">
+          <div className="fr-sticky">
+            <div className="fr-search" role="search">
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search for dishes in ${restaurant?.name || "this restaurant"}`}
+                aria-label="Search this menu"
+              />
+              {query && (
+                <IconButton label="Clear search" onClick={() => setQuery("")}>
+                  <X />
+                </IconButton>
+              )}
+              {voice.supported && (
+                <IconButton label="Search by voice" className="fr-search__mic" aria-pressed={voice.listening} onClick={voice.start}>
+                  <Mic />
+                </IconButton>
+              )}
+            </div>
+            {sections.length > 1 && (
+              <div className="fr-chips" role="toolbar" aria-label="Menu sections">
+                {visibleSections.map((s) => (
+                  <button key={s.id} type="button" className="fr-chip" aria-current={s.id === activeSection} onClick={() => scrollToSection(s.id)}>
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div role="radiogroup" aria-label="Diet" className="fr-seg">
+            {[
+              ["all", "All", null],
+              ["veg", "Veg", <DietMark key="v" veg />],
+              ["nonveg", "Non-Veg", <DietMark key="n" veg={false} />],
+            ].map(([value, label, icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={effectiveDiet === value}
+                disabled={vegMode && value !== "veg"}
+                title={vegMode && value !== "veg" ? "Veg mode is on" : undefined}
+                onClick={() => setDiet(value)}
+              >
+                {icon}
+                {label}
               </button>
             ))}
           </div>
-        )}
-      </div>
 
-      <div role="radiogroup" aria-label="Diet" className="fr-seg">
-        {[
-          ["all", "All", null],
-          ["veg", "Veg", <DietMark key="v" veg />],
-          ["nonveg", "Non-Veg", <DietMark key="n" veg={false} />],
-        ].map(([value, label, icon]) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={effectiveDiet === value}
-            disabled={vegMode && value !== "veg"}
-            title={vegMode && value !== "veg" ? "Veg mode is on" : undefined}
-            onClick={() => setDiet(value)}
-          >
-            {icon}
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="fr-sections">
-        {loading ? (
-          <>
-            <SkeletonFoodItemCard />
-            <SkeletonFoodItemCard />
-            <SkeletonFoodItemCard />
-          </>
-        ) : menu.status === "error" ? (
-          <ErrorState title="The menu didn't load" onRetry={menu.reload} />
-        ) : visibleSections.length === 0 ? (
-          <p className="fr-empty">No dishes match your filters.</p>
-        ) : (
-          visibleSections.map((section) => (
-            <section key={section.id} id={`fr-sec-${section.id}`} className="fr-section" aria-labelledby={`fr-h-${section.id}`}>
-              <div className="fr-section__head">
-                <h2 id={`fr-h-${section.id}`}>{section.name}</h2>
-                <span>
-                  {section.items.length} item{section.items.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              <div className="fr-grid">
-                {section.items.map((dish) => (
-                  <DishCard
-                    key={dish.id}
-                    dish={dish}
-                    quantity={cart.dishQuantity(dish.id)}
-                    onAdd={() => onAddTap(dish)}
-                    onIncrement={() => onIncrement(dish)}
-                    onDecrement={() => onDecrement(dish)}
-                    onOpen={() => setSheetDish(dish)}
-                  />
-                ))}
-              </div>
-            </section>
-          ))
-        )}
+          <div className="fr-sections">
+            {loading ? (
+              <>
+                <SkeletonFoodItemCard />
+                <SkeletonFoodItemCard />
+                <SkeletonFoodItemCard />
+              </>
+            ) : menu.status === "error" ? (
+              <ErrorState title="The menu didn't load" onRetry={menu.reload} />
+            ) : visibleSections.length === 0 ? (
+              <p className="fr-empty">No dishes match your filters.</p>
+            ) : (
+              visibleSections.map((section) => (
+                <section key={section.id} id={`fr-sec-${section.id}`} className="fr-section" aria-labelledby={`fr-h-${section.id}`}>
+                  <div className="fr-section__head">
+                    <h2 id={`fr-h-${section.id}`}>{section.name}</h2>
+                    <span>
+                      {section.items.length} item{section.items.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <div className="fr-grid">
+                    {section.items.map((dish) => (
+                      <DishCard
+                        key={dish.id}
+                        dish={dish}
+                        quantity={cart.dishQuantity(dish.id)}
+                        onAdd={() => onAddTap(dish)}
+                        onIncrement={() => onIncrement(dish)}
+                        onDecrement={() => onDecrement(dish)}
+                        onOpen={() => setSheetDish(dish)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))
+            )}
+          </div>
+        </div>
+        <CartPanel cart={cart} onCheckout={() => navigate("/food/user/cart")} />
       </div>
 
       {visibleSections.length > 1 && (

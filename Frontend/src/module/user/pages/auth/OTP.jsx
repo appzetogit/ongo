@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, Loader2 } from "lucide-react"
-import AnimatedPage from "../../components/AnimatedPage"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
 import { authAPI } from "@/lib/api"
 import { setAuthData as setUserAuthData } from "@/lib/utils/auth"
+import loginBanner from "@/assets/loginbanner.png"
+import { takeReturnTo } from "./returnTo"
+import "./auth.css"
 
 export default function OTP() {
   const navigate = useNavigate()
@@ -82,10 +82,18 @@ export default function OTP() {
   }, [showNameInput])
 
   const handleChange = (index, value) => {
-    // Only allow digits
-    if (value && !/^\d$/.test(value)) {
+    // Typing in a filled box replaces its digit; a phone filling in the whole
+    // SMS code puts all of it in one box, so spread it across them.
+    const digits = value.replace(/\D/g, "")
+    if (value && !digits) return
+    if (digits.length >= 6) {
+      const filled = digits.slice(0, 6).split("")
+      setOtp(filled)
+      setError("")
+      if (!showNameInput) handleVerify(filled.join(""))
       return
     }
+    value = digits.length > 1 ? digits.replace(otp[index], "").slice(-1) || otp[index] : digits
 
     const newOtp = [...otp]
     newOtp[index] = value
@@ -211,10 +219,8 @@ export default function OTP() {
 
       setSuccess(true)
 
-      // Redirect to user home after short delay
-      setTimeout(() => {
-        navigate("/food/user")
-      }, 500)
+      // Back to the page that asked for sign-in (the cart, say), after a short delay
+      setTimeout(() => navigate(takeReturnTo(), { replace: true }), 500)
     } catch (err) {
       const message =
         err?.response?.data?.message ||
@@ -222,6 +228,10 @@ export default function OTP() {
         err?.message ||
         "Failed to verify OTP. Please try again."
       setError(message)
+      // Empty the boxes so the right code can be typed straight away; the
+      // focus waits until they are enabled again.
+      setOtp(["", "", "", "", "", ""])
+      setTimeout(() => inputRefs.current[0]?.focus(), 50)
     } finally {
       setIsLoading(false)
     }
@@ -275,10 +285,8 @@ export default function OTP() {
 
       setSuccess(true)
 
-      // Redirect to user home after short delay
-      setTimeout(() => {
-        navigate("/food/user")
-      }, 500)
+      // Back to the page that asked for sign-in (the cart, say), after a short delay
+      setTimeout(() => navigate(takeReturnTo(), { replace: true }), 500)
     } catch (err) {
       const message =
         err?.response?.data?.message ||
@@ -339,99 +347,84 @@ export default function OTP() {
     return null
   }
 
+  const channel = contactType === "email" ? "email" : "SMS"
+
   return (
-    <AnimatedPage className="min-h-screen bg-white dark:bg-[#0a0a0a] flex flex-col">
-      {/* Header */}
-      <div className="relative flex items-center justify-center py-4 px-4 md:py-6 md:px-6 lg:px-8 border-b border-gray-200 dark:border-gray-800">
-        <button
-          onClick={() => navigate("/food/user/auth/sign-in")}
-          className="absolute left-4 md:left-6 lg:left-8 top-1/2 -translate-y-1/2 hover:opacity-70 transition-opacity"
-          aria-label="Go back"
-        >
-          <ArrowLeft className="h-5 w-5 md:h-6 md:w-6 text-black dark:text-white" />
-        </button>
-        <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-black dark:text-white">OTP Verification</h1>
+    <main className="au">
+      <div className="au-art" aria-hidden="true">
+        <img src={loginBanner} alt="" />
       </div>
 
-      {/* Main Content */}
-      <div className="flex flex-col justify-center px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 pt-8 sm:pt-12 md:pt-16 lg:pt-20 pb-12 sm:pb-16 md:pb-20">
-        <div className="max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl mx-auto w-full space-y-8 md:space-y-10 lg:space-y-12">
-          {/* Message */}
-          <div className="text-center space-y-2 md:space-y-3">
-            <p className="text-base md:text-lg lg:text-xl text-black dark:text-white">
-              {showNameInput
-                ? "You're almost done! Please tell us your name to complete registration."
-                : contactType === "email"
-                  ? "We have sent a verification code to"
-                  : "We have sent a verification code to"}
-            </p>
-            {!showNameInput && (
-              <p className="text-base md:text-lg lg:text-xl text-black dark:text-white font-medium">
-                {contactInfo}
-              </p>
-            )}
-          </div>
+      <div className="au-panel">
+        <div className="au-form">
+          <button type="button" className="au-back" onClick={() => navigate("/food/user/auth/sign-in")}>
+            <ArrowLeft aria-hidden="true" />
+            Change {contactType === "email" ? "email" : "number"}
+          </button>
 
-          {/* Error message */}
+          <header className="au-title">
+            <h1>{showNameInput ? "What's your name?" : "Enter the code"}</h1>
+            <p>
+              {showNameInput ? (
+                "Last step. We use it for your orders."
+              ) : (
+                <>
+                  We sent a 6-digit code to <b>{contactInfo}</b>
+                </>
+              )}
+            </p>
+          </header>
+
           {error && (
-            <p className="text-sm text-red-500 text-center">
+            <p className="au-error" role="alert">
               {error}
             </p>
           )}
 
-          {/* OTP Input Fields */}
-          {!showNameInput && (
+          {!showNameInput ? (
             <>
-              <div className="flex justify-center gap-2 sm:gap-3 md:gap-4 lg:gap-5">
+              <div className="au-otp" role="group" aria-label="6-digit code">
                 {otp.map((digit, index) => (
-                  <Input
+                  <input
                     key={index}
                     ref={(el) => (inputRefs.current[index] = el)}
                     type="text"
                     inputMode="numeric"
-                    maxLength={1}
+                    maxLength={6}
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
+                    aria-label={`Digit ${index + 1}`}
                     value={digit}
                     onChange={(e) => handleChange(index, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={index === 0 ? handlePaste : undefined}
                     disabled={isLoading}
-                    className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-18 lg:h-18 text-center text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold p-0 border-2 border-black dark:border-gray-600 rounded-lg focus-visible:ring-2 focus-visible:ring-black focus-visible:border-black dark:focus-visible:border-white bg-white dark:bg-[#1a1a1a] text-black dark:text-white transition-all"
                   />
                 ))}
               </div>
-
-              {/* Resend Section */}
-              <div className="text-center space-y-1 md:space-y-2">
-                <p className="text-sm md:text-base text-black dark:text-white">
-                  Didn't get the {contactType === "email" ? "email" : "SMS"}?
-                </p>
-                {resendTimer > 0 ? (
-                  <p className="text-sm md:text-base text-gray-500 dark:text-gray-400">
-                    Resend {contactType === "email" ? "email" : "SMS"} in {resendTimer}s
-                  </p>
+              <p className="au-resend">
+                {isLoading ? (
+                  <Loader2 className="animate-spin" aria-label="Checking the code" />
+                ) : resendTimer > 0 ? (
+                  <>Didn&apos;t get the {channel}? Resend in {resendTimer}s</>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={handleResend}
-                    disabled={isLoading}
-                    className="text-sm md:text-base text-black hover:underline dark:text-white disabled:opacity-50 transition-colors font-bold"
-                  >
-                    Resend {contactType === "email" ? "email" : "SMS"}
+                  <button type="button" onClick={handleResend}>
+                    Resend {channel}
                   </button>
                 )}
-              </div>
+              </p>
             </>
-          )}
-
-          {/* Name Input (shown only after OTP verified and user is new) */}
-          {showNameInput && (
-            <div className="space-y-4 md:space-y-5">
-              <div className="space-y-2">
-                <label className="block text-sm md:text-base font-medium text-black dark:text-white text-left">
-                  Full name
-                </label>
-                <Input
-                  type="text"
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                handleSubmitName()
+              }}
+            >
+              <div className="au-field">
+                <label htmlFor="otp-name">Full name</label>
+                <input
+                  id="otp-name"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value)
@@ -439,45 +432,21 @@ export default function OTP() {
                   }}
                   disabled={isLoading}
                   placeholder="Enter your name"
-                  className={`h-11 md:h-14 text-base md:text-lg border-2 ${nameError ? "border-red-500" : "border-gray-300 dark:border-gray-700"
-                    } bg-white dark:bg-[#1a1a1a] text-black dark:text-white rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-black`}
+                  aria-invalid={Boolean(nameError)}
                 />
                 {nameError && (
-                  <p className="text-xs md:text-sm text-red-500 text-left">
+                  <p className="au-error" role="alert">
                     {nameError}
                   </p>
                 )}
               </div>
-
-              <Button
-                onClick={handleSubmitName}
-                disabled={isLoading}
-                className="w-full h-11 md:h-14 bg-black hover:bg-zinc-800 text-white font-semibold text-base md:text-lg rounded-lg transition-all hover:shadow-lg active:scale-[0.98]"
-              >
-                {isLoading ? "Continuing..." : "Continue"}
-              </Button>
-            </div>
-          )}
-
-          {/* Loading Spinner */}
-          {isLoading && !showNameInput && (
-            <div className="flex justify-center pt-4">
-              <Loader2 className="h-6 w-6 text-black dark:text-white animate-spin" />
-            </div>
+              <button type="submit" className="au-submit" disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin" aria-label="Please wait" /> : "Continue"}
+              </button>
+            </form>
           )}
         </div>
       </div>
-
-      {/* Go back to login methods */}
-      <div className="pt-4 md:pt-6 mt-auto px-6 md:px-8 lg:px-12 text-center pb-8 md:pb-12">
-        <button
-          type="button"
-          onClick={() => navigate("/food/user/auth/sign-in")}
-          className="text-sm md:text-base text-black hover:underline dark:text-white transition-colors font-bold"
-        >
-          Go back to login methods
-        </button>
-      </div>
-    </AnimatedPage>
+    </main>
   )
 }
