@@ -9,20 +9,14 @@ import {
   IndianRupee,
   Leaf,
   MapPin,
-  Minus,
-  Plus,
   Search,
   ShoppingBag,
-  Star,
-  Timer,
   UtensilsCrossed,
   Zap,
 } from "lucide-react"
 import { useProfile } from "../../context/ProfileContext"
 import { useCart } from "../../context/CartContext"
 import { useLocationSelector } from "../../components/UserLayout"
-import { useLocation as useUserLocation } from "../../hooks/useLocation"
-import { useZone } from "../../hooks/useZone"
 import {
   AppBar,
   BottomSheet,
@@ -38,7 +32,9 @@ import {
   usePrefersReducedMotion,
 } from "../index"
 import { restaurantPath, toCartItem } from "../data/catalog"
+import { useDeliveryZone } from "../data/useDeliveryZone"
 import { useFoodHome } from "../data/useFoodHome"
+import { DishCard, RestaurantRow } from "./foodCards"
 import "./home.css"
 
 /**
@@ -55,7 +51,6 @@ import "./home.css"
  * web card uses the menu and cover photos the list already returns instead.
  */
 
-const HEADER_RANGE = 315 - 26 - 8 // banner - overlap - collapsed top padding
 const FALLBACK_HINTS = ["dishes"] // the app's own fallback when there are no categories
 const listTitle = (count) => `${count} RESTAURANTS DELIVERING TO YOU`
 
@@ -97,7 +92,6 @@ const QUICK_PILLS = [
 ]
 
 const STORE99_PATH = "/food/user/under-250" // until Phase 5 builds the 99 Store
-const rupees = (n) => `₹${Math.round(Number(n) || 0)}`
 
 const categoryMatcher = (selected) => {
   if (!selected || selected === "All" || selected === "More") return () => true
@@ -120,8 +114,12 @@ function useCollapseProgress(rootRef) {
     let frame = 0
     const update = () => {
       frame = 0
-      const t = Math.min(1, Math.max(0, window.scrollY / HEADER_RANGE))
-      rootRef.current?.style.setProperty("--t", t.toFixed(3))
+      const root = rootRef.current
+      // Banner height follows the screen width, so measure it: the header is
+      // collapsed once the banner, less its overlap and top gap, has gone by.
+      const range = Math.max(1, (root?.firstElementChild?.offsetHeight || 0) - 34)
+      const t = Math.min(1, Math.max(0, window.scrollY / range))
+      root?.style.setProperty("--t", t.toFixed(3))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -227,31 +225,6 @@ function SectionHead({ title, onViewAll }) {
   )
 }
 
-function MiniQty({ quantity, onAdd, onIncrement, onDecrement, name }) {
-  if (quantity <= 0) {
-    return (
-      <span className="fh-miniqty">
-        <button type="button" onClick={onAdd} aria-label={`Add ${name}`}>
-          <Plus aria-hidden="true" />
-        </button>
-      </span>
-    )
-  }
-  return (
-    <span className="fh-miniqty fh-miniqty--active" role="group" aria-label={`${name} quantity`}>
-      <button type="button" onClick={onDecrement} aria-label={`Remove one ${name}`}>
-        <Minus aria-hidden="true" />
-      </button>
-      <output key={quantity} aria-live="polite">
-        {quantity}
-      </output>
-      <button type="button" onClick={onIncrement} aria-label={`Add one more ${name}`}>
-        <Plus aria-hidden="true" />
-      </button>
-    </span>
-  )
-}
-
 function Store99Section({ foods, status, quantityOf, onAdd, onChange, onOpenFood, onViewAll }) {
   if (status === "loading") return <SkeletonBanner height={140} />
   if (!foods.length) return null
@@ -274,82 +247,11 @@ function Store99Section({ foods, status, quantityOf, onAdd, onChange, onOpenFood
         </button>
       </div>
       <div className="fh-99grid">
-        {foods.map((food) => {
-          const qty = quantityOf(food.id)
-          return (
-            <article key={food.id} className="fh-99card">
-              <span onClick={() => onOpenFood(food)}>
-                <SmartImage src={food.image} alt={food.name} category="food" className="fh-99card__img" />
-              </span>
-              {food.rating > 0 && (
-                <span className="fh-99card__rating">
-                  <Star aria-hidden="true" />
-                  {food.rating.toFixed(1)}
-                </span>
-              )}
-              <span className="fh-99card__add">
-                <MiniQty
-                  name={food.name}
-                  quantity={qty}
-                  onAdd={() => onAdd(food)}
-                  onIncrement={() => onChange(food, qty + 1)}
-                  onDecrement={() => onChange(food, qty - 1)}
-                />
-              </span>
-              <div className="fh-99card__body">
-                <h3 className="fh-99card__name">{food.name}</h3>
-                <div className="fh-99card__meta">
-                  <span className="fh-99card__price">{rupees(food.price)}</span>
-                  {food.prepTime && (
-                    <span className="fh-99card__time">
-                      <Timer aria-hidden="true" />
-                      {/\d$/.test(food.prepTime) ? `${food.prepTime} min` : food.prepTime}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </article>
-          )
-        })}
+        {foods.map((food) => (
+          <DishCard key={food.id} food={food} quantity={quantityOf(food.id)} onAdd={onAdd} onChange={onChange} onOpen={onOpenFood} />
+        ))}
       </div>
     </section>
-  )
-}
-
-function NearYou({ restaurants, onOpen }) {
-  return (
-    <div className="fh-scroll fh-near">
-      {restaurants.map((r) => {
-        const info = [
-          r.priceForOne > 0 && `${rupees(r.priceForOne)} for one`,
-          r.isFreeDelivery || r.deliveryFee === 0 ? "Free Delivery" : r.deliveryFee > 0 ? `${rupees(r.deliveryFee)} Delivery` : null,
-          r.tags[0],
-        ]
-          .filter(Boolean)
-          .join(" • ")
-        return (
-          <button key={r.id} type="button" className="fh-near__card" onClick={() => onOpen(r)}>
-            <span className="fh-near__media">
-              <SmartImage src={r.imageUrl} alt="" />
-              {r.deliveryTime && <span className="fh-near__time">{r.deliveryTime}</span>}
-              <span className="fh-near__logo">
-                <SmartImage src={r.imageUrl} alt="" />
-              </span>
-            </span>
-            <span className="fh-near__row">
-              <span className="fh-near__name">{r.name}</span>
-              {r.rating > 0 && (
-                <span className="fh-near__rating">
-                  <Star aria-hidden="true" />
-                  {r.rating.toFixed(1)}
-                </span>
-              )}
-            </span>
-            {info && <span className="fh-near__info">{info}</span>}
-          </button>
-        )
-      })}
-    </div>
   )
 }
 
@@ -454,24 +356,9 @@ export default function FoodHome() {
   const { vegMode, setVegMode, getDefaultAddress, userProfile } = useProfile()
   const { cart, itemCount = 0, total = 0, lastAddEvent, addToCart, updateQuantity, removeFromCart, getCartItem, clearCart } = useCart()
   const { openLocationSelector } = useLocationSelector()
-  const { location, loading: locating } = useUserLocation()
-
-  const lat = Number(location?.latitude)
-  const lng = Number(location?.longitude)
   // Scope the page to the customer's delivery zone, as the classic home does.
-  // With no location yet there is no zone to wait for.
-  const { zoneId, zoneStatus, isOutOfService } = useZone(location)
-  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)
-  // Wait for the zone once we know where the customer is -- but never for
-  // more than 4s, so a failed lookup can't leave the page empty.
-  const [zoneWaitOver, setZoneWaitOver] = useState(false)
-  useEffect(() => {
-    if ((!hasCoords && !locating) || zoneId) return undefined
-    const t = setTimeout(() => setZoneWaitOver(true), 4000)
-    return () => clearTimeout(t)
-  }, [hasCoords, locating, zoneId])
-  const zoneReady = (!hasCoords && !locating) || Boolean(zoneId) || zoneStatus === "OUT_OF_SERVICE" || zoneWaitOver
-  const home = useFoodHome({ lat, lng, zoneId: isOutOfService ? null : zoneId, zoneReady })
+  const { location, lat, lng, zoneId, zoneReady, isOutOfService } = useDeliveryZone()
+  const home = useFoodHome({ lat, lng, zoneId, zoneReady })
 
   const [category, setCategory] = useState("All")
   const [pendingFood, setPendingFood] = useState(null)
@@ -543,6 +430,9 @@ export default function FoodHome() {
     if (pill.id === "veg") return setVegMode(true)
     setParams({ filter: pill.id })
   }
+  // The same artwork is often set for both carousels; show it once.
+  const promoImages = new Set(home.promoBanners.data.map((b) => b.imageUrl))
+  const store99Banners = home.store99Banners.data.filter((b) => !promoImages.has(b.imageUrl))
   const activePill = QUICK_PILLS.find((p) => p.id === params.get("filter") && p.filter)
 
   const cartBar = (
@@ -614,7 +504,7 @@ export default function FoodHome() {
         {isOutOfService && (
           <div className="fh-zone" role="status">
             <b>We don&apos;t deliver to this location yet</b>
-            <span>You can browse, but orders need an address inside a Ongo delivery area.</span>
+            <span>You can browse, but orders need an address inside an Ongo delivery area.</span>
             <Button size="md" block={false} onClick={openLocationSelector}>
               Change location
             </Button>
@@ -632,7 +522,7 @@ export default function FoodHome() {
 
         <section className="fh-section" aria-label="Restaurants near you">
           <SectionHead title="RESTAURANTS NEAR YOU" onViewAll={toSearch} />
-          {loadingRestaurants ? <SkeletonBanner height={180} /> : nearYou.length > 0 && <NearYou restaurants={nearYou} onOpen={openRestaurant} />}
+          {loadingRestaurants ? <SkeletonBanner height={180} /> : nearYou.length > 0 && <RestaurantRow restaurants={nearYou} onOpen={openRestaurant} />}
         </section>
 
         {home.promoBanners.data.length > 0 && (
@@ -647,8 +537,8 @@ export default function FoodHome() {
           />
         )}
 
-        {home.store99Banners.data.length > 0 && (
-          <PromoCarousel label="99 Store offers" banners={home.store99Banners.data} onSelect={() => navigate(STORE99_PATH)} />
+        {store99Banners.length > 0 && (
+          <PromoCarousel label="99 Store offers" banners={store99Banners} onSelect={() => navigate(STORE99_PATH)} />
         )}
 
         <section className="fh-section" aria-label="Popular brands">

@@ -409,6 +409,7 @@
 .mv-promo__track::-webkit-scrollbar { display: none; }
 .mv-promo__slide {
   flex: 0 0 90%;
+  aspect-ratio: 7 / 4;
   padding: 0;
   border: 0;
   border-radius: 16px;

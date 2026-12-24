@@ -20,6 +20,8 @@ const FoodRestaurant = lazyRoute(() => import("../design/screens/FoodRestaurant"
 const FoodSearch = lazyRoute(() => import("../design/screens/FoodSearch"))
 const FoodCart = lazyRoute(() => import("../design/screens/FoodCart"))
 const FoodTracking = lazyRoute(() => import("../design/screens/FoodTracking"))
+const FoodStore99 = lazyRoute(() => import("../design/screens/FoodStore99"))
+const FoodOffers = lazyRoute(() => import("../design/screens/FoodOffers"))
 const FoodOrders = lazyRoute(() => import("../design/screens/FoodOrders"))
 const FoodProfile = lazyRoute(() => import("../design/screens/FoodProfile"))
 const FoodEditProfile = lazyRoute(() => import("../design/screens/FoodEditProfile"))
@@ -137,7 +139,7 @@ export default function UserRouter() {
         <Route path="in-mart/explore/upto50" element={<InMartExplore50 />} />
         <Route path="in-mart/explore/near-rated" element={<InMartExploreNear />} />
         <Route path="in-mart/coffee" element={<Coffee />} />
-        <Route path="under-250" element={<Under250 />} />
+        <Route path="under-250" element={nextShell ? <RouteSuspense fallback={null}><FoodStore99 /></RouteSuspense> : <Under250 />} />
         <Route path="category/:category" element={<CategoryPage />} />
         <Route path="restaurants" element={<Restaurants />} />
         <Route path="restaurants/:slug" element={nextShell ? <RouteSuspense fallback={null}><FoodRestaurant /></RouteSuspense> : <RestaurantDetails />} />
@@ -202,7 +204,7 @@ export default function UserRouter() {
         />
 
         {/* Offers */}
-        <Route path="offers" element={<Offers />} />
+        <Route path="offers" element={nextShell ? <RouteSuspense fallback={null}><FoodOffers /></RouteSuspense> : <Offers />} />
 
         {/* Gourmet */}
         <Route path="gourmet" element={<Gourmet />} />

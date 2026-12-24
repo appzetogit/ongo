@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from "react"
-import { useNavigate, Link } from "react-router-dom"
+import { useNavigate, useSearchParams, Link } from "react-router-dom"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Search,
@@ -33,6 +33,10 @@ import { useSearchOverlay, useLocationSelector } from "../components/UserLayout"
 import { useProfile } from "../context/ProfileContext"
 import api from "@/lib/api"
 import inmartAPI from "@/lib/api/inmartAPI"
+import { loadMartSeed, readCachedMartSeed } from "../design/martSeed"
+import { martDefaultSeed } from "../design/tokens.generated"
+import { isHex } from "../design/color"
+import { SmartImage } from "../design/components/media"
 import PageNavbar from "../components/PageNavbar"
 import AddToCartButton from "../components/AddToCartButton"
 import promoBanner from "@/assets/inmart/promo_banner.png"
@@ -720,7 +724,7 @@ const InMartSearchOverlay = ({ isOpen, onClose, allProducts, searchCategories, t
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder='Search products or categories...'
-            className="w-full h-12 pl-4 pr-12 bg-gray-50 dark:bg-white/5 border border-transparent focus:border-[#E7D1FF] rounded-2xl outline-none text-base font-medium transition-all"
+            className="w-full h-12 pl-4 pr-12 bg-gray-50 dark:bg-white/5 border border-transparent focus:border-gray-300 rounded-2xl outline-none text-base font-medium transition-all"
           />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {searchTerm && (
@@ -936,11 +940,19 @@ export default function InMart() {
     fetchInMartData()
   }, [])
 
+  // The Mart colour the operator set in Admin, as the rest of the Mart shell uses.
+  const [martColor, setMartColor] = useState(() => readCachedMartSeed() || martDefaultSeed)
+  useEffect(() => {
+    let alive = true
+    loadMartSeed().then((seed) => alive && isHex(seed) && setMartColor(seed))
+    return () => { alive = false }
+  }, [])
+
   const iconMap = { ShoppingBag, Home, Gamepad2, Apple, Headphones, Smartphone, Sparkles, Shirt, Coffee, Compass };
 
   const categoriesData = useMemo(() => {
     const base = [
-      { id: "all", name: "All", icon: ShoppingBag, color: "#8B5CF6", themeColor: "#D3AEFE", slug: "all" }
+      { id: "all", name: "All", icon: ShoppingBag, color: martColor, themeColor: martColor, slug: "all" }
     ];
 
     if (!apiData.navigation || apiData.navigation.length === 0) return base;
@@ -949,8 +961,9 @@ export default function InMart() {
       id: n._id,
       name: n.name,
       icon: iconMap[n.icon] || ShoppingBag,
-      themeColor: n.themeColor || "#D3AEFE",
-      color: n.themeColor || "#8B5CF6",
+      image: n.image,
+      themeColor: n.themeColor || martColor,
+      color: n.themeColor || martColor,
       slug: n.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       targetType: n.targetType,
       targetId: n.targetId,
@@ -958,7 +971,7 @@ export default function InMart() {
     }));
 
     return [...base, ...dynamic];
-  }, [apiData.navigation]);
+  }, [apiData.navigation, martColor]);
 
   // Fetch inline products when active category changes
   useEffect(() => {
@@ -992,10 +1005,9 @@ export default function InMart() {
 
   const activeCategoryData = useMemo(() => {
     const found = categoriesData.find(cat => cat.name === activeCategory);
-    return found || categoriesData[0] || { color: "#8B5CF6", themeColor: "#D3AEFE" };
+    return found || categoriesData[0];
   }, [activeCategory, categoriesData]);
 
-  const [showSplash, setShowSplash] = useState(true)
   const [isVoiceSearchOpen, setIsVoiceSearchOpen] = useState(false)
   const [isInMartSearchOpen, setIsInMartSearchOpen] = useState(false)
 
@@ -1062,15 +1074,6 @@ export default function InMart() {
   }, [apiData.allCategories]);
   const { userProfile, addresses } = useProfile()
   const defaultAddress = addresses?.find(a => a.isDefault) || addresses?.[0] || { addressLine1: "Detecting Location..." }
-
-  useEffect(() => {
-    // Hide splash after 2.5 seconds
-    const timer = setTimeout(() => {
-      setShowSplash(false)
-    }, 2500)
-    return () => clearTimeout(timer)
-  }, [])
-
 
   // Zepto-style rotating placeholder
   const placeholderItems = useMemo(() => [
@@ -1140,6 +1143,15 @@ export default function InMart() {
   }, [])
 
 
+  // The desktop top bar's search lands here with ?search=1.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const searchRequested = searchParams.get("search") === "1"
+  useEffect(() => {
+    if (!searchRequested) return
+    setIsInMartSearchOpen(true)
+    setSearchParams({}, { replace: true })
+  }, [searchRequested, setSearchParams])
+
   const handleSearchFocus = useCallback(() => {
     setIsInMartSearchOpen(true)
   }, [])
@@ -1148,113 +1160,6 @@ export default function InMart() {
 
   return (
     <>
-      <AnimatePresence>
-        {showSplash && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              transition: { duration: 0.5, ease: "easeInOut" }
-            }}
-            className="fixed inset-0 z-[10001] bg-[#8B5CF6] flex flex-col items-center justify-center p-6"
-          >
-            {/* Top Section: Animated M Logo (Midway between top and middle) */}
-            <div className="absolute top-[25%] -translate-y-1/2 flex flex-col items-center">
-              <div className="relative">
-                <motion.div
-                  initial={{ scale: 0.3, opacity: 0, rotate: -20 }}
-                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 260,
-                    damping: 20,
-                    delay: 0.1
-                  }}
-                  className="relative"
-                >
-                  {/* Custom SVG for Swiggy-like Pin Shape */}
-                  <svg width="150" height="150" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-2xl">
-                    <path
-                      d="M50 0C22.3858 0 0 22.3858 0 50C0 67.4552 9.42149 82.6826 23.5113 91.0776L50 100L76.4887 91.0776C90.5785 82.6826 100 67.4552 100 50C100 22.3858 77.6142 0 50 0Z"
-                      fill="white"
-                    />
-                    <text
-                      x="50"
-                      y="62"
-                      textAnchor="middle"
-                      fill="#8B5CF6"
-                      fontSize="55"
-                      fontWeight="1000"
-                      fontStyle="italic"
-                      className="select-none"
-                      style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
-                    >
-                      M
-                    </text>
-                  </svg>
-
-                  {/* Glow Effect */}
-                  <motion.div
-                    animate={{
-                      scale: [1, 1.2, 1],
-                      opacity: [0.1, 0.3, 0.1]
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                    className="absolute inset-0 bg-white rounded-full blur-3xl -z-10"
-                  />
-                </motion.div>
-              </div>
-            </div>
-
-            {/* Middle Section: Branding (Middle of page) */}
-            <div className="absolute top-1/2 -translate-y-1/2 flex flex-col items-center text-white/90">
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="text-4xl sm:text-5xl lg:text-6xl font-[1000] italic tracking-tightest uppercase"
-              >
-                Hibermart
-              </motion.div>
-            </div>
-
-            {/* Bottom Section: Tagline */}
-            <motion.div
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
-              className="absolute bottom-16 flex flex-col items-center"
-            >
-              <h2 className="text-white text-3xl sm:text-4xl font-[1000] italic tracking-tightest uppercase text-center drop-shadow-lg">
-                Freshness at <br />
-                <span className="text-white/90">your doorstep</span>
-              </h2>
-              <div className="flex gap-1.5 mt-6">
-                <motion.div
-                  animate={{ scale: [1, 1.5, 1] }}
-                  transition={{ duration: 1, repeat: Infinity, delay: 0 }}
-                  className="w-2 h-2 bg-white rounded-full"
-                />
-                <motion.div
-                  animate={{ scale: [1, 1.5, 1] }}
-                  transition={{ duration: 1, repeat: Infinity, delay: 0.2 }}
-                  className="w-2 h-2 bg-white/60 rounded-full"
-                />
-                <motion.div
-                  animate={{ scale: [1, 1.5, 1] }}
-                  transition={{ duration: 1, repeat: Infinity, delay: 0.4 }}
-                  className="w-2 h-2 bg-white/30 rounded-full"
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <AnimatedPage
         className="bg-white dark:bg-[#0a0a0a] scrollbar-hide"
         style={{
@@ -1274,14 +1179,14 @@ export default function InMart() {
         </style>
         {/* Unified Navbar & Hero Section */}
         <div
-          className="relative w-full overflow-hidden lg:min-h-[35vh] md:pt-4 transition-colors duration-500 ease-in-out"
+          className="relative w-full overflow-hidden md:pt-4 transition-colors duration-500 ease-in-out"
           style={{
-            background: `linear-gradient(180deg, ${activeCategoryData.themeColor} 0%, ${activeCategoryData.themeColor}33 100%)`
+            background: `linear-gradient(180deg, ${activeCategoryData.themeColor}40 0%, ${activeCategoryData.themeColor}12 100%)`
           }}
         >
 
           {/* Navbar */}
-          <div className="relative z-20 pt-1 sm:pt-3 lg:pt-4">
+          <div className="mart-navbar relative z-20 pt-1 sm:pt-3 lg:pt-4">
             <PageNavbar
               textColor="black"
               zIndex={20}
@@ -1305,7 +1210,7 @@ export default function InMart() {
           )}
 
           {/* Hero Section with Search */}
-          <section className="relative z-20 w-full px-4 sm:px-6 lg:px-8 xl:px-12 mt-4 sm:mt-6 md:mt-8 py-4 sm:py-8">
+          <section className="mart-search relative z-20 w-full px-4 sm:px-6 lg:px-8 xl:px-12 mt-2 sm:mt-4 py-3 sm:py-4">
             <div className="max-w-7xl lg:max-w-[1400px] xl:max-w-[1600px] mx-auto">
               <div className="relative w-full overflow-hidden">
                 <div className="flex items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6">
@@ -1314,14 +1219,14 @@ export default function InMart() {
                     className="relative flex-1 group cursor-pointer"
                     onClick={() => setIsInMartSearchOpen(true)}
                   >
-                    <Search className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-gray-400 group-hover:text-[#8B5CF6] transition-colors w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.5} />
-                    <div className="w-full h-12 sm:h-14 md:h-16 bg-white dark:bg-[#1a1a1a] border-2 border-transparent group-hover:border-[#E7D1FF] rounded-2xl sm:rounded-[1.25rem] pl-12 sm:pl-14 pr-12 flex items-center shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
+                    <Search className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-gray-400 group-hover:text-gray-600 transition-colors w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.5} />
+                    <div className="w-full h-12 sm:h-14 md:h-16 bg-white dark:bg-[#1a1a1a] border-2 border-transparent group-hover:border-gray-200 rounded-2xl sm:rounded-[1.25rem] pl-12 sm:pl-14 pr-12 flex items-center shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
                       <span className="text-gray-400 dark:text-gray-500 text-sm sm:text-base md:text-lg font-medium select-none truncate">
                         {placeholderItems[placeholderIndex]}
                       </span>
                     </div>
                     <Mic
-                      className="absolute right-4 sm:right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#8B5CF6] transition-colors w-5 h-5 sm:w-6 sm:h-6 cursor-pointer z-10"
+                      className="absolute right-4 sm:right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors w-5 h-5 sm:w-6 sm:h-6 cursor-pointer z-10"
                       strokeWidth={2.5}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1330,20 +1235,6 @@ export default function InMart() {
                     />
                   </div>
 
-                  {/* Trending Deals Toggle - Hidden on mobile, shown on md+ */}
-                  <motion.button
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="hidden md:flex flex-shrink-0 h-14 md:h-16 px-6 lg:px-8 rounded-2xl sm:rounded-[1.25rem] bg-white dark:bg-[#1a1a1a] shadow-[0_4px_20px_rgba(0,0,0,0.04)] items-center gap-3 border-2 border-transparent hover:border-[#FFEDEB] transition-all"
-                  >
-                    <div className="p-2 bg-[#FFEDEB] dark:bg-[#FFEDEB]/10 rounded-xl">
-                      <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF725E]" strokeWidth={2.5} />
-                    </div>
-                    <div className="flex flex-col items-start leading-tight">
-                      <span className="text-[#FF725E] font-black text-[10px] lg:text-xs tracking-tighter uppercase italic">Trending</span>
-                      <span className="text-[#FF725E] font-black text-sm lg:text-xl tracking-tighter uppercase italic">Deals</span>
-                    </div>
-                  </motion.button>
                 </div>
               </div>
             </div>
@@ -1387,7 +1278,7 @@ export default function InMart() {
 
             <div className="max-w-7xl lg:max-w-[1400px] xl:max-w-[1600px] mx-auto relative z-10">
               <div
-                className="flex items-center gap-4 sm:gap-6 md:gap-8 overflow-x-auto scrollbar-hide pb-1 px-4 sm:px-6 lg:px-8 xl:px-12"
+                className="flex items-start gap-2 sm:gap-3 overflow-x-auto scrollbar-hide pb-1 px-4 sm:px-6 lg:px-8 xl:px-12"
                 style={{
                   scrollbarWidth: 'none',
                   msOverflowStyle: 'none',
@@ -1409,24 +1300,21 @@ export default function InMart() {
                           setActiveCategory(cat.name);
                         }
                       }}
-                      className="flex flex-col items-center gap-1 sm:gap-2 group relative pb-3 px-1 transition-all hover:translate-y-[-2px] min-w-[60px] sm:min-w-[80px]"
+                      aria-pressed={isActive}
+                      className="flex flex-shrink-0 flex-col items-center gap-1.5 sm:gap-2 group relative pb-3 w-[76px] sm:w-[100px]"
                     >
                       <div
-                        className="p-2 sm:p-3 transition-all shadow-sm flex items-center justify-center overflow-hidden"
-                        style={{
-                          backgroundColor: isActive ? 'white' : 'transparent',
-                          clipPath: isActive ? 'polygon(50% 0%, 100% 35%, 100% 100%, 0 100%, 0 35%)' : 'none',
-                          borderRadius: isActive ? '0' : '1.2rem'
-                        }}
+                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-white border-2 flex items-center justify-center shadow-sm transition-colors"
+                        style={{ borderColor: isActive ? cat.themeColor : "transparent" }}
                       >
-                        <Icon
-                          className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 mb-[-2px]" // Adjusted for house shape bottom heavy
-                          color={isActive ? cat.themeColor : "black"}
-                          strokeWidth={isActive ? 3.5 : 2.5}
-                        />
+                        {cat.image ? (
+                          <SmartImage src={cat.image} alt="" width="100%" height="100%" />
+                        ) : (
+                          <Icon className="w-6 h-6 sm:w-7 sm:h-7" color={isActive ? cat.themeColor : "#374151"} strokeWidth={2} />
+                        )}
                       </div>
                       <span
-                        className={`text-[10px] sm:text-sm md:text-base font-bold transition-colors whitespace-nowrap text-center ${isActive ? 'opacity-100' : 'text-black opacity-60 group-hover:opacity-100'}`}
+                        className={`text-[11px] sm:text-[13px] leading-tight font-semibold transition-colors text-center line-clamp-2 min-h-[2.5em] ${isActive ? '' : 'text-gray-700 dark:text-gray-200'}`}
                         style={{ color: isActive ? cat.themeColor : undefined }}
                       >
                         {cat.name}
@@ -1452,7 +1340,7 @@ export default function InMart() {
           heroBanners.length > 0 && (
             <section className="relative z-20 w-full px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6 overflow-hidden">
               <div className="max-w-7xl mx-auto relative group">
-                <div className="relative overflow-hidden rounded-2xl sm:rounded-[2.5rem] shadow-2xl border border-purple-100 dark:border-white/10 bg-[#F3E8FF] aspect-[21/9] sm:aspect-[24/10]">
+                <div className="relative overflow-hidden rounded-2xl sm:rounded-[2.5rem] shadow-2xl border border-gray-100 dark:border-white/10 bg-gray-100 aspect-[21/9] sm:aspect-[24/10]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentBannerIndex}
@@ -1692,7 +1580,7 @@ export default function InMart() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="w-full rounded-[2rem] sm:rounded-[3rem] md:rounded-[4rem] overflow-hidden py-8 sm:py-12 md:py-16 px-4 sm:px-8 md:px-12 shadow-xl border border-purple-100/50 relative transition-colors duration-500 ease-in-out"
+              className="w-full rounded-[2rem] sm:rounded-[3rem] md:rounded-[4rem] overflow-hidden py-8 sm:py-12 md:py-16 px-4 sm:px-8 md:px-12 shadow-xl border border-gray-100/50 relative transition-colors duration-500 ease-in-out"
               style={{
                 background: `linear-gradient(180deg, ${activeCategoryData.themeColor}80 0%, ${activeCategoryData.themeColor}40 100%)`,
                 border: `1.5px solid ${activeCategoryData.themeColor}99`

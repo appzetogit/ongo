@@ -128,12 +128,44 @@
   .mv .ft { max-width: 760px; }
 
   /* ---------- Home ---------- */
-  .mv .fh { --fh-banner-h: 380px; padding-top: 16px; padding-bottom: 48px; }
-  .mv .fh-banner { margin: 0 24px; border-radius: 24px; }
-  .mv .fh-search-row,
+  /* Banners sit side by side at the artwork's own shape instead of one very
+     wide strip that cut their text off. */
+  .mv .fh { --fh-overlap: -20px; --fh-collapsed-top: 68px; padding-top: 12px; padding-bottom: 48px; }
+  .mv .fh-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    height: auto;
+    margin: 0 24px;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+    transform: none;
+  }
+  .mv .fh-banner__slide { position: relative; inset: auto; order: 1; flex: 1 1 calc(33% - 20px); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 20px; opacity: 1; }
+  .mv .fh-banner:not(:has(.fh-banner__slide:nth-child(2))) .fh-banner__slide { aspect-ratio: 3 / 1; }
+  .mv .fh-banner:not(:has(.fh-banner__slide:nth-child(2))) .fh-banner__slide img { object-position: 50% 75%; }
+  .mv .fh-banner__shade,
+  .mv .fh-banner__dots { display: none; }
+  .mv .fh-banner__top { position: static; flex: 0 0 100%; padding: 0; }
+  .mv .fh-loc { flex: none; max-width: 480px; color: var(--mv-text); }
+  .mv .fh-loc__sub { color: var(--mv-text-2); }
+
+  /* The top bar already has search, so Home drops its own and the bar stays put. */
+  .mv-dh:has(~ .fh) { position: sticky; top: 0; z-index: 40; }
+  .mv .fh-sticky { display: flex; align-items: center; gap: 12px; padding: 8px 24px; }
+  .mv .fh-sticky::before { top: 0; box-shadow: 0 0 0 100vmax var(--mv-bg); clip-path: inset(0 -100vmax); }
+  .mv .fh-sticky .mv-cats { flex: 1; min-width: 0; padding-inline: 0; }
+  .mv .fh-search { display: none; }
+
+  /* Promo banners: two or three across, never cropped. */
+  .mv .mv-promo__track { gap: 20px; padding-inline: 24px; }
+  .mv .mv-promo__slide { flex: 1 0 calc((100% - 40px) / 3); max-width: calc(50% - 10px); }
+  .mv .mv-promo:not(:has(.mv-promo__slide:nth-child(4))) .mv-promo__dots { display: none; }
   .mv .fh-head,
   .mv .fh-99head { padding-left: 24px; padding-right: 24px; }
-  .mv .fh-search-row { max-width: 760px; margin: 0 auto; width: 100%; }
+  .mv .fh-search-row { flex: none; order: 1; padding: 0; }
   .mv .fh-pills { padding-left: 24px; padding-right: 24px; flex-wrap: wrap; }
   .mv .fh-head h2 { font-size: 18px; }
   .mv .fh-99title { font-size: 18px; }
@@ -147,6 +179,18 @@
   .mv .fh-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-left: 24px; padding-right: 24px; }
   .mv .fh-zone { margin-left: 24px; margin-right: 24px; }
   .mv .fh-body { gap: 24px; padding-top: 20px; }
+
+  /* ---------- 99 Store and Offers ---------- */
+  .mv .f99,
+  .mv .fof { max-width: 1200px; padding-bottom: 64px; }
+  .mv .f99__sub { padding-left: 24px; padding-right: 24px; }
+  .mv .f99__grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; padding: 0 24px; }
+  .mv .fof__banner { width: min(560px, calc(100% - 48px)); margin: 0 24px; }
+  .mv .fof-card { margin: 0 24px; padding: 18px 20px; }
+
+  /* ---------- Mart home: the top bar already has the logo and search ---------- */
+  .mv .mart-navbar,
+  .mv .mart-search { display: none; }
 
   /* ---------- Restaurant menu ---------- */
   .mv .fr-sections { padding-left: 24px; padding-right: 24px; }

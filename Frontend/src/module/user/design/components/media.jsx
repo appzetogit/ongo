@@ -74,11 +74,11 @@ export function SmartImage({ src, alt = "", category = "restaurant", width, heig
 }
 
 /**
- * PromoBannerCarousel: 150 tall, 90% viewport so neighbours peek, 16 radius,
+ * PromoBannerCarousel: 7:4 like the artwork (never cropped), 90% viewport so neighbours peek, 16 radius,
  * rotates every 4s, pill dots (18 active / 6 idle). Pauses while hovered or
  * focused, and does not auto-rotate for reduced-motion users.
  */
-export function PromoCarousel({ banners = [], height = 150, interval = 4000, onSelect, label = "Offers" }) {
+export function PromoCarousel({ banners = [], interval = 4000, onSelect, label = "Offers" }) {
   const trackRef = useRef(null)
   const activeRef = useRef(0)
   const pausedRef = useRef(false)
@@ -137,7 +137,6 @@ export function PromoCarousel({ banners = [], height = 150, interval = 4000, onS
             key={banner.id ?? i}
             type="button"
             className="mv-promo__slide"
-            style={{ height }}
             aria-label={banner.alt || `Offer ${i + 1} of ${banners.length}`}
             onClick={() => onSelect?.(banner, i)}
           >

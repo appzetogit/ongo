@@ -169,7 +169,7 @@ export default function DesktopNavbar() {
                   : "text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-500"
                   }`}
               >
-                <span className="relative z-10">Hibermart</span>
+                <span className="relative z-10">Ongo Mart</span>
                 {isInMart && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-600 dark:bg-green-500 rounded-t-full" />
                 )}

@@ -84,7 +84,7 @@ export default function BottomNavigation() {
             >
               <ShoppingBag className={`h-5 w-5 ${isInMart ? "text-green-600" : "text-gray-400"}`} strokeWidth={2.5} />
               <span className={`text-xs sm:text-sm font-medium ${isInMart ? "text-green-600 font-semibold" : "text-gray-400"}`}>
-                Hibermart
+                Ongo Mart
               </span>
               {isInMart && (
                 <div className="absolute top-0 left-0 right-0 h-0.5 bg-green-600 rounded-b-full" />

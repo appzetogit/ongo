@@ -46,9 +46,9 @@ export default function DesktopHeader({ mode, itemCount, showSwitch, onSwitch })
           </div>
         )}
 
-        <button type="button" className="mv-dh__search" onClick={() => navigate(`${MOUNT}/search`)}>
+        <button type="button" className="mv-dh__search" onClick={() => navigate(mode === "mart" ? `${MOUNT}/in-mart?search=1` : `${MOUNT}/search`)}>
           <Search aria-hidden="true" />
-          <span>Search restaurants and dishes</span>
+          <span>{mode === "mart" ? "Search groceries and essentials" : "Search restaurants and dishes"}</span>
         </button>
 
         <nav className="mv-dh__nav" aria-label="Main">
