@@ -96,8 +96,8 @@ export const legalHtmlToPlainText = (html) => {
   text = text.replace(/<p[^>]*>/gi, "").replace(/<\/p>/gi, "\n");
   text = text.replace(/<br\s*\/?>/gi, "\n");
   text = text.replace(/<div[^>]*>/gi, "").replace(/<\/div>/gi, "\n");
-  text = text.replace(/<\/(h1|h2|h3)>/gi, "\n");
-  text = text.replace(/<(h1|h2|h3)[^>]*>/gi, "");
+  text = text.replace(/<\/h[1-3]>/gi, "\n");
+  text = text.replace(/<h([1-3])\b[^>]*>/gi, (_, level) => `${"#".repeat(Number(level))} `);
   text = text.replace(/<\/li>/gi, "\n");
   text = text.replace(/<li[^>]*>/gi, "- ");
   text = text.replace(/<\/ul>/gi, "\n").replace(/<ul[^>]*>/gi, "");

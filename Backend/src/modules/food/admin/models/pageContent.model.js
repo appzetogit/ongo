@@ -60,9 +60,8 @@ const pageContentSchema = new mongoose.Schema(
 pageContentSchema.plugin(verticalPlugin);
 
 /**
- * CMS pages are per vertical: a grocery app's terms, privacy policy and about
- * page are not the restaurant app's, and serving one for the other is a legal
- * problem rather than a cosmetic one.
+ * The collection also holds per-vertical pages and legacy module copies.
+ * Shared policy lookups and writes use the Food/ALL record in the CMS service.
  *
  * ponytail: the legacy unique index `key_1_module_1` still exists on deployed
  * clusters and must be dropped before the two databases merge -- until then

@@ -5,6 +5,7 @@ const normalizeKey = (key) => String(key || '').trim().toLowerCase();
 
 /** Pages stored as { title, content (HTML), email, mobile }. 'about' has its own shape. */
 export const LEGAL_PAGE_KEYS = ['terms', 'privacy', 'refund', 'shipping', 'cancellation', 'support', 'contact', 'products'];
+const SHARED_PAGE_KEYS = new Set(['terms', 'privacy', 'refund', 'shipping', 'cancellation', 'support', 'contact']);
 
 const decodeHtmlEntities = (value) => {
     if (value === null || value === undefined) return value;
@@ -43,6 +44,13 @@ const normalizeAboutForResponse = (about) => {
 export const getPublicPageByKey = async (key, module = 'ALL') => {
     const k = normalizeKey(key);
     const m = String(module || 'ALL').toUpperCase();
+
+    if (SHARED_PAGE_KEYS.has(k)) {
+        const sharedPage = await FoodPageContent.findOne({ vertical: 'food', key: k, module: 'ALL' }).lean();
+        if (sharedPage) {
+            return { key: k, module: 'ALL', data: normalizeLegalForResponse(sharedPage.legal || null) };
+        }
+    }
     
     // Try to find the module-specific document first
     let doc = await FoodPageContent.findOne({ key: k, module: m }).lean();
@@ -61,7 +69,8 @@ export const getAdminPageByKey = async (key, module = 'ALL') => getPublicPageByK
 
 export const upsertLegalPage = async (key, payload, updatedBy, module = 'ALL') => {
     const k = normalizeKey(key);
-    const m = String(module || 'ALL').toUpperCase();
+    const shared = SHARED_PAGE_KEYS.has(k);
+    const m = shared ? 'ALL' : String(module || 'ALL').toUpperCase();
     if (!LEGAL_PAGE_KEYS.includes(k)) {
         throw new ValidationError('Invalid page key');
     }
@@ -71,7 +80,7 @@ export const upsertLegalPage = async (key, payload, updatedBy, module = 'ALL') =
     const mobile = String(payload?.mobile || '').trim();
 
     const doc = await FoodPageContent.findOneAndUpdate(
-        { key: k, module: m },
+        { key: k, module: m, ...(shared ? { vertical: 'food' } : {}) },
         {
             $set: {
                 key: k,

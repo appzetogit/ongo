@@ -140,7 +140,7 @@ const AppRoutes = () => {
           </Suspense>
         }
       />
-      {/* The Mart (quick-commerce) app's own copies, e.g. /mart/pages/privacy. */}
+      {/* Mart CMS links, including redirects from previous policy URLs. */}
       <Route
         path="/mart/pages/:slug"
         element={

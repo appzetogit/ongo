@@ -455,6 +455,7 @@ export default function BusinessHome() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li><Link to="/pages/privacy" className="hover:text-white">Privacy policy</Link></li>
               <li><Link to="/pages/terms" className="hover:text-white">Terms of service</Link></li>
+              <li><Link to="/pages/account-deletion" className="hover:text-white">Account deletion</Link></li>
             </ul>
           </nav>
         </div>

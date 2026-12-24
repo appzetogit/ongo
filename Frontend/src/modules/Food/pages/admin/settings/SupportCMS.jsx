@@ -4,7 +4,6 @@ import api from "@food/api"
 import { API_ENDPOINTS } from "@food/api/config"
 import { Textarea } from "@food/components/ui/textarea"
 import { legalHtmlToPlainText, plainTextToLegalHtml } from "@food/utils/legalContentFormat"
-import { vt } from "@food/utils/adminVerticalLabels"
 const debugError = (...args) => {}
 const SUPPORT_EMAIL_REGEX = /^(?!.*\.\.)([A-Za-z0-9]+[._%+-]?)*[A-Za-z0-9]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}$/
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/
@@ -19,13 +18,14 @@ const hasSuspiciousEmailTld = (emailValue) => {
   return false
 }
 
-export default function SupportCMS() {
+export default function SupportCMS({ contactPage = false }) {
+  const pageTitle = contactPage ? "Contact Us" : "Help & Support"
+  const endpoint = contactPage ? "/food/admin/pages-social-media/contact" : API_ENDPOINTS.ADMIN.SUPPORT
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [viewMode, setViewMode] = useState("edit") // "edit" | "preview"
-  const [selectedModule, setSelectedModule] = useState("USER")
   const [supportData, setSupportData] = useState({
-    title: 'Help & Support',
+    title: pageTitle,
     content: '',
     email: '',
     mobile: ''
@@ -33,12 +33,12 @@ export default function SupportCMS() {
 
   useEffect(() => {
     fetchSupportData()
-  }, [selectedModule])
+  }, [endpoint])
 
   const fetchSupportData = async () => {
     try {
       setLoading(true)
-      const response = await api.get(`${API_ENDPOINTS.ADMIN.SUPPORT}?module=${selectedModule}`, { contextModule: "admin" })
+      const response = await api.get(endpoint, { contextModule: "admin" })
       if (response.data.success && response.data.data) {
         // Convert HTML to plain text for textarea
         const content = response.data.data.content || ''
@@ -49,7 +49,7 @@ export default function SupportCMS() {
         })
       } else {
         setSupportData({
-          title: 'Help & Support',
+          title: pageTitle,
           content: '',
           email: '',
           mobile: ''
@@ -59,7 +59,7 @@ export default function SupportCMS() {
       debugError('Error fetching support data:', error)
       if (error.response?.status === 404) {
         setSupportData({
-          title: 'Help & Support',
+          title: pageTitle,
           content: '',
           email: '',
           mobile: ''
@@ -90,13 +90,12 @@ export default function SupportCMS() {
       const htmlContent = plainTextToLegalHtml(supportData.content)
       
       const response = await api.put(
-        API_ENDPOINTS.ADMIN.SUPPORT,
+        endpoint,
         { 
           title: supportData.title, 
           content: htmlContent,
           email,
           mobile,
-          module: selectedModule
         },
         { contextModule: "admin" }
       )
@@ -135,24 +134,10 @@ export default function SupportCMS() {
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Help & Support</h1>
-            <p className="text-sm text-slate-600 mt-1">Manage module-specific Help & Support content</p>
+            <h1 className="text-2xl font-bold text-slate-900">{pageTitle}</h1>
+            <p className="text-sm text-slate-600 mt-1">Shared across the customer, rider and partner apps</p>
           </div>
           
-          <div className="flex items-center gap-3">
-            <label htmlFor="module-selector" className="text-sm font-medium text-slate-700">Module:</label>
-            <select
-              id="module-selector"
-              value={selectedModule}
-              onChange={(e) => setSelectedModule(e.target.value)}
-              className="bg-white border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 outline-none"
-            >
-              <option value="USER">User App</option>
-              <option value="RESTAURANT">{vt("Seller App")}</option>
-              <option value="DELIVERY">Delivery App</option>
-              <option value="ALL">All Modules (Default)</option>
-            </select>
-          </div>
         </div>
         {/* Contact Info Inputs */}
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mb-6">
@@ -193,7 +178,7 @@ export default function SupportCMS() {
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="text-sm text-slate-600">
-              Editing Support Content for <span className="font-semibold text-blue-600">{selectedModule}</span>
+              Editing Support Content
             </div>
             <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden">
               <button
@@ -217,7 +202,7 @@ export default function SupportCMS() {
             <Textarea
               value={supportData.content}
               onChange={(e) => setSupportData(prev => ({ ...prev, content: e.target.value }))}
-              placeholder={`Enter help & support content for ${selectedModule}...`}
+              placeholder="Enter help & support content…"
               className="min-h-[600px] w-full text-sm text-slate-700 leading-relaxed resize-y"
               dir="ltr"
               style={{
@@ -252,7 +237,7 @@ export default function SupportCMS() {
             disabled={saving}
             className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? 'Saving...' : `Save ${selectedModule} Support Content`}
+            {saving ? 'Saving...' : 'Save Support Content'}
           </button>
         </div>
       </div>

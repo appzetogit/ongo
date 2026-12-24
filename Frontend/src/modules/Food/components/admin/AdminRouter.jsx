@@ -399,6 +399,7 @@ export default function AdminRouter() {
             <Route path="pages-social-media/terms" element={<TermsAndCondition />} />
             <Route path="pages-social-media/privacy" element={<PrivacyPolicy />} />
             <Route path="pages-social-media/support" element={<SupportCMS />} />
+            <Route path="pages-social-media/contact" element={<SupportCMS key="contact" contactPage />} />
             <Route path="pages-social-media/about" element={<AboutUs />} />
             <Route path="pages-social-media/refund" element={<RefundPolicy />} />
             <Route path="pages-social-media/shipping" element={<ShippingPolicy />} />

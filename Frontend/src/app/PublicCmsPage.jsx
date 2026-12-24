@@ -1,28 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, FileText, Loader2, Mail, Phone } from "lucide-react";
 import apiClient from "../services/api";
-
-/**
- * Public rendering of the CMS pages the admin panel manages.
- *
- * These are the privacy policy, terms, about and support pages. They used to be
- * rendered by the customer web app at /food/user/profile/*, which was deleted
- * along with the rest of that app -- leaving the landing page's footer pointing
- * at four dead URLs. A privacy policy and terms of service have to be reachable
- * from a consumer product, so the links could not simply be dropped.
- *
- * Deliberately not a revival of the old CMSPage component. That one was 197
- * lines carrying the customer app's chrome -- animated page wrapper, in-app back
- * navigation -- and depended on two components that no longer exist. What the
- * marketing site needs is the title, the body, and a way back.
- *
- * The content is authored as HTML in the admin panel, which is why it is
- * rendered with dangerouslySetInnerHTML -- the same treatment it already gets in
- * RestaurantCMSPage and the seven admin preview screens. See the XSS note in
- * MERGE_PLAN.md: the durable fix is sanitising once on write, server-side, which
- * covers every render site at once rather than each of them separately.
- */
 
 /** Footer link slug -> the API key that serves it. */
 const PAGES = {
@@ -30,6 +9,7 @@ const PAGES = {
     terms: { key: "terms", title: "Terms of Service" },
     about: { key: "about", title: "About Us" },
     support: { key: "support", title: "Support" },
+    "account-deletion": { key: "support", title: "Delete your Ongo account" },
     refund: { key: "refund", title: "Refund Policy" },
     shipping: { key: "shipping", title: "Shipping Policy" },
     cancellation: { key: "cancellation", title: "Cancellation Policy" },
@@ -42,33 +22,42 @@ const PAGES = {
     "privacy-policy": { key: "privacy", title: "Privacy Policy" },
 };
 
-/**
- * vertical "food" serves /pages/:slug, "quick" serves /mart/pages/:slug. Each
- * reads its own vertical's copy; Mart never falls back to Food's text, since
- * showing one app's privacy policy for the other is a legal problem.
- */
+const PUBLIC_MODULES = new Set(["USER", "RESTAURANT", "DELIVERY", "ALL"]);
+const SHARED_PAGES = new Set(["privacy", "terms", "support", "contact", "refund", "shipping", "cancellation"]);
+const EMPTY_CONTENT = { title: "", html: "", email: "", mobile: "" };
+
+/** Shared policy links resolve to /pages/:slug. About and product details stay scoped to their storefront. */
 export default function PublicCmsPage({ vertical = "food" }) {
     const { slug } = useParams();
-    const page = PAGES[String(slug || "").toLowerCase()];
+    const [searchParams] = useSearchParams();
+    const normalizedSlug = String(slug || "").toLowerCase();
+    const page = Object.hasOwn(PAGES, normalizedSlug) ? PAGES[normalizedSlug] : undefined;
+    const accountDeletion = normalizedSlug === "account-deletion";
+    const requestedModule = searchParams.get("module")?.toUpperCase();
+    const isSharedPolicy = SHARED_PAGES.has(page?.key);
+    const module = isSharedPolicy ? "ALL" : PUBLIC_MODULES.has(requestedModule) ? requestedModule : "USER";
+    const deletionPath = "/pages/account-deletion";
+    const canonicalSlug = accountDeletion ? "account-deletion" : page?.key;
+    const redirect = isSharedPolicy && (vertical === "quick" || slug !== canonicalSlug || searchParams.has("module"));
 
     const [loading, setLoading] = useState(true);
-    const [content, setContent] = useState({ title: "", html: "", email: "", mobile: "" });
+    const [content, setContent] = useState(EMPTY_CONTENT);
 
     useEffect(() => {
-        if (!page) { setLoading(false); return; }
+        if (redirect || !page) { setLoading(false); return; }
         let cancelled = false;
 
         (async () => {
             setLoading(true);
+            setContent(EMPTY_CONTENT);
             try {
-                const response = await apiClient.get(`/${vertical === "quick" ? "quick" : "food"}/pages/${page.key}`, {
-                    params: { module: "USER" },
-                });
-                // The endpoint returns the legal object directly for most keys,
-                // but sometimes wrapped as { key, module, data }. Both shapes
-                // reach this component depending on the caller, so both are read.
-                const payload = response?.data?.data ?? response?.data;
-                const data = payload && "content" in payload ? payload : payload?.data;
+                const endpoint = `/${vertical === "quick" ? "quick" : "food"}/pages/${page.key}`;
+                const fetchPage = async (selectedModule) => {
+                    const response = await apiClient.get(endpoint, { params: { module: selectedModule } });
+                    return response.data?.data;
+                };
+                let payload = await fetchPage(module);
+                if (!payload && module === "ALL") payload = await fetchPage("USER");
 
                 if (cancelled) return;
                 if (page.key === "about") {
@@ -81,10 +70,10 @@ export default function PublicCmsPage({ vertical = "food" }) {
                     });
                 } else {
                     setContent({
-                        title: data?.title || page.title,
-                        html: data?.content || "",
-                        email: data?.email || "",
-                        mobile: data?.mobile || "",
+                        title: payload?.title || page.title,
+                        html: payload?.content || "",
+                        email: payload?.email || "",
+                        mobile: payload?.mobile || "",
                     });
                 }
             } catch {
@@ -92,14 +81,16 @@ export default function PublicCmsPage({ vertical = "food" }) {
                 // below rather than an error screen: the page still has to render
                 // its title and the contact details, which is most of why someone
                 // followed a "Support" link in the first place.
-                if (!cancelled) setContent((prev) => ({ ...prev, title: page.title }));
+                if (!cancelled) setContent(EMPTY_CONTENT);
             } finally {
                 if (!cancelled) setLoading(false);
             }
         })();
 
         return () => { cancelled = true; };
-    }, [page, vertical]);
+    }, [page, vertical, module, redirect]);
+
+    if (redirect) return <Navigate replace to={`/pages/${canonicalSlug}`} />;
 
     if (!page) {
         return (
@@ -128,7 +119,7 @@ export default function PublicCmsPage({ vertical = "food" }) {
                 </Link>
 
                 <h1 className="mb-8 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-                    {content.title || page.title}
+                    {accountDeletion ? page.title : content.title || page.title}
                 </h1>
 
                 {loading ? (
@@ -141,18 +132,25 @@ export default function PublicCmsPage({ vertical = "food" }) {
                         {(content.email || content.mobile) && (
                             <div className="mb-10 flex flex-wrap gap-6 rounded-xl bg-slate-50 p-5 text-sm">
                                 {content.email && (
-                                    <a href={`mailto:${content.email}`} className="inline-flex items-center gap-2 text-slate-700 hover:text-[#FA0272]">
+                                    <a href={`mailto:${content.email}${accountDeletion ? "?subject=Ongo%20account%20deletion" : ""}`} className="inline-flex items-center gap-2 text-slate-700 hover:text-[#FA0272]">
                                         <Mail className="h-4 w-4" aria-hidden="true" />
+                                        {accountDeletion && <span>Request deletion by email</span>}
                                         {content.email}
                                     </a>
                                 )}
                                 {content.mobile && (
-                                    <a href={`tel:${content.mobile}`} className="inline-flex items-center gap-2 text-slate-700 hover:text-[#FA0272]">
+                                    <a href={`tel:${/^\d{10}$/.test(content.mobile) ? `+91${content.mobile}` : content.mobile}`} className="inline-flex items-center gap-2 text-slate-700 hover:text-[#FA0272]">
                                         <Phone className="h-4 w-4" aria-hidden="true" />
-                                        {content.mobile}
+                                        {/^\d{10}$/.test(content.mobile) ? `+91 ${content.mobile.slice(0, 5)} ${content.mobile.slice(5)}` : content.mobile}
                                     </a>
                                 )}
                             </div>
+                        )}
+
+                        {!accountDeletion && ["privacy", "support"].includes(page.key) && content.html && (
+                            <Link to={deletionPath} className="mb-6 inline-block font-medium text-[#FA0272] underline">
+                                Request account and data deletion
+                            </Link>
                         )}
 
                         {content.html ? (

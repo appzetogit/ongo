@@ -270,6 +270,7 @@ export const adminSidebarMenu = [
       { type: "link", label: "Terms & Conditions", path: "/admin/store/pages-social-media/terms", icon: "FileText" },
       { type: "link", label: "Privacy Policy", path: "/admin/store/pages-social-media/privacy", icon: "Lock" },
       { type: "link", label: "Support", path: "/admin/store/pages-social-media/support", icon: "Headset" },
+      { type: "link", label: "Contact Us", path: "/admin/store/pages-social-media/contact", icon: "Headset" },
       { type: "link", label: "Refund Policy", path: "/admin/store/pages-social-media/refund", icon: "Receipt" },
       { type: "link", label: "Shipping Policy", path: "/admin/store/pages-social-media/shipping", icon: "Truck" },
       { type: "link", label: "Cancellation Policy", path: "/admin/store/pages-social-media/cancellation", icon: "X" },
