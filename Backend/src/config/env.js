@@ -64,8 +64,6 @@ export const config = {
     // one (SMS_INDIA_HUB_*). The key therefore resolved to undefined and every
     // send came back "Failed#Invalid Login" — no customer could receive an OTP,
     // with credentials that were present the whole time.
-    smsIndiaHubUsername:
-        process.env.SMS_INDIA_HUB_USERNAME || process.env.SMSINDIAHUB_USERNAME,
     smsApiKey: process.env.SMS_INDIA_HUB_API_KEY || process.env.SMSINDIAHUB_API_KEY,
     smsSenderId:
         process.env.SMS_INDIA_HUB_SENDER_ID || process.env.SMSINDIAHUB_SENDER_ID,
@@ -73,6 +71,9 @@ export const config = {
         process.env.SMS_INDIA_HUB_DLT_TEMPLATE_ID ||
         process.env.SMSINDIAHUB_TEMPLATE_ID ||
         process.env.SMSINDIAHUB_DLT_TEMPLATE_ID,
+    // DLT principal entity id, and the account's route id (panel: My Routes).
+    smsPeId: process.env.SMSINDIAHUB_PE_ID || process.env.SMS_INDIA_HUB_PE_ID,
+    smsRoute: process.env.SMSINDIAHUB_ROUTE || process.env.SMS_INDIA_HUB_ROUTE,
     // The body must match the DLT-registered template for the id above, word
     // for word, or the gateway rejects it with ErrorCode 006. Keeping it beside
     // the id in config is what stops the two drifting apart. `{otp}` is
