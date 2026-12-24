@@ -6,33 +6,32 @@ import { Navigate, useLocation, useParams } from "react-router-dom"
  * Links shared from the app, notification deep links and old bookmarks use the
  * Flutter route names (/orders/track/:id, /quick/product/:id ...). None of them
  * resolved on the website before, so each landed on a blank page. Every entry
- * points at the closest screen the website has today; entries marked
- * "until Phase 5" move to their real screen when it is built.
+ * points at the closest screen the website has.
  */
 export const APP_ROUTE_ALIASES = [
   // Food (presentation/navigation/route_names.dart)
   ["home", ""],
   ["home-filter", ""],
-  ["store-99", "under-250"], // until Phase 5 builds the 99 Store
+  ["store-99", "under-250"],
   ["buy-again", "orders"],
   ["all-offers", "offers"],
   ["favorites", "profile/favorites"],
   ["edit-profile", "profile/edit"],
-  ["settings", "profile/settings"],
+  ["settings", "profile"],
   ["about", "profile/about"],
   ["help-support", "help"],
   ["privacy-policy", "profile/privacy"],
   ["terms-conditions", "profile/terms"],
-  ["referral", "profile"], // until Phase 5
-  ["refer-earn/ticket", "profile"], // until Phase 5
-  ["chat", "orders"], // until Phase 5
+  ["referral", "refer"],
+  ["refer-earn/ticket", "refer"],
+  ["chat", "help"],
   ["add-address", "addresses/new"],
   ["login", "auth/sign-in"],
   ["signup", "auth/sign-in"],
   ["otp", "auth/otp"],
-  ["orders/details/:id", "orders/:id/details"],
+  ["orders/details/:id", "orders/:id"],
   ["orders/track/:id", "orders/:id"],
-  ["orders/delivered/:id", "orders/:id/details"],
+  ["orders/delivered/:id", "orders/:id"],
   ["orders/success/:id", "orders/:id"],
   // Mart (quick/navigation/route_paths.dart)
   ["quick", "in-mart"],
@@ -51,7 +50,7 @@ export const APP_ROUTE_ALIASES = [
   ["quick/order/success", "orders"],
   ["quick/order/:id/track", "orders/:id"],
   ["quick/order/:id/chat", "orders/:id"],
-  ["quick/order/:id", "orders/:id/details"],
+  ["quick/order/:id", "orders/:id"],
   ["quick/wishlist", "profile/favorites"],
   ["quick/wallet", "wallet"],
   ["quick/addresses", "addresses"],
@@ -61,7 +60,7 @@ export const APP_ROUTE_ALIASES = [
   ["quick/profile", "profile"],
   ["quick/profile/edit", "profile/edit"],
   ["quick/profile/help", "help"],
-  ["quick/profile/settings", "profile/settings"],
+  ["quick/profile/settings", "profile"],
   ["quick/profile/privacy", "profile/privacy"],
   ["quick/profile/terms", "profile/terms"],
   ["quick/profile/about", "profile/about"],

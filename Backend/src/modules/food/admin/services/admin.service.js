@@ -2053,14 +2053,20 @@ export async function updateSupportTicket(id, body = {}) {
     // Send notification if admin response was added
     if (updated && set.adminResponse) {
         const ownerType = source === 'restaurant' ? 'RESTAURANT' : 'USER';
-        const ownerId = updated.restaurantId || updated.userId;
+        // A customer's order ticket carries the restaurant's id too; the reply is the customer's.
+        const ownerId = source === 'restaurant' ? updated.restaurantId : updated.userId;
+        const about = updated.subject || updated.issueType || 'your request';
+        const message = source === 'restaurant' ? `Admin has responded to your ticket: "${about}"` : `We have replied to your request: ${about}`;
+
+        const title = source === 'restaurant' ? 'Support Ticket Response' : 'Reply from support';
 
         if (ownerId) {
             await FoodNotification.create({
                 ownerType,
                 ownerId,
-                title: 'Support Ticket Response',
-                message: `Admin has responded to your ticket: "${updated.subject}"`,
+                title,
+                message,
+                link: source === 'restaurant' ? '' : '/help-support',
                 source: 'SUPPORT_RESPONSE',
                 category: 'support',
                 metadata: { ticketId: updated._id, source }
@@ -2071,8 +2077,8 @@ export async function updateSupportTicket(id, body = {}) {
                 ownerType,
                 ownerId,
                 payload: {
-                    title: 'Support Ticket Response',
-                    body: `Admin has responded to your ticket: "${updated.subject}"`,
+                    title,
+                    body: message,
                     data: {
                         type: 'SUPPORT_RESPONSE',
                         ticketId: String(updated._id),

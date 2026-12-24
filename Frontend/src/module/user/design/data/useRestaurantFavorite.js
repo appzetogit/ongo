@@ -1,25 +1,28 @@
-import { useCallback } from "react"
-import { useProfile } from "../../context/ProfileContext"
 import { toast } from "../components/toast"
+import { useFavorites } from "./favorites"
 
 /**
- * The heart on the restaurant page. Saved restaurants live in the same
- * collection the current website uses (keyed by slug, same record shape), so a
- * restaurant saved on either page shows as saved on the other and in Profile.
+ * The heart on the restaurant page: on the account when signed in, in this
+ * browser until then (see favorites.js).
  */
 export function useRestaurantFavorite(restaurant, raw) {
-  const { isFavorite, addFavorite, removeFavorite } = useProfile()
+  const { signedIn, restaurantIds, local, addLocal, removeLocal, change } = useFavorites()
   const slug = restaurant?.slug || ""
-  const saved = Boolean(slug) && isFavorite(slug)
+  const id = restaurant?.id || ""
+  const isFavorite = signedIn ? Boolean(id) && restaurantIds.includes(id) : local.some((f) => f.slug === slug)
 
-  const toggle = useCallback(() => {
-    if (!slug) return
-    if (saved) {
-      removeFavorite(slug)
-      toast.success("Removed from your collection")
+  const toggle = () => {
+    if (signedIn) {
+      if (id) change("restaurant", id, !isFavorite)
       return
     }
-    addFavorite({
+    if (!slug) return
+    if (isFavorite) {
+      removeLocal(slug)
+      toast.success("Removed from favourites")
+      return
+    }
+    addLocal({
       slug,
       name: restaurant.name,
       cuisine: restaurant.tags.join(", ") || raw?.cuisine || "",
@@ -29,8 +32,8 @@ export function useRestaurantFavorite(restaurant, raw) {
       priceRange: raw?.priceRange || "",
       image: restaurant.imageUrl,
     })
-    toast.success("Saved to your collection")
-  }, [slug, saved, restaurant, raw, addFavorite, removeFavorite])
+    toast.success("Saved. Sign in to keep it on every device.")
+  }
 
-  return { isFavorite: saved, toggle }
+  return { isFavorite, toggle }
 }

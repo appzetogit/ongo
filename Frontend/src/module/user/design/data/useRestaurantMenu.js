@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { restaurantAPI } from "@food/api"
-import { mapFood, mapRestaurant } from "./catalog"
+import { mapFood, mapRestaurant, slugify } from "./catalog"
 
 /**
  * One restaurant and its menu, for the restaurant page.
@@ -19,6 +19,19 @@ const unwrapRestaurant = (res) => {
   return body?.restaurant ?? body
 }
 
+/** A restaurant by id or slug. A slug the backend can't read (see restaurantPath) is looked up in the list. */
+export async function fetchRestaurant(slugOrId) {
+  try {
+    return unwrapRestaurant(await restaurantAPI.getRestaurantById(slugOrId))
+  } catch (err) {
+    if (err?.response?.status !== 404 || /^[0-9a-f]{24}$/i.test(slugOrId)) throw err
+    const list = (await restaurantAPI.getRestaurants({ limit: 1000 }))?.data?.data?.restaurants || []
+    const match = list.find((r) => slugify(r.restaurantName ?? r.name) === slugOrId)
+    if (!match) throw err
+    return unwrapRestaurant(await restaurantAPI.getRestaurantById(match._id))
+  }
+}
+
 export function useRestaurantMenu(slug) {
   const [state, setState] = useState({ status: "loading", restaurant: null, sections: [], raw: null })
   const [nonce, setNonce] = useState(0)
@@ -29,7 +42,7 @@ export function useRestaurantMenu(slug) {
     setState((s) => ({ ...s, status: "loading" }))
     ;(async () => {
       try {
-        const raw = unwrapRestaurant(await restaurantAPI.getRestaurantById(slug))
+        const raw = await fetchRestaurant(slug)
         if (!raw || !(raw._id || raw.id)) {
           if (alive) setState({ status: "missing", restaurant: null, sections: [], raw: null })
           return

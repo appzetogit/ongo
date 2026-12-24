@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   FileText,
+  Gift,
   Headset,
   Heart,
   Info,
@@ -101,6 +102,24 @@ function useAccountDeletionEnabled() {
   return enabled
 }
 
+/** Invite Friends shows only while admin has a referral reward running. */
+function useReferralOn() {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    let alive = true
+    publicConfigGetOnce("/food/referral-settings")
+      .then((res) => {
+        const s = res?.data?.data?.referralSettings
+        if (alive) setOn(s?.isActive !== false && Number(s?.referralRewardUser) > 0)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+  return on
+}
+
 function Row({ icon: Icon, title, subtitle, onClick, trailing, tone }) {
   return (
     <button type="button" className="fp-row" onClick={onClick}>
@@ -141,6 +160,7 @@ export default function FoodProfile() {
   const [sheet, setSheet] = useState(null) // appearance | theme | logout | delete
   const [confirmText, setConfirmText] = useState("")
   const [busy, setBusy] = useState(false)
+  const referral = useReferralOn()
 
   const go = (path) => () => navigate(`/food/user/${path}`)
   const name = userProfile?.name || userProfile?.fullName || "User"
@@ -271,6 +291,7 @@ export default function FoodProfile() {
 
       {/* ---------------- share / help / legal ---------------- */}
       <section className="fp-card fp-list" aria-label="More">
+        {referral && <Row icon={Gift} title="Invite Friends" subtitle="Share your code and earn wallet money" onClick={go("refer")} />}
         <Row icon={Share2} title="Share App" subtitle="Share ONGO food delivery with friends" onClick={share} />
         <Row icon={Headset} title="Help & Support" subtitle="FAQs, order issues & support" onClick={go("help")} />
         <Row icon={Shield} title="Privacy Policy" subtitle="How ONGO handles your data" onClick={go("profile/privacy")} />

@@ -6,7 +6,7 @@
  * path inside a nested <Routes>, so the leading slash is stripped -- the only
  * change made to this file, and the only one needed to mount it in place.
  */
-import { Routes, Route, Navigate, useLocation } from "react-router-dom"
+import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom"
 import NextLayout from "../design/shell/NextLayout"
 import { PageSkeleton } from "../design/components/skeleton"
 import { readShellChoice } from "../design/shell/shellFlag"
@@ -35,6 +35,16 @@ const FoodProfile = lazyRoute(() => import("../design/screens/FoodProfile"))
 const FoodEditProfile = lazyRoute(() => import("../design/screens/FoodEditProfile"))
 const FoodAddresses = lazyRoute(() => import("../design/screens/FoodAddresses"))
 const FoodAddressForm = lazyRoute(() => import("../design/screens/FoodAddressForm"))
+const FoodRestaurants = lazyRoute(() => import("../design/screens/FoodRestaurants"))
+const FoodFavourites = lazyRoute(() => import("../design/screens/FoodFavourites"))
+const FoodWallet = lazyRoute(() => import("../design/screens/FoodWallet"))
+const FoodNotifications = lazyRoute(() => import("../design/screens/FoodNotifications"))
+const FoodHelp = lazyRoute(() => import("../design/screens/FoodHelp"))
+const FoodOrderHelp = lazyRoute(() => import("../design/screens/FoodOrderHelp"))
+const FoodSafety = lazyRoute(() => import("../design/screens/FoodSafety"))
+const FoodRefer = lazyRoute(() => import("../design/screens/FoodRefer"))
+const PolicyPage = lazyRoute(() => import("../design/screens/PolicyPage"))
+const NotFound = lazyRoute(() => import("../design/screens/NotFound"))
 import ProtectedRoute from "@/components/ProtectedRoute"
 import AuthRedirect from "@/components/AuthRedirect"
 import UserLayout from "./UserLayout"
@@ -114,6 +124,23 @@ import Wallet from "../pages/Wallet"
 // Complaints
 import SubmitComplaint from "../pages/complaints/SubmitComplaint"
 
+const page = (Screen, props) => (
+  <RouteSuspense fallback={<PageSkeleton />}>
+    <Screen {...props} />
+  </RouteSuspense>
+)
+const signedIn = (element) => (
+  <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
+    {element}
+  </ProtectedRoute>
+)
+
+/** Old category pages: search shows the same dishes and restaurants, from live data. */
+function CategoryRedirect() {
+  const { category = "" } = useParams()
+  return <Navigate to={`/food/user/search?q=${encodeURIComponent(category.replace(/-/g, " "))}`} replace />
+}
+
 export default function UserRouter() {
   // ?shell=next opts this browser into the app-style shell (Phase 2 beta);
   // everyone else keeps the classic layout on the same URLs.
@@ -137,10 +164,10 @@ export default function UserRouter() {
         {/* Old demo pages (made-up shops and prices): their links go to the real Mart. */}
         <Route path="in-mart/*" element={<Navigate to="/food/user/in-mart" replace />} />
         <Route path="under-250" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodStore99 /></RouteSuspense> : <Under250 />} />
-        <Route path="category/:category" element={<CategoryPage />} />
-        <Route path="restaurants" element={<Restaurants />} />
+        <Route path="category/:category" element={nextShell ? <CategoryRedirect /> : <CategoryPage />} />
+        <Route path="restaurants" element={nextShell ? page(FoodRestaurants) : <Restaurants />} />
         <Route path="restaurants/:slug" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodRestaurant /></RouteSuspense> : <RestaurantDetails />} />
-        <Route path="design-kit" element={<RouteSuspense fallback={<PageSkeleton />}><DesignKit /></RouteSuspense>} />
+        {import.meta.env.DEV && <Route path="design-kit" element={<RouteSuspense fallback={<PageSkeleton />}><DesignKit /></RouteSuspense>} />}
         {/* Local development only (stripped from production builds): the cart without sign-in, to check its layout. */}
         {import.meta.env.DEV && <Route path="dev/cart" element={<RouteSuspense fallback={<PageSkeleton />}><FoodCart /></RouteSuspense>} />}
         {import.meta.env.DEV && <Route path="dev/order/:orderId" element={<RouteSuspense fallback={<PageSkeleton />}><FoodTracking /></RouteSuspense>} />}
@@ -183,53 +210,25 @@ export default function UserRouter() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="orders/:orderId/invoice"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <OrderInvoice />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="orders/:orderId/details"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <UserOrderDetails />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="orders/:orderId/invoice" element={nextShell ? <AliasRedirect to="orders/:orderId" /> : signedIn(<OrderInvoice />)} />
+        <Route path="orders/:orderId/details" element={nextShell ? <AliasRedirect to="orders/:orderId" /> : signedIn(<UserOrderDetails />)} />
 
         {/* Offers */}
         <Route path="offers" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodOffers /></RouteSuspense> : <Offers />} />
 
         {/* Gourmet */}
-        <Route path="gourmet" element={<Gourmet />} />
+        <Route path="gourmet" element={nextShell ? page(FoodRestaurants, { list: "gourmet" }) : <Gourmet />} />
 
         {/* Top 10 */}
-        <Route path="top-10" element={<Top10 />} />
+        <Route path="top-10" element={nextShell ? page(FoodRestaurants, { list: "top10" }) : <Top10 />} />
 
-        {/* Collections */}
-        <Route path="collections" element={<Collections />} />
-        <Route
-          path="collections/:id"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <CollectionDetail />
-            </ProtectedRoute>
-          }
-        />
+        {/* Collections: the old ones lived only in this browser; saved places are Favourites now. */}
+        <Route path="collections" element={nextShell ? <AliasRedirect to="profile/favorites" /> : <Collections />} />
+        <Route path="collections/:id" element={nextShell ? <AliasRedirect to="profile/favorites" /> : signedIn(<CollectionDetail />)} />
 
-        {/* Gift Cards */}
-        <Route path="gift-card" element={<GiftCards />} />
-        <Route
-          path="gift-card/checkout"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <GiftCardCheckout />
-            </ProtectedRoute>
-          }
-        />
+        {/* Gift cards were a mock-up: the server has none to sell or redeem. */}
+        <Route path="gift-card" element={nextShell ? <AliasRedirect to="offers" /> : <GiftCards />} />
+        <Route path="gift-card/checkout" element={nextShell ? <AliasRedirect to="offers" /> : signedIn(<GiftCardCheckout />)} />
 
         {/* Profile - Protected */}
         <Route
@@ -252,142 +251,23 @@ export default function UserRouter() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="profile/payments"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Payments />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/payments/new"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <AddPayment />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/payments/:id/edit"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <EditPayment />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/favorites"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Favorites />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/settings"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Settings />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/coupons"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Coupons />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/redeem-gold-coupon"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <RedeemGoldCoupon />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/about"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <About />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/terms"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Terms />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/privacy"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Privacy />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/refund"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Refund />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/shipping"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Shipping />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/cancellation"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Cancellation />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/send-feedback"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <SendFeedback />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/report-safety-emergency"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <ReportSafetyEmergency />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/accessibility"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Accessibility />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="profile/logout"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Logout />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="profile/payments" element={nextShell ? <AliasRedirect to="wallet" /> : signedIn(<Payments />)} />
+        <Route path="profile/payments/new" element={nextShell ? <AliasRedirect to="wallet" /> : signedIn(<AddPayment />)} />
+        <Route path="profile/payments/:id/edit" element={nextShell ? <AliasRedirect to="wallet" /> : signedIn(<EditPayment />)} />
+        <Route path="profile/favorites" element={nextShell ? signedIn(page(FoodFavourites)) : signedIn(<Favorites />)} />
+        <Route path="profile/settings" element={nextShell ? <AliasRedirect to="profile" /> : signedIn(<Settings />)} />
+        <Route path="profile/coupons" element={nextShell ? page(FoodOffers, { coupons: true }) : signedIn(<Coupons />)} />
+        <Route path="profile/redeem-gold-coupon" element={nextShell ? <AliasRedirect to="profile/coupons" /> : signedIn(<RedeemGoldCoupon />)} />
+        <Route path="profile/about" element={nextShell ? page(PolicyPage, { page: "about" }) : signedIn(<About />)} />
+        <Route path="profile/terms" element={nextShell ? page(PolicyPage, { page: "terms" }) : signedIn(<Terms />)} />
+        <Route path="profile/privacy" element={nextShell ? page(PolicyPage, { page: "privacy" }) : signedIn(<Privacy />)} />
+        <Route path="profile/refund" element={nextShell ? page(PolicyPage, { page: "refund" }) : signedIn(<Refund />)} />
+        <Route path="profile/shipping" element={nextShell ? page(PolicyPage, { page: "shipping" }) : signedIn(<Shipping />)} />
+        <Route path="profile/cancellation" element={nextShell ? page(PolicyPage, { page: "cancellation" }) : signedIn(<Cancellation />)} />
+        <Route path="profile/send-feedback" element={nextShell ? <AliasRedirect to="help" /> : signedIn(<SendFeedback />)} />
+        <Route path="profile/report-safety-emergency" element={nextShell ? signedIn(page(FoodSafety)) : signedIn(<ReportSafetyEmergency />)} />
+        <Route path="profile/accessibility" element={nextShell ? <AliasRedirect to="profile" /> : signedIn(<Accessibility />)} />
+        <Route path="profile/logout" element={nextShell ? <AliasRedirect to="profile" /> : signedIn(<Logout />)} />
 
         {/* Auth */}
         <Route path="auth/sign-in" element={<AuthRedirect module="user"><SignIn /></AuthRedirect>} />
@@ -395,43 +275,24 @@ export default function UserRouter() {
         <Route path="auth/callback" element={<AuthRedirect module="user"><AuthCallback /></AuthRedirect>} />
 
         {/* Help */}
-        <Route path="help" element={<Help />} />
-        <Route path="help/orders/:orderId" element={<OrderHelp />} />
+        <Route path="help" element={nextShell ? page(FoodHelp) : <Help />} />
+        <Route path="help/orders/:orderId" element={nextShell ? signedIn(page(FoodOrderHelp)) : <OrderHelp />} />
+        <Route path="refer" element={nextShell ? signedIn(page(FoodRefer)) : <Navigate to="/food/user/profile" replace />} />
 
         {/* Notifications - Protected */}
-        <Route
-          path="notifications"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Notifications />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="notifications" element={nextShell ? signedIn(page(FoodNotifications)) : signedIn(<Notifications />)} />
 
         {/* Wallet - Protected */}
-        <Route
-          path="wallet"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <Wallet />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="wallet" element={nextShell ? signedIn(page(FoodWallet)) : signedIn(<Wallet />)} />
 
         {/* Complaints - Protected */}
-        <Route
-          path="complaints/submit/:orderId"
-          element={
-            <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              <SubmitComplaint />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="complaints/submit/:orderId" element={nextShell ? <AliasRedirect to="help/orders/:orderId" /> : signedIn(<SubmitComplaint />)} />
 
         {/* The app's own paths (share links, notification deep links) -> the website's screens. */}
         {APP_ROUTE_ALIASES.map(([from, to]) => (
           <Route key={from} path={from} element={<AliasRedirect to={to} />} />
         ))}
+        <Route path="*" element={nextShell ? page(NotFound) : <Navigate to="/food/user" replace />} />
       </Route>
     </Routes>
   )

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { PackageX, Search, Star, Store } from "lucide-react"
+import { Heart, PackageX, Search, Star, Store } from "lucide-react"
 import { AppBar, Button, EmptyState, ErrorState, IconButton, SkeletonBox, SmartImage } from "../index"
+import { useFavorites } from "../data/favorites"
 import { savingOf, useMartCart, useMartCatalog, useMartStatus } from "../data/martCatalog"
 import { MART, MartFrame, MartStepper, Price, ProductRow, StatusNotice, categoryPath, rupees } from "./martParts"
 
@@ -12,6 +13,7 @@ export default function MartProduct() {
   const catalog = useMartCatalog()
   const cart = useMartCart()
   const status = useMartStatus()
+  const favorites = useFavorites()
   const [shown, setShown] = useState(0)
   useEffect(() => setShown(0), [id])
 
@@ -21,6 +23,13 @@ export default function MartProduct() {
   const offer = product && cart.offerOf(product)
   const saving = offer ? savingOf(offer) : 0
   const inCart = product ? cart.quantityOf(product) : 0
+  // The same product from another store counts as saved too.
+  const savedIds = product ? product.offers.map((o) => o.id).filter((x) => favorites.foodIds.includes(x)) : []
+  const toggleSaved = () => {
+    if (!favorites.signedIn) navigate("/food/user/auth/sign-in", { state: { from: `/food/user/product/${id}` } })
+    else if (savedIds.length) savedIds.forEach((x) => favorites.change("food", x, false))
+    else favorites.change("food", offer.id, true)
+  }
   const others = product ? product.offers.filter((o) => o !== offer) : []
 
   const bar = (
@@ -28,9 +37,16 @@ export default function MartProduct() {
       title={category?.name || ""}
       onBack={() => (window.history.length > 1 ? navigate(-1) : navigate(MART))}
       actions={
-        <IconButton label="Search Mart" onClick={() => navigate(`${MART}/search`)}>
-          <Search />
-        </IconButton>
+        <>
+          {product && (
+            <IconButton label={savedIds.length ? `Remove ${product.name} from favourites` : `Save ${product.name} to favourites`} aria-pressed={savedIds.length > 0} onClick={toggleSaved}>
+              <Heart fill={savedIds.length ? "currentColor" : "none"} color={savedIds.length ? "#e04444" : "currentColor"} />
+            </IconButton>
+          )}
+          <IconButton label="Search Mart" onClick={() => navigate(`${MART}/search`)}>
+            <Search />
+          </IconButton>
+        </>
       }
     />
   )

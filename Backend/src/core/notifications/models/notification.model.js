@@ -45,7 +45,10 @@ const notificationSchema = new mongoose.Schema(
         broadcastId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'BroadcastNotification',
-            default: null,
+            // Its own id when there is no broadcast. The unique index below also
+            // counts null, so with null a person could only ever have one
+            // non-broadcast notification and every later one was rejected.
+            default: () => new mongoose.Types.ObjectId(),
             index: true
         },
         metadata: {

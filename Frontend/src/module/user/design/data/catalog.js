@@ -129,5 +129,11 @@ export const toCartItem = (food, variant = null) => ({
   ...(variant ? { variantId: variant.id, variantName: variant.name, variantPrice: variant.price } : {}),
 })
 
-export const restaurantPath = (restaurant) =>
-  `/food/user/restaurants/${encodeURIComponent(restaurant.slug || restaurant.id)}`
+// The backend finds a restaurant by turning the slug's dashes back into spaces,
+// so a name with other punctuation ("Sweets & Snacks", "Pizza Co.") is lost in
+// its slug; those links carry the id instead.
+const plain = (s) => str(s).toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ")
+export const restaurantPath = ({ slug, id, name }) => {
+  const usable = slug && (!id || !name || plain(slug) === plain(name))
+  return `/food/user/restaurants/${encodeURIComponent(usable ? slug : id)}`
+}
