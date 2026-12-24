@@ -2,7 +2,7 @@
 .fr {
   --fr-green: #1fa855; /* _priceGreen */
   --fr-veg: #008a45;
-  max-width: 640px;
+  max-width: var(--mv-page);
   min-height: 100vh;
   margin: 0 auto;
   padding-bottom: 120px;
@@ -262,7 +262,7 @@
 /* ---------- Floating MENU button ---------- */
 .fr-menu-fab {
   position: fixed;
-  right: max(20px, calc((100vw - 640px) / 2 + 20px));
+  right: max(20px, calc((100vw - var(--mv-page)) / 2 + 20px));
   z-index: 35;
   display: grid;
   place-items: center;

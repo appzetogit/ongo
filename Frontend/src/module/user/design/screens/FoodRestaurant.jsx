@@ -8,6 +8,7 @@ import {
   BottomSheet,
   Button,
   EmptyState,
+  ErrorState,
   FloatingCartBar,
   IconButton,
   QuantityStepper,
@@ -502,16 +503,7 @@ export default function FoodRestaurant() {
             <SkeletonFoodItemCard />
           </>
         ) : menu.status === "error" ? (
-          <EmptyState
-            icon={UtensilsCrossed}
-            title="The menu didn't load"
-            subtitle="Check your connection and try again."
-            action={
-              <Button size="md" block={false} onClick={menu.reload}>
-                Try again
-              </Button>
-            }
-          />
+          <ErrorState title="The menu didn't load" onRetry={menu.reload} />
         ) : visibleSections.length === 0 ? (
           <p className="fr-empty">No dishes match your filters.</p>
         ) : (

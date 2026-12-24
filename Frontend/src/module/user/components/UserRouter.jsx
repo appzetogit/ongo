@@ -8,6 +8,7 @@
  */
 import { Routes, Route, Navigate, useLocation } from "react-router-dom"
 import NextLayout from "../design/shell/NextLayout"
+import { PageSkeleton } from "../design/components/skeleton"
 import { readShellChoice } from "../design/shell/shellFlag"
 import { APP_ROUTE_ALIASES, AliasRedirect } from "../design/shell/routeAliases"
 import { lazy as lazyRoute, Suspense as RouteSuspense } from "react"
@@ -127,10 +128,10 @@ export default function UserRouter() {
             cart, orders and profile, which are protected below. */}
         <Route
           path=""
-          element={nextShell ? <RouteSuspense fallback={null}><FoodHome /></RouteSuspense> : <Home />}
+          element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodHome /></RouteSuspense> : <Home />}
         />
         <Route path="in-mart" element={<InMart />} />
-        <Route path="in-mart/categories" element={<RouteSuspense fallback={null}><MartCategories /></RouteSuspense>} />
+        <Route path="in-mart/categories" element={<RouteSuspense fallback={<PageSkeleton />}><MartCategories /></RouteSuspense>} />
 
         <Route path="in-mart/restaurants" element={<InMartRestaurants />} />
         <Route path="in-mart/products/:categorySlug" element={<InMartProductCategory />} />
@@ -139,21 +140,21 @@ export default function UserRouter() {
         <Route path="in-mart/explore/upto50" element={<InMartExplore50 />} />
         <Route path="in-mart/explore/near-rated" element={<InMartExploreNear />} />
         <Route path="in-mart/coffee" element={<Coffee />} />
-        <Route path="under-250" element={nextShell ? <RouteSuspense fallback={null}><FoodStore99 /></RouteSuspense> : <Under250 />} />
+        <Route path="under-250" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodStore99 /></RouteSuspense> : <Under250 />} />
         <Route path="category/:category" element={<CategoryPage />} />
         <Route path="restaurants" element={<Restaurants />} />
-        <Route path="restaurants/:slug" element={nextShell ? <RouteSuspense fallback={null}><FoodRestaurant /></RouteSuspense> : <RestaurantDetails />} />
-        <Route path="design-kit" element={<RouteSuspense fallback={null}><DesignKit /></RouteSuspense>} />
+        <Route path="restaurants/:slug" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodRestaurant /></RouteSuspense> : <RestaurantDetails />} />
+        <Route path="design-kit" element={<RouteSuspense fallback={<PageSkeleton />}><DesignKit /></RouteSuspense>} />
         {/* Local development only (stripped from production builds): the cart without sign-in, to check its layout. */}
-        {import.meta.env.DEV && <Route path="dev/cart" element={<RouteSuspense fallback={null}><FoodCart /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/order/:orderId" element={<RouteSuspense fallback={null}><FoodTracking /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/orders" element={<RouteSuspense fallback={null}><FoodOrders demo /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/home" element={<RouteSuspense fallback={null}><FoodHome /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/profile" element={<RouteSuspense fallback={null}><FoodProfile /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/profile/edit" element={<RouteSuspense fallback={null}><FoodEditProfile /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/addresses" element={<RouteSuspense fallback={null}><FoodAddresses /></RouteSuspense>} />}
-        {import.meta.env.DEV && <Route path="dev/addresses/new" element={<RouteSuspense fallback={null}><FoodAddressForm /></RouteSuspense>} />}
-        <Route path="search" element={nextShell ? <RouteSuspense fallback={null}><FoodSearch /></RouteSuspense> : <SearchResults />} />
+        {import.meta.env.DEV && <Route path="dev/cart" element={<RouteSuspense fallback={<PageSkeleton />}><FoodCart /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/order/:orderId" element={<RouteSuspense fallback={<PageSkeleton />}><FoodTracking /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/orders" element={<RouteSuspense fallback={<PageSkeleton />}><FoodOrders demo /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/home" element={<RouteSuspense fallback={<PageSkeleton />}><FoodHome /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/profile" element={<RouteSuspense fallback={<PageSkeleton />}><FoodProfile /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/profile/edit" element={<RouteSuspense fallback={<PageSkeleton />}><FoodEditProfile /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/addresses" element={<RouteSuspense fallback={<PageSkeleton />}><FoodAddresses /></RouteSuspense>} />}
+        {import.meta.env.DEV && <Route path="dev/addresses/new" element={<RouteSuspense fallback={<PageSkeleton />}><FoodAddressForm /></RouteSuspense>} />}
+        <Route path="search" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodSearch /></RouteSuspense> : <SearchResults />} />
         <Route path="product/:id" element={<ProductDetail />} />
 
         {/* Cart - Protected */}
@@ -161,7 +162,7 @@ export default function UserRouter() {
           path="cart"
           element={
             <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              {nextShell ? <RouteSuspense fallback={null}><FoodCart /></RouteSuspense> : <Cart />}
+              {nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodCart /></RouteSuspense> : <Cart />}
             </ProtectedRoute>
           }
         />
@@ -174,7 +175,7 @@ export default function UserRouter() {
           path="orders"
           element={
             <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              {nextShell ? <RouteSuspense fallback={null}><FoodOrders /></RouteSuspense> : <Orders />}
+              {nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodOrders /></RouteSuspense> : <Orders />}
             </ProtectedRoute>
           }
         />
@@ -182,7 +183,7 @@ export default function UserRouter() {
           path="orders/:orderId"
           element={
             <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              {nextShell ? <RouteSuspense fallback={null}><FoodTracking /></RouteSuspense> : <OrderTracking />}
+              {nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodTracking /></RouteSuspense> : <OrderTracking />}
             </ProtectedRoute>
           }
         />
@@ -204,7 +205,7 @@ export default function UserRouter() {
         />
 
         {/* Offers */}
-        <Route path="offers" element={nextShell ? <RouteSuspense fallback={null}><FoodOffers /></RouteSuspense> : <Offers />} />
+        <Route path="offers" element={nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodOffers /></RouteSuspense> : <Offers />} />
 
         {/* Gourmet */}
         <Route path="gourmet" element={<Gourmet />} />
@@ -239,19 +240,19 @@ export default function UserRouter() {
           path="profile"
           element={
             <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              {nextShell ? <RouteSuspense fallback={null}><FoodProfile /></RouteSuspense> : <Profile />}
+              {nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodProfile /></RouteSuspense> : <Profile />}
             </ProtectedRoute>
           }
         />
         {/* Delivery addresses: rebuilt screens in the new shell; the classic site had none. */}
-        <Route path="addresses" element={nextShell ? <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in"><RouteSuspense fallback={null}><FoodAddresses /></RouteSuspense></ProtectedRoute> : <Navigate to="/food/user/profile" replace />} />
-        <Route path="addresses/new" element={nextShell ? <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in"><RouteSuspense fallback={null}><FoodAddressForm /></RouteSuspense></ProtectedRoute> : <Navigate to="/food/user/profile" replace />} />
-        <Route path="addresses/:addressId/edit" element={nextShell ? <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in"><RouteSuspense fallback={null}><FoodAddressForm /></RouteSuspense></ProtectedRoute> : <Navigate to="/food/user/profile" replace />} />
+        <Route path="addresses" element={nextShell ? <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in"><RouteSuspense fallback={<PageSkeleton />}><FoodAddresses /></RouteSuspense></ProtectedRoute> : <Navigate to="/food/user/profile" replace />} />
+        <Route path="addresses/new" element={nextShell ? <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in"><RouteSuspense fallback={<PageSkeleton />}><FoodAddressForm /></RouteSuspense></ProtectedRoute> : <Navigate to="/food/user/profile" replace />} />
+        <Route path="addresses/:addressId/edit" element={nextShell ? <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in"><RouteSuspense fallback={<PageSkeleton />}><FoodAddressForm /></RouteSuspense></ProtectedRoute> : <Navigate to="/food/user/profile" replace />} />
         <Route
           path="profile/edit"
           element={
             <ProtectedRoute requiredRole="user" loginPath="/food/user/auth/sign-in">
-              {nextShell ? <RouteSuspense fallback={null}><FoodEditProfile /></RouteSuspense> : <EditProfile />}
+              {nextShell ? <RouteSuspense fallback={<PageSkeleton />}><FoodEditProfile /></RouteSuspense> : <EditProfile />}
             </ProtectedRoute>
           }
         />

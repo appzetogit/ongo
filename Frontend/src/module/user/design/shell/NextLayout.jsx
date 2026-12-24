@@ -8,6 +8,7 @@ import { BottomNav, ModeSwitchButton } from "../components/chrome"
 import { AppModeProvider, MOUNT, useAppMode } from "./AppModeProvider"
 import DesktopHeader from "./DesktopHeader"
 import { useMartEnabled } from "./featureFlags"
+import PageErrorBoundary from "./PageErrorBoundary"
 
 /**
  * The app-style shell (Phase 2). Opt in with ?shell=next.
@@ -136,7 +137,9 @@ function ShellFrame() {
     <BrandProvider mode={mode}>
       <DesktopHeader mode={mode} itemCount={itemCount} showSwitch={martEnabled} onSwitch={switchModule} />
       <LocationPrompt />
-      <Outlet />
+      <PageErrorBoundary key={relPath}>
+        <Outlet />
+      </PageErrorBoundary>
       {showBar && (
         <>
           <div aria-hidden="true" className="mv-nav-spacer" style={{ height: 88 }} />

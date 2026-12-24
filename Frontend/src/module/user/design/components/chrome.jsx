@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react"
 import { createPortal } from "react-dom"
-import { ArrowLeft, House, LayoutGrid, ReceiptText, ShoppingBag, ShoppingBasket, ShoppingCart, User, Utensils, X } from "lucide-react"
-import { cx, IconButton } from "./primitives"
+import { ArrowLeft, CloudOff, House, LayoutGrid, ReceiptText, ShoppingBag, ShoppingBasket, ShoppingCart, User, Utensils, X } from "lucide-react"
+import { Button, cx, IconButton } from "./primitives"
 import { useBrand, useMvRoot } from "../BrandProvider"
 
 export function AppBar({ title, onBack, backLabel = "Back", actions, transparent = false, className }) {
@@ -204,6 +204,26 @@ export function EmptyState({ icon: Icon, title, subtitle, action }) {
       <h2 className="mv-empty__title">{title}</h2>
       {subtitle && <p className="mv-empty__sub">{subtitle}</p>}
       {action && <div className="mv-empty__action">{action}</div>}
+    </div>
+  )
+}
+
+/** A list or page that failed to load, with a way to try again. */
+export function ErrorState({ title = "Something went wrong", subtitle = "Check your connection and try again.", actionLabel = "Try again", onRetry }) {
+  return (
+    <div role="alert">
+      <EmptyState
+        icon={CloudOff}
+        title={title}
+        subtitle={subtitle}
+        action={
+          onRetry && (
+            <Button size="md" block={false} onClick={onRetry}>
+              {actionLabel}
+            </Button>
+          )
+        }
+      />
     </div>
   )
 }

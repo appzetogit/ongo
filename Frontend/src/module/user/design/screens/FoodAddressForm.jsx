@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Briefcase, Crosshair, Home, Loader2, MapPin, Search, X } from "lucide-react"
+import { ArrowLeft, Briefcase, Crosshair, Home, Loader2, MapPin, Search, X, MapPinOff } from "lucide-react"
 import { useProfile } from "../../context/ProfileContext"
-import { Button, IconButton, toast } from "../index"
+import { Button, EmptyState, IconButton, toast } from "../index"
 import { addressFromGeocode, loadGoogleMaps, MUTED_STYLE } from "../data/googleMaps"
 import { addressIdOf, coordsOf, useStoredAddressId } from "../data/useCheckout"
 import "./addresses.css"
@@ -291,12 +291,15 @@ export default function FoodAddressForm() {
           </IconButton>
           <h1>Edit address</h1>
         </header>
-        <div className="fa-empty">
-          <h2>This address isn&apos;t in your account</h2>
-          <Button block={false} size="md" onClick={() => navigate("/food/user/addresses", { replace: true })}>
-            See saved addresses
-          </Button>
-        </div>
+        <EmptyState
+          icon={MapPinOff}
+          title="This address isn't in your account"
+          action={
+            <Button block={false} size="md" onClick={() => navigate("/food/user/addresses", { replace: true })}>
+              See saved addresses
+            </Button>
+          }
+        />
       </div>
     )
   }

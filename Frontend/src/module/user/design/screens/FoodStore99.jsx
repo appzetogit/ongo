@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { UtensilsCrossed } from "lucide-react"
 import { restaurantAPI } from "@food/api"
 import { useProfile } from "../../context/ProfileContext"
-import { AppBar, BottomSheet, Button, EmptyState, FloatingCartBar, SkeletonBanner } from "../index"
+import { AppBar, BottomSheet, Button, EmptyState, ErrorState, FloatingCartBar, SkeletonBanner } from "../index"
 import { mapFood, restaurantPath, toCartItem } from "../data/catalog"
 import { useCartActions } from "../data/useCartActions"
 import { useDeliveryZone } from "../data/useDeliveryZone"
@@ -89,19 +89,10 @@ export default function FoodStore99() {
             />
           ))}
         </div>
+      ) : state.status === "error" ? (
+        <ErrorState title="Dishes didn't load" onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
-        <EmptyState
-          icon={UtensilsCrossed}
-          title={state.status === "error" ? "Dishes didn't load" : vegMode ? "No veg dishes under ₹99 right now" : "No dishes under ₹99 right now"}
-          subtitle={state.status === "error" ? "Check your connection and try again." : "New dishes are added often, so check back soon."}
-          action={
-            state.status === "error" && (
-              <Button size="md" block={false} onClick={() => setAttempt((n) => n + 1)}>
-                Try again
-              </Button>
-            )
-          }
-        />
+        <EmptyState icon={UtensilsCrossed} title={vegMode ? "No veg dishes under ₹99 right now" : "No dishes under ₹99 right now"} subtitle="New dishes are added often, so check back soon." />
       )}
 
       <FloatingCartBar

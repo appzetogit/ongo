@@ -42,6 +42,24 @@
   --font-mv: var(--mv-font);
 }
 
+/*
+ * Screen sizes. Every screen uses these four and nothing else:
+ *   phone  < 768px   the app layout
+ *   tablet   768px   app layout, wider, with multi-column lists
+ *   laptop   1024px  top bar replaces the bottom tabs
+ *   large    1280px  one more column
+ * --mv-page is for browsing screens, --mv-page-narrow for forms and receipts,
+ * --mv-gutter is the space at the page's edges.
+ */
+.mv {
+  --mv-gutter: 16px;
+  --mv-page: 640px;
+  --mv-page-narrow: 640px;
+}
+@media (min-width: 768px) { .mv { --mv-gutter: 24px; --mv-page: 1023px; --mv-page-narrow: 680px; } }
+@media (min-width: 1024px) { .mv { --mv-page: 1200px; --mv-page-narrow: 760px; } }
+@media (min-width: 1280px) { .mv { --mv-page: 1280px; } }
+
 .mv {
   font-family: var(--mv-font);
   color: var(--mv-text);
@@ -98,6 +116,12 @@
 .mv-btn--outline { background: transparent; color: var(--mv-brand); border: 1.5px solid var(--mv-brand); border-radius: 16px; }
 .mv-btn--soft { background: var(--mv-brand-fill); color: var(--mv-brand-deep-text); border-radius: 16px; }
 .mv-btn--ghost { background: transparent; color: var(--mv-brand); border-radius: 12px; }
+@media (hover: hover) {
+  .mv-btn--primary:hover:not(:disabled),
+  .mv-btn--pill:hover:not(:disabled) { filter: brightness(0.93); }
+  .mv-btn--outline:hover:not(:disabled),
+  .mv-btn--ghost:hover:not(:disabled) { background: rgb(var(--mv-brand-rgb) / 0.08); }
+}
 .dark .mv .mv-btn--soft { color: var(--mv-brand-light); }
 
 /* ---------- Icon button ---------- */
@@ -805,6 +829,8 @@
 .mv-nav--mart .mv-nav__item[aria-current="page"] .mv-nav__bar { background: var(--mv-brand-button); }
 
 .mv-nav--fixed { position: fixed; left: 0; right: 0; bottom: 0; transition: transform 0.25s ease; }
+/* Wide tablets: the bar spans the screen but its tabs stay within thumb reach. */
+@media (min-width: 768px) { .mv-nav--fixed { padding-inline: calc((100% - 600px) / 2); } }
 /* +24px so the raised switch disc leaves the viewport too. */
 .mv-nav--hidden { transform: translateY(calc(100% + 24px)); }
 .mv-nav__center { display: flex; align-items: flex-start; justify-content: center; min-width: 0; }
@@ -871,6 +897,13 @@
 .mv-sheet__title { font: 600 18px/1.3 var(--mv-font); }
 @keyframes mv-fade { from { opacity: 0; } }
 @keyframes mv-rise { from { opacity: 0; transform: translateY(24px); } }
+
+/* From tablet up a sheet is a centred window. */
+@media (min-width: 768px) {
+  .mv-sheet-backdrop { align-items: center; padding: 24px; }
+  .mv-sheet { padding: 24px; border-radius: 24px; }
+  .mv-sheet__handle { display: none; }
+}
 
 /* ---------- Top toast ---------- */
 .mv-toasts {
@@ -947,6 +980,8 @@
 .dark .mv .mv-skel::after { background: linear-gradient(90deg, transparent, #334155, transparent); }
 @keyframes mv-shimmer { to { transform: translateX(100%); } }
 .mv-skel-card { display: grid; gap: 6px; padding: 12px; background: var(--mv-card); border-radius: 20px; }
+.mv-page-skel { display: grid; gap: 16px; max-width: var(--mv-page); min-height: 100vh; margin: 0 auto; padding: 16px var(--mv-gutter); align-content: start; }
+.mv-page-skel__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
 .mv-skel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 @media (prefers-reduced-motion: reduce) {

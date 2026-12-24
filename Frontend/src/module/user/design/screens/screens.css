@@ -1,11 +1,14 @@
 /* Screens rebuilt on the Ongo design system. Component styles live in ../ongo.css. */
-.mv-screen { min-height: 100vh; padding-bottom: 120px; background: var(--mv-bg); }
+.mv-screen { max-width: var(--mv-page); min-height: 100vh; margin: 0 auto; padding-bottom: 120px; background: var(--mv-bg); }
 
 /* Mart -> Categories */
-.mv-cat-section { display: grid; gap: 12px; padding: 12px 16px 8px; }
+.mv-cat-section { display: grid; gap: 12px; padding: 12px var(--mv-gutter) 8px; }
 .mv-cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; }
-@media (min-width: 640px) {
-  .mv-cat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  .mv-cat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 16px; }
+}
+@media (min-width: 1024px) {
+  .mv-cat-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 .mv-cat-tile {
   display: flex;

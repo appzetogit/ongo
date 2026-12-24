@@ -23,6 +23,7 @@ import {
   Button,
   CategoryRail,
   EmptyState,
+  ErrorState,
   FloatingCartBar,
   PromoCarousel,
   RestaurantCard,
@@ -553,16 +554,7 @@ export default function FoodHome() {
             <SkeletonRestaurantCard />
           </div>
         ) : home.restaurants.status === "error" ? (
-          <EmptyState
-            icon={UtensilsCrossed}
-            title="Restaurants didn't load"
-            subtitle="Check your connection and try again."
-            action={
-              <Button size="md" block={false} onClick={home.reload}>
-                Try again
-              </Button>
-            }
-          />
+          <ErrorState title="Restaurants didn't load" onRetry={home.reload} />
         ) : (
           restaurants.length > 0 && (
             <section className="fh-section" aria-label="All restaurants">

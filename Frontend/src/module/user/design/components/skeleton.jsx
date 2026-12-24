@@ -64,3 +64,18 @@ export function SkeletonList({ count = 3, item: Item = SkeletonRestaurantCard, l
     </div>
   )
 }
+
+/** While a page's code is loading: the outline of a page instead of a white screen. */
+export function PageSkeleton() {
+  return (
+    <div className="mv-page-skel" role="status" aria-label="Loading">
+      <SkeletonBox height={44} radius={22} />
+      <SkeletonBanner height={200} />
+      <div className="mv-page-skel__grid">
+        {Array.from({ length: 4 }, (_, i) => (
+          <SkeletonRestaurantCard key={i} />
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -4,7 +4,7 @@ import { ArrowLeft, Bike, ChevronRight, Clock, Mic, Plus, Search, SearchX, Star,
 import { useProfile } from "../../context/ProfileContext"
 import { useLocation as useUserLocation } from "../../hooks/useLocation"
 import { useZone } from "../../hooks/useZone"
-import { BottomSheet, Button, FloatingCartBar, IconButton, SkeletonList, SmartImage, toast } from "../index"
+import { BottomSheet, Button, EmptyState, ErrorState, FloatingCartBar, IconButton, SkeletonList, SmartImage, toast } from "../index"
 import { restaurantPath, toCartItem } from "../data/catalog"
 import { useCartActions } from "../data/useCartActions"
 import { useFoodSearch, useRecentSearches } from "../data/useFoodSearch"
@@ -120,19 +120,6 @@ function DishResult({ dish: d, quantity, onOpen, onAdd }) {
         </span>
       </div>
     </article>
-  )
-}
-
-function Empty({ title, children, action }) {
-  return (
-    <div className="fs-empty" role="status">
-      <span className="fs-empty__icon" aria-hidden="true">
-        <SearchX />
-      </span>
-      <h2>{title}</h2>
-      <p>{children}</p>
-      {action}
-    </div>
   )
 }
 
@@ -260,23 +247,12 @@ export default function FoodSearch() {
       </div>
     )
   } else if (search.status === "error") {
-    body = (
-      <Empty
-        title="Search isn't responding"
-        action={
-          <Button size="md" block={false} onClick={search.retry}>
-            Try again
-          </Button>
-        }
-      >
-        Check your connection and try again.
-      </Empty>
-    )
+    body = <ErrorState title="Search isn't responding" onRetry={search.retry} />
   } else if (count === 0) {
     body = (
-      <Empty title="No results found">
-        We couldn't find any matches for "{q}". Try searching for another food item or restaurant.
-      </Empty>
+      <div role="status">
+        <EmptyState icon={SearchX} title="No results found" subtitle={`Nothing matches "${q}". Try another dish or restaurant.`} />
+      </div>
     )
   } else {
     body = (

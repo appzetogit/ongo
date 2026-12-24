@@ -22,7 +22,7 @@ import {
   XCircle,
 } from "lucide-react"
 import { orderAPI } from "@food/api"
-import { BottomSheet, Button, IconButton, SkeletonBox, toast } from "../index"
+import { BottomSheet, Button, ErrorState, IconButton, SkeletonBox, toast } from "../index"
 import { useReorder } from "../data/useReorder"
 import { isCancelled, isDelivered, pointOf, useOrderTracking } from "../data/useOrderTracking"
 import "./tracking.css"
@@ -161,13 +161,7 @@ export default function FoodTracking() {
           <IconButton label="Back" onClick={back}>
             <ArrowLeft />
           </IconButton>
-          <div className="ft-errorpage__body" role="alert">
-            <XCircle aria-hidden="true" />
-            <p>{t.error}</p>
-            <Button block={false} size="md" onClick={t.refresh}>
-              Retry
-            </Button>
-          </div>
+          <ErrorState title="This order didn't load" subtitle={t.error} onRetry={t.refresh} />
         </div>
       </div>
     )

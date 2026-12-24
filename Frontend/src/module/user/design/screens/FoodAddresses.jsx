@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, Briefcase, CheckCircle2, Home, MapPin, MapPinOff, Pencil, Plus, Trash2 } from "lucide-react"
 import { useProfile } from "../../context/ProfileContext"
-import { BottomSheet, Button, IconButton, SkeletonBox, toast } from "../index"
+import { BottomSheet, Button, EmptyState, IconButton, SkeletonBox, toast } from "../index"
 import { addressIdOf, coordsOf, useStoredAddressId } from "../data/useCheckout"
 import "./addresses.css"
 
@@ -81,13 +81,7 @@ export default function FoodAddresses() {
             <SkeletonBox height={108} radius={16} />
           </div>
         ) : addresses.length === 0 ? (
-          <div className="fa-empty">
-            <span className="fa-empty__icon" aria-hidden="true">
-              <MapPinOff />
-            </span>
-            <h2>No saved addresses</h2>
-            <p>Add one so we know where to bring your order — it takes a moment.</p>
-          </div>
+          <EmptyState icon={MapPinOff} title="No saved addresses" subtitle="Add one so we know where to bring your order. It takes a moment." />
         ) : (
           <ul className="fa-list">
             {addresses.map((a) => {

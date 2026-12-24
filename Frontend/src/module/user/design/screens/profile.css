@@ -1,5 +1,5 @@
 /* Profile + Edit Profile (presentation/profile). */
-.fp { display: grid; align-content: start; gap: 14px; max-width: 640px; min-height: 100vh; margin: 0 auto; padding: 12px 20px 120px; background: var(--mv-bg); color: var(--mv-text); }
+.fp { display: grid; align-content: start; gap: 14px; max-width: var(--mv-page-narrow); min-height: 100vh; margin: 0 auto; padding: 12px 20px 120px; background: var(--mv-bg); color: var(--mv-text); }
 .fp-title h1 { font: 700 26px/1.2 var(--mv-font); }
 .fp-title p { margin-top: 2px; color: var(--mv-text-2); font: 400 13px/1.35 var(--mv-font); }
 .fp-card { border-radius: 20px; background: var(--mv-card); box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }

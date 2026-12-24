@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { BadgePercent, Copy } from "lucide-react"
 import { restaurantAPI } from "@food/api"
 import offerBanner from "@/assets/offerpagebanner.png"
-import { AppBar, Button, EmptyState, SkeletonBanner, SmartImage, toast } from "../index"
+import { AppBar, EmptyState, ErrorState, SkeletonBanner, SmartImage, toast } from "../index"
 import { mapRestaurant, restaurantPath } from "../data/catalog"
 import { useDeliveryZone } from "../data/useDeliveryZone"
 import { RestaurantRow, rupees } from "./foodCards"
@@ -106,19 +106,10 @@ export default function FoodOffers() {
         state.offers.map((offer) => (
           <OfferCard key={offer.id || offer.couponCode} offer={offer} restaurants={restaurants} onOpen={(r) => navigate(restaurantPath(r))} />
         ))
+      ) : state.status === "error" ? (
+        <ErrorState title="Offers didn't load" onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
-        <EmptyState
-          icon={BadgePercent}
-          title={state.status === "error" ? "Offers didn't load" : "No offers right now"}
-          subtitle={state.status === "error" ? "Check your connection and try again." : "New offers appear here as soon as they start."}
-          action={
-            state.status === "error" && (
-              <Button size="md" block={false} onClick={() => setAttempt((n) => n + 1)}>
-                Try again
-              </Button>
-            )
-          }
-        />
+        <EmptyState icon={BadgePercent} title="No offers right now" subtitle="New offers appear here as soon as they start." />
       )}
     </div>
   )

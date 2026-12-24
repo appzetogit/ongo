@@ -13,7 +13,7 @@
   --fh-collapsed-top: 8px; /* _collapsedTopPadding */
   --t: 0;
   position: relative;
-  max-width: 640px;
+  max-width: var(--mv-page);
   min-height: 100vh;
   margin: 0 auto;
   padding-bottom: 24px;
@@ -406,7 +406,7 @@
 .fh-list { display: grid; gap: 12px; padding: 0 16px; }
 
 /* Quick-filter results (home_filter_screen.dart) */
-.fh-filter { max-width: 640px; min-height: 100vh; margin: 0 auto; padding-bottom: 24px; background: var(--mv-bg); }
+.fh-filter { max-width: var(--mv-page); min-height: 100vh; margin: 0 auto; padding-bottom: 24px; background: var(--mv-bg); }
 .fh-filter .fh-list { padding-top: 8px; }
 
 .fh-sheet-actions { display: grid; gap: 10px; margin-top: 16px; }
@@ -420,7 +420,7 @@
 
 /* ---------- 99 Store page ---------- */
 .f99,
-.fof { max-width: 640px; min-height: 100vh; margin: 0 auto; padding-bottom: 120px; background: var(--mv-bg); }
+.fof { max-width: var(--mv-page); min-height: 100vh; margin: 0 auto; padding-bottom: 120px; background: var(--mv-bg); }
 .f99__sub { padding: 0 16px 8px; color: var(--mv-text-2); font: 500 13px/1.4 var(--mv-font); }
 .f99__filters { padding-bottom: 12px; }
 .f99__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 16px; }

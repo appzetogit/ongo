@@ -18,7 +18,7 @@ import {
   Star,
   XCircle,
 } from "lucide-react"
-import { BottomSheet, Button, IconButton, SkeletonOrderCard, SmartImage } from "../index"
+import { BottomSheet, Button, EmptyState, ErrorState, IconButton, SkeletonOrderCard, SmartImage } from "../index"
 import { ACTIVE, isCancelled } from "../data/useOrderTracking"
 import { useOrdersList } from "../data/useOrdersList"
 import { useReorder } from "../data/useReorder"
@@ -213,29 +213,20 @@ export default function FoodOrders({ demo = false }) {
             <SkeletonOrderCard />
           </div>
         ) : list.status === "error" ? (
-          <div className="fo-empty" role="alert">
-            <span className="fo-empty__icon" aria-hidden="true">
-              <Receipt />
-            </span>
-            <h2>Your orders didn&apos;t load</h2>
-            <p>{list.error}</p>
-            <Button block={false} size="md" onClick={list.reload}>
-              Try again
-            </Button>
-          </div>
+          <ErrorState title="Your orders didn't load" subtitle={list.error || undefined} onRetry={list.reload} />
         ) : shown.length === 0 ? (
-          <div className="fo-empty">
-            <span className="fo-empty__icon" aria-hidden="true">
-              <Receipt />
-            </span>
-            <h2>{current === "active" ? "No Active Orders" : filter === "all" ? "No Past Orders" : `No ${filter} orders`}</h2>
-            <p>{current === "active" ? "Your active food orders will appear here." : "You have no past completed or cancelled orders."}</p>
-            {current === "active" && (
-              <Button block={false} size="md" onClick={() => navigate("/food/user")}>
-                Order food
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            icon={Receipt}
+            title={current === "active" ? "No active orders" : filter === "all" ? "No past orders" : `No ${filter} orders`}
+            subtitle={current === "active" ? "Your active food orders will appear here." : "You have no past completed or cancelled orders."}
+            action={
+              current === "active" && (
+                <Button block={false} size="md" onClick={() => navigate("/food/user")}>
+                  Order food
+                </Button>
+              )
+            }
+          />
         ) : (
           <div className="fo-list">
             {shown.map((o) => (
