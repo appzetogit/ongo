@@ -156,7 +156,7 @@ button.fs-card__img { cursor: pointer; }
 .dark .mv .fs-card__img { background: var(--mv-surface-2); }
 .fs-card--restaurant .fs-card__img { width: 76px; height: 76px; }
 .fs-card__img .mv-img { width: 100%; height: 100%; }
-.fs-card__body { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.fs-card__body { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; gap: 2px; min-width: 0; }
 .fs-card__badges { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
 .fs-card__type {
   padding: 2px 7px;
