@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/shared/contact"
 import { useState, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowLeft, HelpCircle, Check, Gift, Mail, Building2, Clock } from "lucide-react"
@@ -323,7 +324,7 @@ export default function GiftCards() {
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-green-600 dark:bg-green-500 mt-2 flex-shrink-0" />
                 <p className="text-gray-700 dark:text-gray-300 text-sm">
-                  Write to us at <span className="font-semibold text-gray-900 dark:text-white">giftcards@appzeto.com</span>
+                  Write to us at <span className="font-semibold text-gray-900 dark:text-white">{SUPPORT_EMAIL}</span>
                 </p>
               </div>
               <div className="flex items-start gap-3">

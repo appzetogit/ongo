@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LABEL, SUPPORT_TEL } from "@/shared/contact"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect } from "react"
 import { ArrowLeft, Lock, Loader2, Mail, Phone, MessageSquare, Clock, ShieldCheck } from "lucide-react"
@@ -106,23 +107,25 @@ export default function RestaurantCMSPage({ endpoint, title: defaultTitle, modul
                   <Mail className="w-6 h-6 text-[#FA0272]" />
                 </div>
                 <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-2">Merchant Support</h3>
-                <p className="text-gray-500 text-sm font-medium">{pageData.email || 'support@ongofood.in'}</p>
-                <a href={`mailto:${pageData.email || 'support@ongofood.in'}`} className="mt-4 text-[10px] font-black text-[#FA0272] uppercase tracking-widest hover:underline">Email Support</a>
+                <p className="text-gray-500 text-sm font-medium">{pageData.email || SUPPORT_EMAIL}</p>
+                <a href={`mailto:${pageData.email || SUPPORT_EMAIL}`} className="mt-4 text-[10px] font-black text-[#FA0272] uppercase tracking-widest hover:underline">Email Support</a>
               </div>
               <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 flex flex-col items-center text-center group transition-all hover:border-[#FA0272]/30">
                 <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
                   <Phone className="w-6 h-6 text-[#FA0272]" />
                 </div>
                 <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-2">Merchant Helpline</h3>
-                <p className="text-gray-500 text-sm font-medium">{pageData.mobile || '+91 00000 00000'}</p>
-                <a href={`tel:${pageData.mobile}`} className="mt-4 text-[10px] font-black text-[#FA0272] uppercase tracking-widest hover:underline">Instant Call</a>
+                <p className="text-gray-500 text-sm font-medium">{pageData.mobile || SUPPORT_PHONE_LABEL}</p>
+                <a href={pageData.mobile ? `tel:${pageData.mobile}` : SUPPORT_TEL} className="mt-4 text-[10px] font-black text-[#FA0272] uppercase tracking-widest hover:underline">Instant Call</a>
               </div>
             </div>
           )}
 
           {pageData.content ? (
             <div
-              className="prose prose-slate max-w-none
+              className="prose prose-slate max-w-none leading-relaxed [overflow-wrap:anywhere]
+                [&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:text-lg [&_h2:first-child]:mt-0 [&_h2]:font-bold
+                [&_p]:mb-3 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1.5 [&_a]:underline
                 prose-headings:font-bold prose-headings:text-gray-900
                 prose-p:text-gray-600 prose-p:leading-relaxed
                 prose-strong:text-gray-900

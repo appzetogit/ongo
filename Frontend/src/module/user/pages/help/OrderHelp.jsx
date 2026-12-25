@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LABEL, SUPPORT_TEL } from "@/shared/contact"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { 
   ArrowLeft, 
@@ -417,10 +418,10 @@ export default function OrderHelp() {
                       Mention order {order.id}
                     </p>
                     <a
-                      href="tel:+1-800-123-4567"
+                      href={SUPPORT_TEL}
                       className="text-sm text-primary hover:underline font-medium"
                     >
-                      +1 (800) 123-4567
+                      {SUPPORT_PHONE_LABEL}
                     </a>
                   </div>
                 </div>
@@ -434,10 +435,10 @@ export default function OrderHelp() {
                       Include order {order.id} in subject
                     </p>
                     <a
-                      href={`mailto:support@appzeto.com?subject=Help with Order ${order.id}`}
+                      href={`mailto:${SUPPORT_EMAIL}?subject=Help with Order ${order.id}`}
                       className="text-sm text-primary hover:underline font-medium"
                     >
-                      support@appzeto.com
+                      {SUPPORT_EMAIL}
                     </a>
                   </div>
                 </div>

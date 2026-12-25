@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LABEL, SUPPORT_TEL } from "@/shared/contact"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import {
@@ -389,10 +390,10 @@ export default function Help() {
                       Call us anytime
                     </p>
                     <a
-                      href="tel:+1-800-123-4567"
+                      href={SUPPORT_TEL}
                       className="text-sm text-primary hover:underline font-medium"
                     >
-                      +1 (800) 123-4567
+                      {SUPPORT_PHONE_LABEL}
                     </a>
                   </div>
                 </div>
@@ -406,10 +407,10 @@ export default function Help() {
                       We'll respond within 24 hours
                     </p>
                     <a
-                      href="mailto:support@ongofood.in"
+                      href={`mailto:${SUPPORT_EMAIL}`}
                       className="text-sm text-primary hover:underline font-medium"
                     >
-                      support@ongofood.in
+                      {SUPPORT_EMAIL}
                     </a>
                   </div>
                 </div>

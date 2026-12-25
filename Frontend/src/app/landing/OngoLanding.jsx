@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LABEL } from "@/shared/contact"
 import { useEffect, useRef, useState } from "react"
 import { Link, Navigate } from "react-router-dom"
 import {
@@ -106,7 +107,7 @@ function useLegalPages() {
 }
 
 function contactFrom(biz) {
-  if (!biz) return {}
+  if (!biz) return { email: SUPPORT_EMAIL, phone: SUPPORT_PHONE_LABEL }
   const email = String(biz.email || "").trim()
   const number = String(biz.phone?.number || "").trim()
   const code = String(biz.phone?.countryCode || "").trim()
@@ -116,8 +117,8 @@ function contactFrom(biz) {
     .join(", ")
   return {
     company: String(biz.companyName || "").trim(),
-    email: email && !PLACEHOLDER_EMAILS.has(email.toLowerCase()) ? email : "",
-    phone: number ? `${code} ${number}`.trim() : "",
+    email: email && !PLACEHOLDER_EMAILS.has(email.toLowerCase()) ? email : SUPPORT_EMAIL,
+    phone: number ? `${code} ${number}`.trim() : SUPPORT_PHONE_LABEL,
     address,
   }
 }

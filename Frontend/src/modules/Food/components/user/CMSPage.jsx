@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LABEL, SUPPORT_TEL } from "@/shared/contact"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect } from "react"
 import { ArrowLeft, Lock, Loader2, Mail, Phone, MessageSquare, Clock, ShieldCheck } from "lucide-react"
@@ -117,16 +118,16 @@ export default function CMSPage({ endpoint, title: defaultTitle, module = "USER"
                   <Mail className="w-6 h-6 text-[#FA0272]" />
                 </div>
                 <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider mb-2">Email Us</h3>
-                <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">{pageData.email || 'support@ongofood.in'}</p>
-                <a href={`mailto:${pageData.email || 'support@ongofood.in'}`} className="mt-4 text-xs font-black text-[#FA0272] uppercase tracking-widest hover:underline">Send Message</a>
+                <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">{pageData.email || SUPPORT_EMAIL}</p>
+                <a href={`mailto:${pageData.email || SUPPORT_EMAIL}`} className="mt-4 text-xs font-black text-[#FA0272] uppercase tracking-widest hover:underline">Send Message</a>
               </div>
               <div className="bg-gray-50 dark:bg-gray-900/50 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 flex flex-col items-center text-center group transition-all hover:border-[#FA0272]/30">
                 <div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
                   <Phone className="w-6 h-6 text-[#FA0272]" />
                 </div>
                 <h3 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider mb-2">Call Us</h3>
-                <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">{pageData.mobile || '+91 00000 00000'}</p>
-                <a href={`tel:${pageData.mobile}`} className="mt-4 text-xs font-black text-[#FA0272] uppercase tracking-widest hover:underline">Call Now</a>
+                <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">{pageData.mobile || SUPPORT_PHONE_LABEL}</p>
+                <a href={pageData.mobile ? `tel:${pageData.mobile}` : SUPPORT_TEL} className="mt-4 text-xs font-black text-[#FA0272] uppercase tracking-widest hover:underline">Call Now</a>
               </div>
             </div>
           )}

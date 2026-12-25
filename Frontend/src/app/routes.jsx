@@ -51,6 +51,20 @@ const RedirectToShop = () => {
 const OngoLanding = lazy(() => import('./landing/OngoLanding'))
 
 const PublicCmsPage = lazy(() => import('./PublicCmsPage'))
+const POLICY_SHORTCUTS = {
+  privacy: 'privacy',
+  'privacy-policy': 'privacy',
+  terms: 'terms',
+  'terms-and-conditions': 'terms',
+  'terms-of-service': 'terms',
+  'account-deletion': 'account-deletion',
+  'delete-account': 'account-deletion',
+  refund: 'refund',
+  'refund-policy': 'refund',
+  'cancellation-policy': 'cancellation',
+  support: 'support',
+  contact: 'contact',
+}
 const AdminRouter = lazy(() => import('../modules/Food/components/admin/AdminRouter'))
 const SellerRouter = lazy(() => import('../modules/Food/components/restaurant/RestaurantRouter'))
 
@@ -140,6 +154,10 @@ const AppRoutes = () => {
           </Suspense>
         }
       />
+      {/* Short addresses people type, or that were given to the app stores. */}
+      {Object.entries(POLICY_SHORTCUTS).map(([path, slug]) => (
+        <Route key={path} path={`/${path}`} element={<Navigate to={`/pages/${slug}`} replace />} />
+      ))}
       {/* Mart CMS links, including redirects from previous policy URLs. */}
       <Route
         path="/mart/pages/:slug"

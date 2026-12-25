@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_PHONE_LABEL } from "@/shared/contact"
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Lenis from "lenis";
@@ -45,8 +46,8 @@ export default function LandingPage() {
   const [isRestaurantOpen, setIsRestaurantOpen] = useState(false);
   const [isDeliveryOpen, setIsDeliveryOpen] = useState(false);
   const [supportContact, setSupportContact] = useState({
-    email: "support@ongofood.in",
-    mobile: "1-800-123-4567"
+    email: SUPPORT_EMAIL,
+    mobile: SUPPORT_PHONE_LABEL
   });
   const [leadForm, setLeadForm] = useState({
     ownerName: "",
@@ -68,8 +69,8 @@ export default function LandingPage() {
         const data = response?.data?.data || response?.data;
         if (data && (data.email || data.mobile)) {
           setSupportContact({
-            email: data.email || "support@ongofood.in",
-            mobile: data.mobile || "1-800-123-4567"
+            email: data.email || SUPPORT_EMAIL,
+            mobile: data.mobile || SUPPORT_PHONE_LABEL
           });
         }
       } catch (err) {
